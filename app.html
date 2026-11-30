@@ -1380,6 +1380,10 @@ function loadSettingsIntoForm(){ const a=document.getElementById('setRef'),b=doc
 function dmy(iso){ if(!iso) return '-'; const m=String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/); return m? (m[3]+'/'+m[2]+'/'+m[1]) : String(iso); }
 function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 function yesterdayISO(){ const d=new Date(); d.setDate(d.getDate()-1); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+/* Normalisasi sebarang tarikh -> "YYYY-MM-DD" untuk perbandingan.
+   Dikongsi oleh SEMUA senarai cetak: Reman 35, PTU, Reman 34, Removal Order. */
+function toISODate(v){ const d=toDate(v); return d? (d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())) : ''; }
+function filterByTarikhMasuk(rows, isoDate){ return isoDate? rows.filter(r=>toISODate(r.tarikhMasuk)===isoDate) : rows; }
 function ordinal(n){ const s=['th','st','nd','rd'], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
 const MONTHS_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function englishDate(d){ return ordinal(d.getDate())+' '+MONTHS_EN[d.getMonth()]+' '+d.getFullYear(); }
@@ -1461,7 +1465,7 @@ function afterAddPrompt(rec){
   document.getElementById('askPrint').addEventListener('click',()=>{ closeOverlay('askOverlay'); printOne(rec,true); });
 }
 const bulkState={date:'',q:'',set:new Set(),ids:[]};
-function bulkRows(){ let rows=roleScopedData(); if(bulkState.date) rows=rows.filter(r=>r.tarikhMasuk===bulkState.date); const q=normText(bulkState.q); if(q) rows=rows.filter(r=>normText(r.nama).indexOf(q)!==-1||normText(r.noReman).indexOf(q)!==-1); return rows.slice().sort((a,b)=>String(a.nama).localeCompare(String(b.nama))); }
+function bulkRows(){ let rows=filterByTarikhMasuk(roleScopedData(), bulkState.date); const q=normText(bulkState.q); if(q) rows=rows.filter(r=>normText(r.nama).indexOf(q)!==-1||normText(r.noReman).indexOf(q)!==-1); return rows.slice().sort((a,b)=>String(a.nama).localeCompare(String(b.nama))); }
 function renderBulk(resetTicks){
   const list=document.getElementById('bulkList'); if(!list) return;
   const rows=bulkRows(); bulkState.ids=rows.map(r=>r._id);
@@ -1492,7 +1496,7 @@ function initReman35(){
    PERINTAH TAHAN USIR (PTU) — cetak perintah tahan usir
    ======================================================================= */
 const ptuState={date:'',q:'',set:new Set(),ids:[]};
-function ptuRows(){ let rows=roleScopedData(); if(ptuState.date) rows=rows.filter(r=>r.tarikhMasuk===ptuState.date); const q=normText(ptuState.q); if(q) rows=rows.filter(r=>normText(r.nama).indexOf(q)!==-1||normText(r.noReman).indexOf(q)!==-1); return rows.slice().sort((a,b)=>String(a.nama).localeCompare(String(b.nama))); }
+function ptuRows(){ let rows=filterByTarikhMasuk(roleScopedData(), ptuState.date); const q=normText(ptuState.q); if(q) rows=rows.filter(r=>normText(r.nama).indexOf(q)!==-1||normText(r.noReman).indexOf(q)!==-1); return rows.slice().sort((a,b)=>String(a.nama).localeCompare(String(b.nama))); }
 function renderPtu(resetTicks){
   const list=document.getElementById('ptuList'); if(!list) return;
   const rows=ptuRows(); ptuState.ids=rows.map(r=>r._id);
