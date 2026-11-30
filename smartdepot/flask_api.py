@@ -242,10 +242,9 @@ _UC3_JS = """(function(){
   $("fDepot").addEventListener("change",function(e){state.depot=e.target.value;renderAll();});
   $("fFrom").addEventListener("change",function(e){state.from=e.target.value||"";fetchData();});
   $("fTo").addEventListener("change",function(e){state.to=e.target.value||"";fetchData();});
-  $("fBand").addEventListener("change",function(e){state.band=e.target.checked;renderCards();});
   $("btnReload").addEventListener("click",fetchData);
   $("btnCsv").addEventListener("click",exportCsv);
-  $("btnReset").addEventListener("click",function(){state.depot="ALL";state.from="";state.to="";state.band=true;$("fDepot").value="ALL";$("fFrom").value="";$("fTo").value="";$("fBand").checked=true;renderAll();fetchData();});
+  $("btnReset").addEventListener("click",function(){state.depot="ALL";state.from="";state.to="";state.band=true;$("fDepot").value="ALL";$("fFrom").value="";$("fTo").value="";renderAll();fetchData();});
   depotOptions();renderAll();
 })();"""
 
@@ -277,7 +276,6 @@ def uc3_page():
         '<div class="controls">'
         '<label>Depot <select id="fDepot"></select></label>'
         '<label>TEMPOH <input type="date" id="fFrom"> &ndash; <input type="date" id="fTo"></label>'
-        '<label class="chk"><input type="checkbox" id="fBand" checked> Selang 95%</label>'
         '<button class="cbtn" id="btnReload">\U0001F50D CARIAN</button>'
         '<button class="cbtn cbtn-ghost" id="btnReset">\u21ba RESET</button>'
         '<button class="cbtn" id="btnCsv" style="background:#0d7a5f;border-color:#0d7a5f">\u2b07 CSV</button>'
