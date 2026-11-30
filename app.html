@@ -390,6 +390,7 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
   .filter-grid{grid-template-columns:1fr}
   .chk-grid{grid-template-columns:1fr}
   .form-grid{grid-template-columns:1fr}
+  .ptu-addr-grid{grid-template-columns:1fr}
   .login-role{grid-template-columns:1fr}
   .bar-row{grid-template-columns:96px 1fr 44px}
 }
@@ -443,14 +444,56 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
 .bulk-item .bi-main{flex:1;min-width:0}
 .bulk-item .bi-nm{font-weight:700;color:var(--navy);font-size:13px}
 .bulk-item .bi-meta{color:var(--muted);font-size:11.5px;margin-top:2px}
+/* ---------- Surat PTU ---------- */
+.ptu-card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;background:#fff}
+.ptu-card > h4{margin:0 0 14px;font-size:11.5px;font-weight:800;letter-spacing:.7px;color:var(--gold-d);text-transform:uppercase}
+.ptu-addr-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ptu-addr-opt{display:flex;gap:11px;border:2px solid var(--line);border-radius:11px;padding:12px 13px;cursor:pointer;transition:.15s;background:#fff}
+.ptu-addr-opt:hover{border-color:#9db8d8}
+.ptu-addr-opt.active{border-color:#2b6cb0;box-shadow:0 0 0 3px rgba(43,108,176,.16)}
+.ptu-radio{width:16px;height:16px;border-radius:50%;border:2px solid #b6c2d2;flex:0 0 auto;margin-top:2px}
+.ptu-addr-opt.active .ptu-radio{border-color:#2b6cb0;background:radial-gradient(circle,#2b6cb0 0 44%,transparent 46%)}
+.ptu-addr-opt b{font-size:12.5px;color:var(--navy)}
+.ptu-addr-lines{font-size:11.5px;color:#3d4d61;line-height:1.5;margin-top:5px}
+.ptu-letter{width:210mm;min-height:297mm;background:#fff;color:#000;padding:20mm 22mm;box-sizing:border-box;
+  font-family:Arial,'Helvetica Neue',Helvetica,sans-serif;font-size:11pt;line-height:1.4}
+.ptu-letter p{margin:0 0 4mm}
+.ptu-letter .ptu-head{text-align:center;font-weight:700;margin:0 0 10mm}
+.ptu-meta{display:flex;justify-content:flex-end;margin:0 0 7mm}
+.ptu-meta .lbl{display:inline-block;min-width:18mm}
+.ptu-addr{margin:0 0 6mm;line-height:1.35}
+.ptu-addr .b{font-weight:700}
+.ptu-letter .ptu-tajuk{font-weight:700;margin:4mm 0 5mm}
+.ptu-letter .ptu-num{display:flex;margin:0 0 4mm}
+.ptu-num .num{flex:0 0 13mm;width:13mm}
+.ptu-num .txt{flex:1;text-align:justify}
+.ptu-letter .ptu-num.ptu-sub{margin-left:13mm}
+.ptu-slogan{font-weight:700}
+.ptu-sign{font-weight:700;line-height:1.35}
+.ptu-letter .ptu-meta p,.ptu-letter .ptu-sign p{margin:0}
+.ptu-lampiran{width:297mm;min-height:210mm;background:#fff;color:#000;padding:10mm 12mm;box-sizing:border-box;
+  font-family:Arial,'Helvetica Neue',Helvetica,sans-serif;font-size:8pt}
+.ptu-lampiran p{margin:0}
+.ptu-lampiran-title{text-align:right;font-weight:700;font-size:13pt}
+.ptu-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+.ptu-tbl th,.ptu-tbl td{border:1px solid #000;padding:3px 4px;font-size:8pt;line-height:1.25;vertical-align:top;
+  word-wrap:break-word;overflow-wrap:anywhere}
+.ptu-tbl th{font-weight:700;text-align:center}
+.ptu-tbl td.c{text-align:center}
+.ptu-tbl td.l{text-align:left}
+.ptu-tamat{text-align:center;margin-top:6mm;font-size:12pt}
+.print-preview .ptu-letter,.print-preview .ptu-lampiran{margin:0 auto 16px;box-shadow:0 12px 30px rgba(0,0,0,.22)}
 /* cetak sahaja borang */
 @media print{
-  @page{size:A4;margin:0}
+  @page{size:A4 portrait;margin:0}
+  @page ptuLandscape{size:A4 landscape;margin:0}
   html,body{background:#fff!important}
   body>*:not(#printArea){display:none!important}
   #printArea{display:block!important}
   .r35-page{box-shadow:none!important;margin:0!important;page-break-after:always;break-after:page}
   .r35-page:last-child{page-break-after:auto;break-after:auto}
+  .ptu-letter{box-shadow:none!important;margin:0!important;break-after:page;page-break-after:always}
+  .ptu-lampiran{box-shadow:none!important;margin:0!important;page:ptuLandscape}
 }
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -542,6 +585,10 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
     <div class="navitem" data-view="cetak">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg>
       Cetak Reman 35
+    </div>
+    <div class="navitem" data-view="ptu">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>
+      Cetak PTU
     </div>
     <div class="navitem" data-view="tetapan">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.34 1.88l.06.06a2 2 0 11-2.83 2.83l-.06-.06A1.7 1.7 0 0015 19.4a1.7 1.7 0 00-1 1.55V21a2 2 0 11-4 0v-.09A1.7 1.7 0 009 19.4a1.7 1.7 0 00-1.88.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 004.6 15a1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09A1.7 1.7 0 004.6 9a1.7 1.7 0 00-.34-1.88l-.06-.06a2 2 0 112.83-2.83l.06.06A1.7 1.7 0 009 4.6h.09A1.7 1.7 0 0010 3.05V3a2 2 0 114 0v.09A1.7 1.7 0 0015 4.6a1.7 1.7 0 001.88-.34l.06-.06a2 2 0 112.83 2.83l-.06.06A1.7 1.7 0 0019.4 9v.09A1.7 1.7 0 0021 10h.09a2 2 0 110 4H21a1.7 1.7 0 00-1.6 1z"/></svg>
@@ -764,6 +811,32 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
           </button>
         </div>
         <div class="bulk-list" id="bulkList"></div>
+      </div>
+    </section>
+
+    <!-- CETAK PTU (PERINTAH TAHAN USIR) -->
+    <section class="view" id="view-ptu">
+      <div class="page-head">
+        <div><h1>Cetak Perintah Tahan Usir (PTU)</h1><p>Pilih tahanan, kemudian jana Surat PTU + Lampiran A untuk dicetak</p></div>
+      </div>
+      <div class="card">
+        <h3>Cetak Pukal PTU</h3>
+        <div class="muted" style="margin-top:4px">Pilih tarikh kemasukan (lalai: semalam). Tanda kotak, kemudian cetak.</div>
+        <div class="toolbar" style="margin-top:14px">
+          <label class="fld" style="max-width:220px">Tarikh Masuk<input type="date" class="sel" id="ptuDate"></label>
+          <button class="btn btn-ghost btn-sm" id="ptuAllDates">Tunjuk Semua Tarikh</button>
+          <div class="searchbox" style="max-width:240px"><input type="text" id="ptuQ" placeholder="Cari nama..."></div>
+          <span class="count-note" id="ptuCount"></span>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-ghost btn-sm" id="ptuTickAll">Pilih Semua</button>
+          <button class="btn btn-ghost btn-sm" id="ptuTickNone">Kosongkan</button>
+          <button class="btn btn-gold" id="ptuPrint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg>
+            Cetak Surat PTU + Lampiran A
+          </button>
+        </div>
+        <div class="bulk-list" id="ptuList"></div>
       </div>
     </section>
 
@@ -1085,6 +1158,7 @@ function applyRoleUI(){
     if(b) b.addEventListener('click', ()=>openForm(null));
   }
   const tn=document.querySelector('.navitem[data-view="tetapan"]'); if(tn) tn.style.display = admin ? '' : 'none';
+  const ptn=document.querySelector('.navitem[data-view="ptu"]'); if(ptn) ptn.style.display = (admin || isPegawai()) ? '' : 'none';
 }
 function goView(v){
   document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
@@ -1094,6 +1168,7 @@ function goView(v){
   if(v==='laporan') updateFoundNote();
   if(v==='reman'){ renderRemanView(); if(rmMap) setTimeout(()=>{ try{ rmMap.invalidateSize(); }catch(e){} }, 80); }
   if(v==='cetak') renderBulk();
+  if(v==='ptu') renderPtu();
   if(v==='tetapan') loadSettingsIntoForm();
 }
 
@@ -1391,6 +1466,172 @@ function initReman35(){
   on('btnSaveSettings','click',()=>{ SETTINGS.ref=normText(document.getElementById('setRef').value)||DEFAULT_SETTINGS.ref; SETTINGS.nama=normText(document.getElementById('setName').value)||DEFAULT_SETTINGS.nama; SETTINGS.jawatan=normText(document.getElementById('setJawatan').value)||DEFAULT_SETTINGS.jawatan; saveSettings(); toast('Tetapan berjaya disimpan','ok'); });
 }
 
+/* =======================================================================
+   PERINTAH TAHAN USIR (PTU) — cetak perintah tahan usir
+   ======================================================================= */
+const ptuState={date:'',q:'',set:new Set(),ids:[]};
+function ptuRows(){ let rows=roleScopedData(); if(ptuState.date) rows=rows.filter(r=>r.tarikhMasuk===ptuState.date); const q=normText(ptuState.q); if(q) rows=rows.filter(r=>normText(r.nama).indexOf(q)!==-1||normText(r.noReman).indexOf(q)!==-1); return rows.slice().sort((a,b)=>String(a.nama).localeCompare(String(b.nama))); }
+function renderPtu(resetTicks){
+  const list=document.getElementById('ptuList'); if(!list) return;
+  const rows=ptuRows(); ptuState.ids=rows.map(r=>r._id);
+  if(resetTicks!==false){ ptuState.set=new Set(ptuState.ids); } else { const valid=new Set(ptuState.ids); ptuState.set=new Set(Array.from(ptuState.set).filter(id=>valid.has(id))); }
+  document.getElementById('ptuCount').textContent=rows.length.toLocaleString('en-MY')+' tahanan'+(ptuState.date?' ('+dmy(ptuState.date)+')':' (semua tarikh)');
+  list.innerHTML = rows.length? rows.map(r=>'<label class="bulk-item"><input type="checkbox" data-id="'+r._id+'" '+(ptuState.set.has(r._id)?'checked':'')+'>'
+      +'<div class="bi-main"><div class="bi-nm">'+esc(r.nama||'(TIADA NAMA)')+'</div>'
+      +'<div class="bi-meta">'+esc(r.noReman||'-')+' &bull; '+esc(r.warganegara||'-')+' &bull; '+esc(jantinaEN(r.jantina))+' &bull; Masuk '+esc(displayDate(r.tarikhMasuk))+' &bull; '+esc(r.depot||'-')+'</div></div>'
+      +'<button class="btn btn-ghost btn-sm" type="button" data-printone="'+r._id+'">Cetak</button></label>').join('')
+    : '<div class="empty-state"><div class="big">Tiada tahanan untuk tarikh ini</div>Pilih tarikh lain atau tekan "Tunjuk Semua Tarikh".</div>';
+  list.querySelectorAll('input[data-id]').forEach(cb=>cb.addEventListener('change',()=>{ const id=+cb.dataset.id; if(cb.checked)ptuState.set.add(id); else ptuState.set.delete(id); }));
+  list.querySelectorAll('[data-printone]').forEach(b=>b.addEventListener('click',ev=>{ ev.preventDefault(); const rec=roleScopedData().find(x=>x._id==b.dataset.printone); if(rec) openPtuLetterModal([rec]); }));
+}
+/* ---- tetapan surat PTU ---- */
+const PTU_KEY='iringkawal_ptu_settings_v1';
+const PTU_ADDR={
+  A:{label:'Depot Kota Kinabalu', lines:['Komandan','Depot Imigresen Kota Kinabalu,','Jabatan Imigresen Malaysia Negeri Sabah,','Jln Keliangau Kokol, 89608 Kota Kinabalu,','SABAH']},
+  B:{label:'Depot Papar', lines:['Komandan','Depot Imigresen Papar,','Batu 30, Lebuh Raya Papar-Beaufort,','89608 Papar, Sabah.','Sabah']}
+};
+const PTU_DEFAULT={ref:'IM.101/S-E/IK/803/4(160)2026',tarikh:'',alamat:'A',nama:'',gred:'TPPI',jawatan:'Ketua Unit Iringkawal',bahagian:'Bahagian Penguatkuasa',jabatan:'Jabatan Imigresen Malaysia Negeri Sabah'};
+let PTU=Object.assign({},PTU_DEFAULT);
+let ptuLetterRecs=[];
+function ptuSelectedRecords(){ return ptuState.ids.filter(id=>ptuState.set.has(id)).map(id=>roleScopedData().find(r=>r._id===id)).filter(Boolean); }
+function loadPtuSettings(){
+  let s=null; try{ s=localStorage.getItem(PTU_KEY); }catch(e){}
+  if(s){ try{ PTU=Object.assign({},PTU_DEFAULT,JSON.parse(s)); }catch(e){} }
+  if(!PTU.nama) PTU.nama=normText(SETTINGS.nama)||'MOHD SHAH REZZA BIN ARDIANSHAH';
+  if(!PTU.tarikh) PTU.tarikh=todayISO();
+}
+function savePtuSettings(){ try{ localStorage.setItem(PTU_KEY, JSON.stringify(PTU)); }catch(e){} }
+function englishDateISO(iso){ const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return String(iso||''); const d=new Date(+m[1],+m[2]-1,+m[3]); return d.getDate()+' '+MONTHS_EN[d.getMonth()]+' '+d.getFullYear(); }
+function jantinaCode(v){ const j=normText(v); if(j==='LELAKI'||j==='MALE')return 'L'; if(j==='PEREMPUAN'||j==='FEMALE')return 'P'; return j||'-'; }
+function trimText(v){ return String(v===null||v===undefined?'':v).replace(/\s+/g,' ').trim(); }
+
+/* ---- modal tetapan surat PTU (3 kad) ---- */
+function openPtuLetterModal(recs){
+  recs = recs || ptuSelectedRecords();
+  if(!recs.length){ toast('Sila pilih sekurang-kurangnya seorang tahanan.','error'); return; }
+  ptuLetterRecs = recs;
+  loadPtuSettings();
+  const addrCard=key=>{ const o=PTU_ADDR[key]; return '<div class="ptu-addr-opt '+(PTU.alamat===key?'active':'')+'" data-alamat="'+key+'">'
+      +'<span class="ptu-radio"></span>'
+      +'<div><b>Pilihan '+key+': '+esc(o.label)+'</b>'
+      +'<div class="ptu-addr-lines">'+o.lines.map(esc).join('<br>')+'</div></div></div>'; };
+  const html= '<div class="overlay open" id="ptuSetOverlay"><div class="modal wide">'
+    +'<div class="modal-head"><h3>Cetak Surat PTU &mdash; '+recs.length+' tahanan</h3><button class="x" data-close="ptuSetOverlay">&times;</button></div>'
+    +'<div class="modal-body">'
+      +'<div class="ptu-card"><h4>Kad 1 &mdash; Maklumat Surat</h4>'
+        +'<div class="form-grid">'
+          +'<label class="fld">Ruj. Kami<input type="text" id="ptuRef" value="'+esc(PTU.ref)+'" placeholder="IM.101/S-E/IK/803/4(160)2026"></label>'
+          +'<label class="fld">Tarikh<input type="date" id="ptuTarikh" value="'+esc(PTU.tarikh)+'"></label>'
+        +'</div></div>'
+      +'<div class="ptu-card"><h4>Kad 2 &mdash; Pilih Alamat Komandan</h4>'
+        +'<div class="ptu-addr-grid">'+addrCard('A')+addrCard('B')+'</div></div>'
+      +'<div class="ptu-card"><h4>Kad 3 &mdash; Pegawai Yang Menandatangani</h4>'
+        +'<div class="form-grid">'
+          +'<label class="fld full">Nama Penuh<input type="text" id="ptuNama" value="'+esc(PTU.nama)+'" placeholder="MOHD SHAH REZZA BIN ARDIANSHAH"></label>'
+          +'<label class="fld">Gred / Pangkat<input type="text" id="ptuGred" value="'+esc(PTU.gred)+'" placeholder="TPPI"></label>'
+          +'<label class="fld">Jawatan<input type="text" id="ptuJawatan" value="'+esc(PTU.jawatan)+'" placeholder="Ketua Unit Iringkawal"></label>'
+          +'<label class="fld">Bahagian<input type="text" id="ptuBahagian" value="'+esc(PTU.bahagian)+'" placeholder="Bahagian Penguatkuasa"></label>'
+          +'<label class="fld">Jabatan<input type="text" id="ptuJabatan" value="'+esc(PTU.jabatan)+'"></label>'
+        +'</div></div>'
+    +'</div>'
+    +'<div class="modal-foot"><button class="btn btn-ghost" data-close="ptuSetOverlay">Batal</button>'
+      +'<button class="btn btn-primary" id="ptuDoCetak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak Surat PTU + Lampiran A</button></div>'
+    +'</div></div>';
+  document.getElementById('modalRoot').innerHTML=html;
+  bindOverlayClose(document.getElementById('ptuSetOverlay'));
+  document.querySelectorAll('#ptuSetOverlay .ptu-addr-opt').forEach(el=>el.addEventListener('click',()=>{
+    document.querySelectorAll('#ptuSetOverlay .ptu-addr-opt').forEach(x=>x.classList.remove('active'));
+    el.classList.add('active');
+  }));
+  document.getElementById('ptuDoCetak').addEventListener('click', submitPtuLetter);
+}
+function submitPtuLetter(){
+  const ref=trimText(document.getElementById('ptuRef').value);
+  const tarikh=document.getElementById('ptuTarikh').value;
+  const activeAddr=document.querySelector('#ptuSetOverlay .ptu-addr-opt.active');
+  const alamat=activeAddr? activeAddr.dataset.alamat : 'A';
+  const nama=trimText(document.getElementById('ptuNama').value);
+  const gred=trimText(document.getElementById('ptuGred').value);
+  const jawatan=trimText(document.getElementById('ptuJawatan').value);
+  const bahagian=trimText(document.getElementById('ptuBahagian').value);
+  const jabatan=trimText(document.getElementById('ptuJabatan').value);
+  if(!ref || !tarikh || !nama){ toast('Sila isi Ruj. Kami, Tarikh dan Nama Penuh terlebih dahulu.','error'); return; }
+  PTU=Object.assign(PTU,{ref,tarikh,alamat,nama,gred,jawatan,bahagian,jabatan});
+  savePtuSettings();
+  closeOverlay('ptuSetOverlay');
+  ptuLetterPrint(ptuLetterRecs);
+}
+
+/* ---- jana muka surat surat + lampiran ---- */
+function ptuLetterPage(){
+  const addr=PTU_ADDR[PTU.alamat]||PTU_ADDR.A;
+  const addrHtml=addr.lines.map((l,i)=> (i===addr.lines.length-1? '<span class="b">'+esc(l)+'</span>' : esc(l))).join('<br>');
+  const gred=trimText(PTU.gred);
+  return '<div class="ptu-letter">'
+    +'<p class="ptu-head">&ldquo;KEDAULATAN DAN KESELAMATAN NEGARA TANGGUNGJAWAB BERSAMA&rdquo;</p>'
+    +'<div class="ptu-meta"><div><p><span class="lbl">Ruj. Kami</span>: '+esc(PTU.ref)+'</p>'
+      +'<p><span class="lbl">Tarikh</span>: <i>'+esc(englishDateISO(PTU.tarikh))+'</i></p></div></div>'
+    +'<div class="ptu-addr">'+addrHtml+'</div>'
+    +'<p>Tuan,</p>'
+    +'<p class="ptu-tajuk">ARAHAN PENGUSIRAN KE NEGARA ASAL</p>'
+    +'<p>Dengan segala hormatnya saya diarah merujuk mengenai perkara di atas.</p>'
+    +'<p class="ptu-num" style="margin-top:5mm"><span class="num">2.</span><span class="txt">Untuk makluman puan, adalah diputuskan bahawa tahanan Imigresen seperti di <b>Lampiran A</b> hendaklah diusir ke negara asal.</span></p>'
+    +'<p class="ptu-num"><span class="num">3.</span><span class="txt">Bersama-sama ini disertakan sesalinan dokumen berkaitan untuk rujukan dan tindakan pihak puan selanjutnya.</span></p>'
+    +'<p class="ptu-num ptu-sub"><span class="num">i)</span><span class="txt">Reman 34 dan Removal Order(RO)</span></p>'
+    +'<p class="ptu-num ptu-sub"><span class="num">ii)</span><span class="txt">Salinan Laporan Polis</span></p>'
+    +'<p class="ptu-num ptu-sub"><span class="num">iii)</span><span class="txt">Salinan muka depan Kertas Siasatan</span></p>'
+    +'<p class="ptu-num"><span class="num">4.</span><span class="txt">Perhatian dan kerjasama pihak puan dalam perkara ini amatlah dihargai.</span></p>'
+    +'<p style="margin-top:5mm">Sekian, terima kasih.</p>'
+    +'<div class="ptu-slogan" style="margin-top:5mm">&ldquo;MALAYSIA MADANI&rdquo;<br>&ldquo;BERKHIDMAT UNTUK NEGARA&rdquo;<br>&ldquo;INTEGRITI PROFESIONAL MESRA&rdquo;</div>'
+    +'<p style="margin-top:5mm">Saya yang menjalankan amanah,</p>'
+    +'<div class="ptu-sign" style="margin-top:12mm">'
+      +'<p>('+esc(PTU.nama||'-')+')'+(gred?' '+esc(gred):'')+'</p>'
+      +'<p>'+esc(PTU.jawatan||'')+'</p>'
+      +'<p>'+esc(PTU.bahagian||'')+'</p>'
+      +'<p>'+esc(PTU.jabatan||'')+'</p>'
+    +'</div>'
+  +'</div>';
+}
+function ptuLampiranPage(recs){
+  const rows=recs.map((r,i)=>{
+    const ju=jantinaCode(r.jantina)+'/'+(normText(r.umur)||'-');
+    const bw=(normText(r.bangsa)||'-')+'/'+(normText(r.warganegara)||'-');
+    return '<tr><td class="c">B'+(i+1)+'</td><td class="c">'+esc(normText(r.nama)||'-')+'</td><td class="c">'+esc(ju)+'</td>'
+      +'<td class="c">'+esc(bw)+'</td><td class="c">'+esc(normText(r.noReman)||'-')+'</td>'
+      +'<td class="l">'+esc(normText(r.kesalahan)||'-')+'</td><td class="c">'+esc(normText(r.tindakan)||'-')+'</td></tr>';
+  }).join('');
+  return '<div class="ptu-lampiran">'
+    +'<div class="ptu-lampiran-title">LAMPIRAN A</div>'
+    +'<div class="ptu-meta" style="margin:2mm 0 4mm"><div><p><span class="lbl">Ruj. Kami</span>: '+esc(PTU.ref)+'</p>'
+      +'<p><span class="lbl">Tarikh</span>: <i>'+esc(englishDateISO(PTU.tarikh))+'</i></p></div></div>'
+    +'<table class="ptu-tbl"><thead><tr>'
+      +'<th style="width:4.2%">BIL.</th><th style="width:21.1%">NAMA</th><th style="width:12.7%">JANTINA / UMUR</th>'
+      +'<th style="width:18.9%">BANGSA / WARGANEGARA</th><th style="width:9.4%">NO. REMAN</th>'
+      +'<th style="width:24.6%">KESALAHAN</th><th style="width:9.1%">TINDAKAN</th></tr></thead>'
+      +'<tbody>'+rows+'</tbody></table>'
+    +'<div class="ptu-tamat">------------------------TAMAT------------------------</div>'
+  +'</div>';
+}
+function ptuLetterPrint(recs){
+  if(!recs||!recs.length){ toast('Tiada rekod untuk dicetak.','error'); return; }
+  const area=document.getElementById('printArea');
+  area.innerHTML=ptuLetterPage()+ptuLampiranPage(recs);
+  const cleanup=()=>{ window.removeEventListener('afterprint',cleanup); area.innerHTML=''; };
+  window.addEventListener('afterprint',cleanup);
+  setTimeout(()=>{ window.print(); setTimeout(cleanup, 1500); }, 60);
+}
+function initPtu(){
+  const bd=document.getElementById('ptuDate'); if(bd){ ptuState.date=yesterdayISO(); bd.value=ptuState.date; }
+  const on=(id,ev,fn)=>{ const e=document.getElementById(id); if(e) e.addEventListener(ev,fn); };
+  on('ptuDate','change',e=>{ ptuState.date=e.target.value; renderPtu(); });
+  on('ptuAllDates','click',()=>{ ptuState.date=''; const b=document.getElementById('ptuDate'); if(b)b.value=''; renderPtu(); });
+  on('ptuQ','input',e=>{ ptuState.q=e.target.value; renderPtu(false); });
+  on('ptuTickAll','click',()=>{ ptuState.set=new Set(ptuState.ids); renderPtu(false); });
+  on('ptuTickNone','click',()=>{ ptuState.set=new Set(); renderPtu(false); });
+  on('ptuPrint','click',()=>openPtuLetterModal());
+  loadPtuSettings();
+}
+
 /* ------------------------- SENARAI TAHANAN ------------------------- */
 const senState = { q:'', sortKey:'', sortDir:1, page:1, pageSize:25 };
 const aiState = { filters:{}, tags:[], count:0 };
@@ -1439,8 +1680,10 @@ function renderSenarai(){
       if(c.k==='catatan'){ const v=normText(r[c.k]); return `<td>${v?esc(v):'<span style="color:#b6bfcc">-</span>'}</td>`; }
       return `<td>${esc(r[c.k]||'-')}</td>`;
     }).join('');
+    const canEdit = admin || isPegawai();
     const act = `<td class="nowrap"><div class="rowactions">`+
-        (admin ? `<button class="btn btn-ghost btn-sm" data-edit="${r._id}">Kemaskini</button><button class="btn btn-danger btn-sm" data-del="${r._id}">Padam</button>` : '')+
+        (canEdit ? `<button class="btn btn-ghost btn-sm" data-edit="${r._id}">Kemaskini</button>` : '')+
+        (admin ? `<button class="btn btn-danger btn-sm" data-del="${r._id}">Padam</button>` : '')+
         `<button class="btn btn-gold btn-sm" data-print="${r._id}">Cetak</button></div></td>`;
     return `<tr>${tds}${act}</tr>`;
   }).join('') || `<tr><td colspan="${COLS.length+1}"><div class="empty-state"><div class="big">Tiada rekod dijumpai</div>Cuba ubah carian anda.</div></td></tr>`;
@@ -1517,6 +1760,11 @@ function openForm(row){
   document.getElementById('modalRoot').innerHTML = html;
   bindOverlayClose(document.getElementById('formOverlay'));
   document.getElementById('formOverlay').querySelector('#saveForm').addEventListener('click', ()=>saveForm(row));
+  // PEGAWAI: kunci medan NAMA PEGAWAI kepada nama sendiri (tidak boleh tukar pemilik)
+  if(!isAdmin()){
+    const pe=document.getElementById('f_pegawai');
+    if(pe){ pe.value=currentUser.name; pe.setAttribute('readonly','readonly'); pe.style.background='#f3f4f6'; pe.style.cursor='not-allowed'; }
+  }
   // Auto-set Depot ikut Tindakan
   const tSel = document.getElementById('f_tindakan');
   const dSel = document.getElementById('f_depot');
@@ -1551,7 +1799,8 @@ function formFieldHTML(c, val){
   return `<label class="fld ${cls}">${c.label}${control}</label>${extra}`;
 }
 function saveForm(existing){
-  if(!isAdmin()){ toast('Anda tiada kebenaran.','error'); return; }
+  const ownsRow = existing && isPegawai() && normText(existing.pegawai)===normText(currentUser.name);
+  if(!isAdmin() && !ownsRow){ toast('Anda tiada kebenaran.','error'); return; }
   const obj = {};
   COLS.forEach(c=>{
     const el = document.getElementById('f_'+c.k);
@@ -1561,6 +1810,7 @@ function saveForm(existing){
     else v = normText(v);
     obj[c.k] = v;
   });
+  if(!isAdmin()) obj.pegawai = normText(currentUser.name);
   const _dp = depotFromTindakan(obj.tindakan); if(_dp) obj.depot = _dp;
   if(!obj.nama){ toast('Nama tidak boleh kosong.','error'); return; }
   if(existing){
@@ -2380,6 +2630,7 @@ function initLaporanControls(){
   initAi();
   loadSettings();
   initReman35();
+  initPtu();
   // restore session
   let sess=null; try{ sess=localStorage.getItem(SESSION_KEY); }catch(e){}
   if(sess){
