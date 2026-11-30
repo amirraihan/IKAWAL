@@ -456,15 +456,15 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
 .ptu-addr-opt b{font-size:12.5px;color:var(--navy)}
 .ptu-addr-lines{font-size:11.5px;color:#3d4d61;line-height:1.5;margin-top:5px}
 .ptu-letter{width:210mm;min-height:297mm;background:#fff;color:#000;padding:0;box-sizing:border-box;position:relative;overflow:hidden;
-  font-family:Arial,'Helvetica Neue',Helvetica,sans-serif;font-size:10.5pt;line-height:1.28}
+  font-family:Arial,'Helvetica Neue',Helvetica,sans-serif;font-size:10.5pt;line-height:1.15}
 .ptu-lh-head{display:block;width:100%;height:48.65mm}
-.ptu-lh-body{padding:5mm 22mm 0}
+.ptu-lh-body{position:absolute;top:46.5mm;bottom:37.6mm;left:0;right:0;padding:0 22mm;display:flex;flex-direction:column;justify-content:center}
 .ptu-lh-foot{position:absolute;left:9.7mm;bottom:0;width:193.3mm;height:39.2mm}
-.ptu-letter p{margin:0 0 3mm}
+.ptu-letter p{margin:0 0 2mm}
 .ptu-letter .ptu-head{text-align:center;font-weight:700;margin:0 0 10mm}
 .ptu-meta{display:flex;justify-content:flex-end;margin:0 0 5mm}
 .ptu-meta .lbl{display:inline-block;min-width:18mm}
-.ptu-addr{margin:0 0 4mm;line-height:1.3}
+.ptu-addr{margin:5mm 0 3mm;line-height:1.25}
 .ptu-addr .b{font-weight:700}
 .ptu-letter .ptu-tajuk{font-weight:700;margin:3mm 0 4mm}
 .ptu-letter .ptu-num{display:flex;margin:0 0 3mm}
@@ -1620,9 +1620,9 @@ function ptuLetterPage(){
     +'<p class="ptu-num ptu-sub"><span class="num">iii)</span><span class="txt">Salinan muka depan Kertas Siasatan</span></p>'
     +'<p class="ptu-num"><span class="num">4.</span><span class="txt">Perhatian dan kerjasama pihak puan dalam perkara ini amatlah dihargai.</span></p>'
     +'<p style="margin-top:3mm">Sekian, terima kasih.</p>'
-    +'<div class="ptu-slogan" style="margin-top:3mm">&ldquo;MALAYSIA MADANI&rdquo;<br>&ldquo;BERKHIDMAT UNTUK NEGARA&rdquo;<br>&ldquo;INTEGRITI PROFESIONAL MESRA&rdquo;</div>'
-    +'<p style="margin-top:3mm">Saya yang menjalankan amanah,</p>'
-    +'<div class="ptu-sign" style="margin-top:8mm">'
+    +'<div class="ptu-slogan" style="margin-top:6mm">&ldquo;MALAYSIA MADANI&rdquo;<br>&ldquo;BERKHIDMAT UNTUK NEGARA&rdquo;<br>&ldquo;INTEGRITI PROFESIONAL MESRA&rdquo;</div>'
+    +'<p style="margin-top:7mm">Saya yang menjalankan amanah,</p>'
+    +'<div class="ptu-sign" style="margin-top:16mm">'
       +'<p>('+esc(PTU.nama||'-')+')'+(gred?' '+esc(gred):'')+'</p>'
       +'<p>'+esc(PTU.jawatan||'')+'</p>'
       +'<p>'+esc(PTU.bahagian||'')+'</p>'
