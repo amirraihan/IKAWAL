@@ -281,7 +281,7 @@
       <button class="btn btn-ghost" id="btnPrint">📄 Laporan PDF</button>
       <button class="btn btn-ghost" id="btnCetak">🖨️ Cetak</button>
       <button class="btn btn-danger-ghost" id="btnClear" title="Padam semua data">🗑️</button>
-      <a class="btn btn-ghost" href="/uc3" title="Ramalan kemasukan tahanan (UC-3)">📈 Ramalan Tahanan</a>
+      <a class="btn btn-ghost" href="/uc3" title="Unjuran kemasukan tahanan (UC-3)">📈 Unjuran Tahanan</a>
       <div class="userchip">
         <div class="ua" id="userAv">?</div>
         <div><div class="un" id="userName">{{ user.name }}</div><div class="ur" id="userRole">{{ user.label }}</div></div>
@@ -697,7 +697,7 @@ function renderForecast(){
   const use = dps.length ? dps : F;
   let body;
   if(typeof Chart === "undefined"){
-    body = '<div class="sub" style="color:var(--muted)">Chart.js tidak dimuatkan — jadual ramalan:</div>'+
+    body = '<div class="sub" style="color:var(--muted)">Chart.js tidak dimuatkan — jadual unjuran:</div>'+
       '<table class="fc-table"><thead><tr><th>Minggu</th>'+use.map(f=>'<th>'+esc(f.depot)+'</th>').join('')+'</tr></thead><tbody>'+
       weeks.map((w,i)=>'<tr><td>'+esc(w)+'</td>'+use.map(f=>{const p=f.points[i];return '<td>'+(p&&p.yhat!=null?p.yhat:"-")+'</td>';}).join('')+'</tr>').join('')+
       '</tbody></table>';
@@ -705,7 +705,7 @@ function renderForecast(){
     body = '<div class="fc-wrap"><canvas id="cForecast"></canvas></div>'+
       '<div class="sub" style="color:var(--muted);margin-top:6px">Model: '+esc(use.map(f=>f.depot+'='+f.model).join(' · '))+'</div>';
   }
-  panel.innerHTML = '<h3>📈 Ramalan Kemasukan Reman (UC-3) — mingguan, 8 minggu</h3>'+body;
+  panel.innerHTML = '<h3>📈 Unjuran Kemasukan Reman (UC-3) — mingguan, 4 minggu</h3>'+body;
   panel.style.display = "block";
   if(typeof Chart !== "undefined"){
     makeChart("cForecast", {

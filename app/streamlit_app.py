@@ -309,11 +309,11 @@ elif page == "Priority Worklist":
 # Page 9 — Forecast (UC-3 / E8)
 # ---------------------------------------------------------------------------
 elif page == "Forecast":
-    st.title("Ramalan Populasi Depot (UC-3)")
+    st.title("Unjuran Kemasukan Tahanan (UC-3)")
     fc = repo.latest_forecast()
     if fc.empty:
-        st.info("Belum ada ramalan. Tekan butang di bawah untuk menjana.")
-        if st.button("Jana ramalan sekarang"):
+        st.info("Belum ada unjuran. Tekan butang di bawah untuk menjana.")
+        if st.button("Jana unjuran sekarang"):
             run_daily(repo)
             clear_caches()
             st.rerun()
@@ -321,7 +321,7 @@ elif page == "Forecast":
         for depot, grp in fc.groupby("depot"):
             grp = grp.sort_values("horizon_date")
             fig = px.line(grp, x="horizon_date", y="yhat", markers=True,
-                          title=f"Ramalan kemasukan mingguan — {depot}")
+                          title=f"Unjuran kemasukan mingguan — {depot}")
             if grp["yhat_hi"].notna().any():
                 fig.add_scatter(x=grp["horizon_date"], y=grp["yhat_hi"], mode="lines",
                                 name="selang atas", line=dict(dash="dot"))
