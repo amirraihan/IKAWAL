@@ -192,6 +192,21 @@ def forecast(db_path: str | Path | None = None, as_of: date | None = None) -> li
     return out
 
 
+def _monthly_actuals(df, depot, year):
+    """Actual intake per calendar month for a depot in a given year."""
+    if df is None or df.empty or "tarikh_reman_mula" not in df.columns:
+        return []
+    sub = df if depot is None else df[df["depot"] == depot]
+    counts: dict[str, int] = {}
+    for v in sub["tarikh_reman_mula"].tolist():
+        if v is None:
+            continue
+        s = str(v)[:7]
+        if len(s) == 7 and s.startswith(str(year)):
+            counts[s] = counts.get(s, 0) + 1
+    return [{"month": k, "n": counts[k]} for k in sorted(counts)]
+
+
 def forecast_dashboard(db_path: str | Path | None = None, as_of: date | None = None,
                        history_weeks: int = 26, horizon: int | None = None,
                        date_from: date | None = None, date_to: date | None = None) -> dict[str, Any]:
@@ -221,6 +236,13 @@ def forecast_dashboard(db_path: str | Path | None = None, as_of: date | None = N
         elif m_to is not None:
             fdf = fdf[m_to]
     depots: list[dict[str, Any]] = []
+    _yms = df["tarikh_reman_mula"].astype(str).str[:4] if (not df.empty and "tarikh_reman_mula" in df.columns) else None
+    _year = None
+    if _yms is not None:
+        _yy = _yms[_yms.str.len() == 4]
+        _year = int(_yy.max()) if len(_yy) else None
+    if _year is None:
+        _year = (as_of.year if as_of else _today().year)
     for res in forecaster.forecast_all_depots(fdf, horizon=horizon):
         hist = forecaster.weekly_intake(fdf, None if res.depot == "SEMUA" else res.depot)
         hist = hist.tail(history_weeks)
@@ -243,6 +265,7 @@ def forecast_dashboard(db_path: str | Path | None = None, as_of: date | None = N
             "forecast": points,
             "next_week": points[0]["yhat"] if points else None,
             "total_horizon": round(sum(p["yhat"] for p in points), 1) if points else 0,
+            "monthly": _monthly_actuals(df, None if res.depot == "SEMUA" else res.depot, _year),
         })
 
     head = forecaster.current_headcount(df, as_of=as_of)
