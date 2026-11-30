@@ -251,7 +251,6 @@ _UC3_JS = """(function(){
   $("fFrom").addEventListener("change",function(e){state.from=e.target.value||"";fetchData();});
   $("fTo").addEventListener("change",function(e){state.to=e.target.value||"";fetchData();});
   $("btnReload").addEventListener("click",fetchData);
-  $("btnCsv").addEventListener("click",exportCsv);
   $("btnReset").addEventListener("click",function(){state.depot="ALL";state.from="";state.to="";state.band=true;$("fDepot").value="ALL";$("fFrom").value="";$("fTo").value="";renderAll();fetchData();});
   depotOptions();renderAll();
 })();"""
@@ -283,7 +282,6 @@ def uc3_page():
         '<label>TEMPOH <input type="date" id="fFrom"> &ndash; <input type="date" id="fTo"></label>'
         '<button class="cbtn" id="btnReload">\U0001F50D CARIAN</button>'
         '<button class="cbtn cbtn-ghost" id="btnReset">\u21ba RESET</button>'
-        '<button class="cbtn" id="btnCsv" style="background:#0d7a5f;border-color:#0d7a5f">\u2b07 CSV</button>'
         '<span class="stat" id="status"></span></div>'
         '<div id="kpis" class="kpis"></div>'
         '<section class="card"><div class="chead"><h3>Kapasiti</h3>'
