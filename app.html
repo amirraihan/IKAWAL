@@ -499,6 +499,7 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
 .doc-page .tab{display:inline-block;width:12.7mm}
 .doc-page .sig{margin-top:12mm}
 .doc-page .doc-hr{border:0;border-top:1px solid #000;width:100%;margin:6mm 0}
+.doc-page.r34{padding:12mm 18.7mm}
 .print-preview .doc-page{margin:0 auto 16px;box-shadow:0 12px 30px rgba(0,0,0,.22)}
 /* cetak sahaja borang */
 @media print{
@@ -1680,27 +1681,27 @@ function reman34Page(rec){
   const holder='Holder of '+esc(nationalityEN(rec.warganegara))+' Passport No. '+esc(passportOf(rec))+' Remand No : '+esc(normText(rec.noReman)||'-');
   const jt=esc(PTU.jawatanEN||''); const jb=esc(PTU.jabatanEN||''); const gel=esc(PTU.gelaranEN||''); const ketua=esc(PTU.nama||'-');
   const dt=esc(docDateEN());
-  const sig='<div class="sig"><p class="b r">('+ketua+')</p><p class="b r">'+jt+'</p><p class="b r">'+jb+'</p></div>';
-  return '<div class="doc-page">'
+  const sig=mt=>'<div class="sig" style="margin-top:'+mt+'"><p class="b r">('+ketua+')</p><p class="b r">'+jt+'</p><p class="b r">'+jb+'</p></div>';
+  return '<div class="doc-page r34">'
     +'<p class="b">REF: '+esc(PTU.ref)+'</p>'
-    +'<p class="c b" style="margin-top:8mm">FORM 28</p>'
+    +'<p class="c b" style="margin-top:5.5mm">FORM 28</p>'
     +'<p class="c b">MALAYSIA</p>'
     +'<p class="c b">IMMIGRATION REGULATION, 1963</p>'
     +'<p class="c b">ORDER OF DETENTION</p>'
     +'<p class="c b">(REGULATION 32)</p>'
     +'<hr class="doc-hr">'
-    +'<p class="b"><span class="tab">TO:</span>'+person+'</p>'
+    +'<p class="b" style="margin-top:2.5mm"><span class="tab">TO:</span>'+person+'</p>'
     +'<p class="b"><span class="tab"></span>'+holder+'</p>'
-    +'<p class="ind" style="margin-top:7mm">WHEREAS an order has been made for your removal from the Federation under <b>section 56(2) of Immigration Act, 1959/63(Act 155)</b>:</p>'
-    +'<p class="ind">And whereas your detention is considered necessary until arrangements can be made for return to your country of citizenship.</p>'
-    +'<p class="ind">Now you know that I, <b>'+ketua+' ('+gel+')</b> by virtue the powers vested in me under sub-section (1) of Section 34 of the said Act do hereby order that you be detained in <b>IMMIGRATION DEPOT/PRISON MALAYSIA</b></p>'
-    +'<p class="b" style="margin-top:6mm">Dated at IMMIGRATION DEPOT/PRISON MALAYSIA this '+dt+'.</p>'
-    +sig
-    +'<p class="b" style="margin-top:10mm"><span class="tab">TO:</span>OFFICER IN CHARGE,</p>'
+    +'<p class="ind" style="margin-top:5.5mm">WHEREAS an order has been made for your removal from the Federation under <b>section 56(2) of Immigration Act, 1959/63(Act 155)</b>:</p>'
+    +'<p class="ind" style="margin-top:5.1mm">And whereas your detention is considered necessary until arrangements can be made for return to your country of citizenship.</p>'
+    +'<p class="ind" style="margin-top:5.1mm">Now you know that I, <b>'+ketua+' ('+gel+')</b> by virtue the powers vested in me under sub-section (1) of Section 34 of the said Act do hereby order that you be detained in <b>IMMIGRATION DEPOT/PRISON MALAYSIA</b></p>'
+    +'<p class="b" style="margin-top:5.3mm">Dated at IMMIGRATION DEPOT/PRISON MALAYSIA this '+dt+'.</p>'
+    +sig('15.8mm')
+    +'<p class="b" style="margin-top:10.5mm"><span class="tab">TO:</span>OFFICER IN CHARGE,</p>'
     +'<p class="b" style="margin-left:12.7mm">IMMIGRATION DEPOT/PRISON MALAYSIA</p>'
-    +'<p class="just" style="margin-top:7mm">Pursuant to the provisions of the above order you hereby required to receive into custody and detain the said <b>'+person+'</b> until such arrangement can be made for his/her removal from the Federation / Sabah / Sarawak.</p>'
-    +'<p class="b" style="margin-top:6mm">Dated at IMMIGRATION DEPOT/PRISON MALAYSIA this '+dt+'.</p>'
-    +sig
+    +'<p class="just" style="margin-top:5.4mm">Pursuant to the provisions of the above order you hereby required to receive into custody and detain the said <b>'+person+'</b> until such arrangement can be made for his/her removal from the Federation / Sabah / Sarawak.</p>'
+    +'<p class="b" style="margin-top:5.2mm">Dated at IMMIGRATION DEPOT/PRISON MALAYSIA this '+dt+'.</p>'
+    +sig('26mm')
   +'</div>';
 }
 function removalOrderPage(rec){
