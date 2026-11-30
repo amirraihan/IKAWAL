@@ -1188,8 +1188,11 @@ function applyRoleUI(){
   }
   const tn=document.querySelector('.navitem[data-view="tetapan"]'); if(tn) tn.style.display = admin ? '' : 'none';
   const ptn=document.querySelector('.navitem[data-view="ptu"]'); if(ptn) ptn.style.display = (admin || isPegawai()) ? '' : 'none';
+  // Reman 35 (Cetak Reman 35) — Admin sahaja
+  const cn=document.querySelector('.navitem[data-view="cetak"]'); if(cn) cn.style.display = admin ? '' : 'none';
 }
 function goView(v){
+  if(v==='cetak' && !isAdmin()){ toast('Akses Cetak Reman 35 untuk Admin sahaja.','error'); v='dashboard'; }
   document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
   document.getElementById('view-'+v).classList.add('active');
   document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active', n.dataset.view===v));
@@ -1442,6 +1445,7 @@ function reman35Page(rec){
   +'</div>';
 }
 function printOne(rec, autoPrint){
+  if(!isAdmin()){ toast('Akses Cetak Reman 35 untuk Admin sahaja.','error'); return; }
   if(!rec){ toast('Rekod tidak dijumpai.','error'); return; }
   const html=reman35Page(rec);
   document.getElementById('modalRoot').innerHTML='<div class="overlay open" id="pvOverlay"><div class="modal" style="max-width:900px">'
@@ -1454,6 +1458,7 @@ function printOne(rec, autoPrint){
   if(autoPrint) setTimeout(()=>r35DoPrint([rec]),400);
 }
 function r35DoPrint(records){
+  if(!isAdmin()){ toast('Akses Cetak Reman 35 untuk Admin sahaja.','error'); return; }
   if(!records || !records.length){ toast('Tiada rekod untuk dicetak.','error'); return; }
   const area=document.getElementById('printArea');
   area.innerHTML=records.map(reman35Page).join('');
@@ -1849,7 +1854,8 @@ function renderSenarai(){
     const act = `<td class="nowrap"><div class="rowactions">`+
         (canEdit ? `<button class="btn btn-ghost btn-sm" data-edit="${r._id}">Kemaskini</button>` : '')+
         (admin ? `<button class="btn btn-danger btn-sm" data-del="${r._id}">Padam</button>` : '')+
-        `<button class="btn btn-gold btn-sm" data-print="${r._id}">Cetak</button></div></td>`;
+        (admin ? `<button class="btn btn-gold btn-sm" data-print="${r._id}">Cetak</button>` : '')+
+        `</div></td>`;
     return `<tr>${tds}${act}</tr>`;
   }).join('') || `<tr><td colspan="${COLS.length+1}"><div class="empty-state"><div class="big">Tiada rekod dijumpai</div>Cuba ubah carian anda.</div></td></tr>`;
 
