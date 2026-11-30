@@ -483,6 +483,18 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
 .ptu-tbl td.l{text-align:left}
 .ptu-tamat{text-align:center;margin-top:6mm;font-size:12pt}
 .print-preview .ptu-letter,.print-preview .ptu-lampiran{margin:0 auto 16px;box-shadow:0 12px 30px rgba(0,0,0,.22)}
+/* ---------- Reman 34 / Removal Order ---------- */
+.doc-page{width:210mm;min-height:297mm;background:#fff;color:#000;padding:12mm 11mm 14mm 13mm;box-sizing:border-box;
+  font-family:Tahoma,'Segoe UI',Verdana,Geneva,sans-serif;font-size:11pt;line-height:1.22}
+.doc-page p{margin:0}
+.doc-page .b{font-weight:700}
+.doc-page .c{text-align:center}
+.doc-page .r{text-align:right}
+.doc-page .ind{text-indent:12.7mm;text-align:justify}
+.doc-page .just{text-align:justify}
+.doc-page .tab{display:inline-block;width:12.7mm}
+.doc-page .sig{margin-top:12mm}
+.print-preview .doc-page{margin:0 auto 16px;box-shadow:0 12px 30px rgba(0,0,0,.22)}
 /* cetak sahaja borang */
 @media print{
   @page{size:A4 portrait;margin:0}
@@ -494,6 +506,8 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
   .r35-page:last-child{page-break-after:auto;break-after:auto}
   .ptu-letter{box-shadow:none!important;margin:0!important;break-after:page;page-break-after:always}
   .ptu-lampiran{box-shadow:none!important;margin:0!important;page:ptuLandscape}
+  .doc-page{box-shadow:none!important;margin:0!important;page-break-after:always;break-after:page}
+  .doc-page:last-child{page-break-after:auto;break-after:auto}
 }
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -588,7 +602,7 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
     </div>
     <div class="navitem" data-view="ptu">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>
-      Cetak PTU
+      Cetak Dokumen
     </div>
     <div class="navitem" data-view="tetapan">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.34 1.88l.06.06a2 2 0 11-2.83 2.83l-.06-.06A1.7 1.7 0 0015 19.4a1.7 1.7 0 00-1 1.55V21a2 2 0 11-4 0v-.09A1.7 1.7 0 009 19.4a1.7 1.7 0 00-1.88.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 004.6 15a1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09A1.7 1.7 0 004.6 9a1.7 1.7 0 00-.34-1.88l-.06-.06a2 2 0 112.83-2.83l.06.06A1.7 1.7 0 009 4.6h.09A1.7 1.7 0 0010 3.05V3a2 2 0 114 0v.09A1.7 1.7 0 0015 4.6a1.7 1.7 0 001.88-.34l.06-.06a2 2 0 112.83 2.83l-.06.06A1.7 1.7 0 0019.4 9v.09A1.7 1.7 0 0021 10h.09a2 2 0 110 4H21a1.7 1.7 0 00-1.6 1z"/></svg>
@@ -817,11 +831,11 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
     <!-- CETAK PTU (PERINTAH TAHAN USIR) -->
     <section class="view" id="view-ptu">
       <div class="page-head">
-        <div><h1>Cetak Perintah Tahan Usir (PTU)</h1><p>Pilih tahanan, kemudian jana Surat PTU + Lampiran A untuk dicetak</p></div>
+        <div><h1>Cetak Dokumen</h1><p>Pilih tahanan, kemudian jana Surat PTU, Reman 34 atau Removal Order untuk dicetak</p></div>
       </div>
       <div class="card">
-        <h3>Cetak Pukal PTU</h3>
-        <div class="muted" style="margin-top:4px">Pilih tarikh kemasukan (lalai: semalam). Tanda kotak, kemudian cetak.</div>
+        <h3>Pilih Tahanan</h3>
+        <div class="muted" style="margin-top:4px">Pilih tarikh kemasukan (lalai: semalam). Tanda kotak, kemudian pilih dokumen untuk dicetak.</div>
         <div class="toolbar" style="margin-top:14px">
           <label class="fld" style="max-width:220px">Tarikh Masuk<input type="date" class="sel" id="ptuDate"></label>
           <button class="btn btn-ghost btn-sm" id="ptuAllDates">Tunjuk Semua Tarikh</button>
@@ -834,6 +848,14 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
           <button class="btn btn-gold" id="ptuPrint">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg>
             Cetak Surat PTU + Lampiran A
+          </button>
+          <button class="btn btn-primary" id="ptuReman34">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg>
+            Cetak Reman 34
+          </button>
+          <button class="btn btn-primary" id="ptuRO">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg>
+            Cetak Removal Order
           </button>
         </div>
         <div class="bulk-list" id="ptuList"></div>
@@ -1490,9 +1512,13 @@ const PTU_ADDR={
   A:{label:'Depot Kota Kinabalu', lines:['Komandan','Depot Imigresen Kota Kinabalu,','Jabatan Imigresen Malaysia Negeri Sabah,','Jln Keliangau Kokol, 89608 Kota Kinabalu,','SABAH']},
   B:{label:'Depot Papar', lines:['Komandan','Depot Imigresen Papar,','Batu 30, Lebuh Raya Papar-Beaufort,','89608 Papar, Sabah.','Sabah']}
 };
-const PTU_DEFAULT={ref:'IM.101/S-E/IK/803/4(160)2026',tarikh:'',alamat:'A',nama:'',gred:'TPPI',jawatan:'Ketua Unit Iringkawal',bahagian:'Bahagian Penguatkuasa',jabatan:'Jabatan Imigresen Malaysia Negeri Sabah'};
+const PTU_DEFAULT={ref:'IM.101/S-E/IK/803/4(160)2026',tarikh:'',alamat:'A',nama:'',gred:'TPPI',jawatan:'Ketua Unit Iringkawal',bahagian:'Bahagian Penguatkuasa',jabatan:'Jabatan Imigresen Malaysia Negeri Sabah',
+  jawatanEN:'Deputy Assistant Director of Immigration Malaysia,',jabatanEN:'Immigration Department Of Malaysia State Of Sabah.',
+  gelaranEN:'DEPUTY ASSISTANT DIRECTOR OF IMMIGRATION, IMMIGRATION DEPARTMENT OF MALAYSIA STATE OF SABAH'};
 let PTU=Object.assign({},PTU_DEFAULT);
 let ptuLetterRecs=[];
+let docKind='reman34';
+let docRecs=[];
 function ptuSelectedRecords(){ return ptuState.ids.filter(id=>ptuState.set.has(id)).map(id=>roleScopedData().find(r=>r._id===id)).filter(Boolean); }
 function loadPtuSettings(){
   let s=null; try{ s=localStorage.getItem(PTU_KEY); }catch(e){}
@@ -1620,6 +1646,116 @@ function ptuLetterPrint(recs){
   window.addEventListener('afterprint',cleanup);
   setTimeout(()=>{ window.print(); setTimeout(cleanup, 1500); }, 60);
 }
+/* ---- Reman 34 (Form 28) & Removal Order (56(2)) ---- */
+function docDateEN(){ const m=String(PTU.tarikh||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); const d=m? new Date(+m[1],+m[2]-1,+m[3]) : new Date(); return ordinal(d.getDate())+' day of '+MONTHS_EN[d.getMonth()].toUpperCase()+' '+d.getFullYear(); }
+function docPerson34(r){ return (normText(r.nama)||'-')+' ('+jantinaEN(r.jantina)+', '+(normText(r.umur)||'-')+' YEARS OLD, '+(normText(r.bangsa)||'-')+' / '+nationalityEN(r.warganegara)+')'; }
+function docPersonRO(r){ return (normText(r.nama)||'-')+' ('+jantinaEN(r.jantina)+', '+(normText(r.umur)||'-')+', '+(normText(r.bangsa)||'-')+' / '+nationalityEN(r.warganegara)+')'; }
+function reman34Page(rec){
+  const nama=esc(normText(rec.nama)||'-');
+  const person=esc(docPerson34(rec));
+  const holder='Holder of '+esc(nationalityEN(rec.warganegara))+' Passport No. '+esc(passportOf(rec))+' Remand No : '+esc(normText(rec.noReman)||'-');
+  const jt=esc(PTU.jawatanEN||''); const jb=esc(PTU.jabatanEN||''); const gel=esc(PTU.gelaranEN||''); const ketua=esc(PTU.nama||'-');
+  const dt=esc(docDateEN());
+  const sig='<div class="sig"><p class="b r">('+ketua+')</p><p class="b r">'+jt+'</p><p class="b r">'+jb+'</p></div>';
+  return '<div class="doc-page">'
+    +'<p class="b">REF: '+esc(PTU.ref)+'</p>'
+    +'<p class="c b" style="margin-top:8mm">FORM 28</p>'
+    +'<p class="c b">MALAYSIA</p>'
+    +'<p class="c b">IMMIGRATION REGULATION, 1963</p>'
+    +'<p class="c b">ORDER OF DETENTION</p>'
+    +'<p class="c b">(REGULATION 32)</p>'
+    +'<p class="b" style="margin-top:10mm"><span class="tab">TO:</span>'+person+'</p>'
+    +'<p class="b"><span class="tab"></span>'+holder+'</p>'
+    +'<p class="ind" style="margin-top:7mm">WHEREAS an order has been made for your removal from the Federation under <b>section 56(2) of Immigration Act, 1959/63(Act 155)</b>:</p>'
+    +'<p class="ind">And whereas your detention is considered necessary until arrangements can be made for return to your country of citizenship.</p>'
+    +'<p class="ind">Now you know that I, <b>'+ketua+' ('+gel+')</b> by virtue the powers vested in me under sub-section (1) of Section 34 of the said Act do hereby order that you be detained in <b>IMMIGRATION DEPOT/PRISON MALAYSIA</b></p>'
+    +'<p class="b" style="margin-top:6mm">Dated at IMMIGRATION DEPOT/PRISON MALAYSIA this '+dt+'.</p>'
+    +sig
+    +'<p class="b" style="margin-top:10mm"><span class="tab">TO:</span>OFFICER IN CHARGE,</p>'
+    +'<p class="b" style="margin-left:12.7mm">IMMIGRATION DEPOT/PRISON MALAYSIA</p>'
+    +'<p class="just" style="margin-top:7mm">Pursuant to the provisions of the above order you hereby required to receive into custody and detain the said <b>'+person+'</b> until such arrangement can be made for his/her removal from the Federation / Sabah / Sarawak.</p>'
+    +'<p class="b" style="margin-top:6mm">Dated at IMMIGRATION DEPOT/PRISON MALAYSIA this '+dt+'.</p>'
+    +sig
+  +'</div>';
+}
+function removalOrderPage(rec){
+  const nama=esc(normText(rec.nama)||'-');
+  const person=esc(docPersonRO(rec));
+  const warga=esc(nationalityEN(rec.warganegara));
+  const pasport=esc(passportOf(rec));
+  const reman=esc(normText(rec.noReman)||'-');
+  const jt=esc(PTU.jawatanEN||''); const jb=esc(PTU.jabatanEN||''); const gel=esc(PTU.gelaranEN||''); const ketua=esc(PTU.nama||'-');
+  const dt=esc(docDateEN());
+  const dots='.....................................';
+  return '<div class="doc-page">'
+    +'<p class="b">'+esc(PTU.ref)+'</p>'
+    +'<p class="c b" style="margin-top:8mm">ORDER OF REMOVAL</p>'
+    +'<p class="c b">SUBSECTION 56(2) IMMIGRATION ACT 1959/63 [ACT 155]</p>'
+    +'<p class="just" style="margin-top:8mm">WHEREAS the below mentioned person has been convicted of an offence under section 6 of the Immigration Act 1959/63 [Act 155]</p>'
+    +'<p class="c b" style="margin-top:6mm">'+person+'</p>'
+    +'<p class="c b">Holder of '+warga+' Passport No. '+pasport+' Remand No : '+reman+'</p>'
+    +'<p class="just" style="margin-top:6mm">THUS the above mentioned person is liable to be removed from Malaysia in accordance with subsection 56(2) of the Immigration Act 1959/63 [Act155];</p>'
+    +'<p class="just">NOW THEREFORE I, <b>'+ketua+' ('+gel+')</b> in exercise of the powers vested in me by virtue of paragraph 3(3)b of the immigration Act 1959/63 [Act 155] do hereby order the abovementioned person to be removed from Malaysia.</p>'
+    +'<div class="sig"><p class="b">('+ketua+')</p><p class="b">'+jt+'</p><p class="b">'+jb+'</p></div>'
+    +'<p class="b" style="margin-top:6mm">Dated this '+dt+'.</p>'
+    +'<p style="margin-top:8mm"><b>I, '+nama+' Holder of '+warga+' Passport No. '+pasport+' Remand No: '+reman+'</b> hereby acknowledge the reception of this order in which its nature has been explicitly explained to me.</p>'
+    +'<p class="b r" style="margin-top:8mm">'+nama+',</p>'
+    +'<p class="b r">Passport No. '+pasport+', Remand No: : '+reman+'</p>'
+    +'<p class="b" style="margin-top:8mm">Explain by,</p>'
+    +'<p style="margin-top:10mm">'+dots+'</p><p>(</p>'
+    +'<p class="b" style="margin-top:8mm">Served by,</p>'
+    +'<p style="margin-top:10mm">'+dots+'</p><p>(</p>'
+    +'<p class="b" style="margin-top:8mm">Dated this '+dt+'.</p>'
+  +'</div>';
+}
+function openDocModal(kind){
+  const recs=ptuSelectedRecords();
+  if(!recs.length){ toast('Sila pilih sekurang-kurangnya seorang tahanan.','error'); return; }
+  docKind=kind; docRecs=recs;
+  loadPtuSettings();
+  const title = kind==='reman34' ? 'Cetak Reman 34 (Form 28)' : 'Cetak Removal Order (56(2))';
+  const html='<div class="overlay open" id="docSetOverlay"><div class="modal wide">'
+    +'<div class="modal-head"><h3>'+title+' &mdash; '+recs.length+' tahanan</h3><button class="x" data-close="docSetOverlay">&times;</button></div>'
+    +'<div class="modal-body">'
+      +'<div class="ptu-card"><h4>Maklumat Dokumen</h4><div class="form-grid">'
+        +'<label class="fld">Ruj. Kami<input type="text" id="docRef" value="'+esc(PTU.ref)+'"></label>'
+        +'<label class="fld">Tarikh<input type="date" id="docTarikh" value="'+esc(PTU.tarikh)+'"></label>'
+      +'</div></div>'
+      +'<div class="ptu-card"><h4>Pegawai Yang Menandatangani</h4><div class="form-grid">'
+        +'<label class="fld full">Nama Penuh<input type="text" id="docNama" value="'+esc(PTU.nama)+'"></label>'
+        +'<label class="fld full">Jawatan (English &mdash; baris 1 tandatangan)<input type="text" id="docJawatanEN" value="'+esc(PTU.jawatanEN)+'"></label>'
+        +'<label class="fld full">Jabatan (English &mdash; baris 2 tandatangan)<input type="text" id="docJabatanEN" value="'+esc(PTU.jabatanEN)+'"></label>'
+        +'<label class="fld full">Gelaran dalam ayat<input type="text" id="docGelaranEN" value="'+esc(PTU.gelaranEN)+'"></label>'
+      +'</div></div>'
+    +'</div>'
+    +'<div class="modal-foot"><button class="btn btn-ghost" data-close="docSetOverlay">Batal</button>'
+      +'<button class="btn btn-primary" id="docDoCetak">'+title+'</button></div>'
+    +'</div></div>';
+  document.getElementById('modalRoot').innerHTML=html;
+  bindOverlayClose(document.getElementById('docSetOverlay'));
+  document.getElementById('docDoCetak').addEventListener('click', submitDoc);
+}
+function submitDoc(){
+  const ref=trimText(document.getElementById('docRef').value);
+  const tarikh=document.getElementById('docTarikh').value;
+  const nama=trimText(document.getElementById('docNama').value);
+  if(!ref || !tarikh || !nama){ toast('Sila isi Ruj. Kami, Tarikh dan Nama Penuh terlebih dahulu.','error'); return; }
+  PTU=Object.assign(PTU,{ref, tarikh, nama,
+    jawatanEN:trimText(document.getElementById('docJawatanEN').value),
+    jabatanEN:trimText(document.getElementById('docJabatanEN').value),
+    gelaranEN:trimText(document.getElementById('docGelaranEN').value)});
+  savePtuSettings();
+  closeOverlay('docSetOverlay');
+  docDoPrint(docRecs.map(docKind==='reman34'? reman34Page : removalOrderPage));
+}
+function docDoPrint(pages){
+  if(!pages||!pages.length){ toast('Tiada rekod untuk dicetak.','error'); return; }
+  const area=document.getElementById('printArea');
+  area.innerHTML=pages.join('');
+  const cleanup=()=>{ window.removeEventListener('afterprint',cleanup); area.innerHTML=''; };
+  window.addEventListener('afterprint',cleanup);
+  setTimeout(()=>{ window.print(); setTimeout(cleanup, 1500); }, 60);
+}
 function initPtu(){
   const bd=document.getElementById('ptuDate'); if(bd){ ptuState.date=yesterdayISO(); bd.value=ptuState.date; }
   const on=(id,ev,fn)=>{ const e=document.getElementById(id); if(e) e.addEventListener(ev,fn); };
@@ -1629,6 +1765,8 @@ function initPtu(){
   on('ptuTickAll','click',()=>{ ptuState.set=new Set(ptuState.ids); renderPtu(false); });
   on('ptuTickNone','click',()=>{ ptuState.set=new Set(); renderPtu(false); });
   on('ptuPrint','click',()=>openPtuLetterModal());
+  on('ptuReman34','click',()=>openDocModal('reman34'));
+  on('ptuRO','click',()=>openDocModal('ro'));
   loadPtuSettings();
 }
 
