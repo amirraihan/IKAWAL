@@ -114,12 +114,17 @@ def api_report():
 @engine_bp.get("/api/engine/forecast/dashboard")
 def api_forecast_dashboard():
     horizon = request.args.get("horizon", default=0, type=int) or None
-    raw_as_of = request.args.get("as_of") or ""
-    try:
-        as_of = date.fromisoformat(raw_as_of) if raw_as_of else None
-    except ValueError:
-        as_of = None
-    return jsonify(bridge.forecast_dashboard(_db_path(), as_of=as_of, horizon=horizon))
+
+    def _as_date(name: str):
+        raw = request.args.get(name) or ""
+        try:
+            return date.fromisoformat(raw) if raw else None
+        except ValueError:
+            return None
+
+    return jsonify(bridge.forecast_dashboard(
+        _db_path(), horizon=horizon,
+        date_from=_as_date("from"), date_to=_as_date("to") or _as_date("as_of")))
 
 
 @engine_bp.get("/engine")
@@ -195,7 +200,7 @@ _UC3_CSS = """
  .crest{width:46px;height:46px;border-radius:10px;background:#fff;color:#17335c;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:18px;}
  .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:16px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;}
  .controls label{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:8px;}
- .controls select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px;background:#fbfdff;color:var(--ink);}
+ .controls select,.controls input[type=date]{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px;background:#fbfdff;color:var(--ink);}
  .controls .chk{text-transform:none;letter-spacing:0;font-size:13px;}
  .cbtn{border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:9px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;}
  .cbtn:hover{background:#16407a;}
@@ -218,7 +223,7 @@ _UC3_CSS = """
 
 _UC3_JS = """(function(){
   var PAL=["#1D6FE0","#0FB5A6","#2E86FF","#14C8B6","#F59E0B","#8B5CF6"];
-  var state={horizon:__H__,depot:"ALL",band:true,asOf:"",data:DATA,charts:{}};
+  var state={horizon:__H__,depot:"ALL",band:true,from:"",to:"",data:DATA,charts:{}};
   function $(id){return document.getElementById(id);}
   function esc(s){return String(s==null?"":s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
   function num(n){return (n==null||n==="")?"-":Number(n).toLocaleString("en-MY");}
@@ -231,11 +236,12 @@ _UC3_JS = """(function(){
   function buildChart(el,d,i){var hist=d.history||[],fc=d.forecast||[];var labels=hist.map(function(h){return h.week.slice(5);}).concat(fc.map(function(f){return f.week.slice(5);}));var hl=hist.length,fl=fc.length;var actual=hist.map(function(h){return h.n;}).concat(new Array(fl).fill(null));var pred=new Array(hl).fill(null);if(hl)pred[hl-1]=hist[hl-1].n;fc.forEach(function(f){pred.push(f.yhat);});var sets=[{label:"Sebenar",data:actual,borderColor:"#12203a",backgroundColor:"transparent",tension:.3,borderWidth:2,pointRadius:2},{label:"Ramalan",data:pred,borderColor:PAL[i%PAL.length],backgroundColor:"transparent",borderDash:[6,4],tension:.3,borderWidth:2.5,pointRadius:3}];if(state.band){var hi=new Array(hl).fill(null).concat(fc.map(function(f){return f.hi;}));var lo=new Array(hl).fill(null).concat(fc.map(function(f){return f.lo;}));sets.push({label:"Selang atas",data:hi,borderColor:"rgba(47,125,196,.45)",backgroundColor:"transparent",borderWidth:1,pointRadius:0});sets.push({label:"Selang bawah",data:lo,borderColor:"rgba(47,125,196,.45)",backgroundColor:"transparent",borderWidth:1,pointRadius:0,fill:"-1"});}return new Chart(el.getContext("2d"),{type:"line",data:{labels:labels,datasets:sets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{position:"bottom",labels:{boxWidth:12,filter:function(it){return it.text!=="Selang atas"&&it.text!=="Selang bawah";}}}},scales:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:"#EEF3FA"}},x:{grid:{display:false}}}}});}
   function renderAll(){renderKpis();renderCapacity();renderCards();}
   function depotOptions(){var ds=(state.data.depots||[]).filter(function(d){return d.depot!=="SEMUA";});var s=$("fDepot");s.innerHTML='<option value="ALL">Semua depot</option>'+ds.map(function(d){return '<option value="'+esc(d.depot)+'">'+esc(d.display||d.depot)+'</option>';}).join("");s.value=state.depot;}
-  function fetchData(){var st=$("status");if(st)st.textContent="memuat\\u2026";fetch("/api/engine/forecast/dashboard?horizon="+state.horizon+(state.asOf?("&as_of="+encodeURIComponent(state.asOf)):""),{headers:{Accept:"application/json"}}).then(function(r){if(r.status===401){location.href="/login";throw new Error("auth");}return r.json();}).then(function(j){state.data=j;if(st)st.textContent="dikemas kini "+new Date().toLocaleTimeString("en-MY");depotOptions();renderAll();}).catch(function(){if(st)st.textContent="ralat memuat";});}
-  function exportCsv(){var rows=[["depot","week","yhat","yhat_lo","yhat_hi"]];(state.data.depots||[]).forEach(function(d){(d.forecast||[]).forEach(function(f){rows.push([d.depot,f.week,f.yhat,f.lo,f.hi]);});});var csv=rows.map(function(r){return r.join(",");}).join("\\n");var blob=new Blob([csv],{type:"text/csv;charset=utf-8"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="uc3-ramalan"+(state.asOf?("-"+state.asOf):"")+".csv";document.body.appendChild(a);a.click();a.remove();}
+  function fetchData(){var st=$("status");if(st)st.textContent="memuat\\u2026";fetch("/api/engine/forecast/dashboard?horizon="+state.horizon+(state.from?("&from="+encodeURIComponent(state.from)):"")+(state.to?("&to="+encodeURIComponent(state.to)):""),{headers:{Accept:"application/json"}}).then(function(r){if(r.status===401){location.href="/login";throw new Error("auth");}return r.json();}).then(function(j){state.data=j;if(st)st.textContent="dikemas kini "+new Date().toLocaleTimeString("en-MY");depotOptions();renderAll();}).catch(function(){if(st)st.textContent="ralat memuat";});}
+  function exportCsv(){var rows=[["depot","week","yhat","yhat_lo","yhat_hi"]];(state.data.depots||[]).forEach(function(d){(d.forecast||[]).forEach(function(f){rows.push([d.depot,f.week,f.yhat,f.lo,f.hi]);});});var csv=rows.map(function(r){return r.join(",");}).join("\\n");var blob=new Blob([csv],{type:"text/csv;charset=utf-8"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="uc3-ramalan"+(state.from?("-"+state.from):"")+(state.to?("_"+state.to):"")+".csv";document.body.appendChild(a);a.click();a.remove();}
   $("fDepot").addEventListener("change",function(e){state.depot=e.target.value;renderAll();});
   $("fHorizon").addEventListener("change",function(e){state.horizon=parseInt(e.target.value,10)||8;fetchData();});
-  $("fAsOf").addEventListener("change",function(e){state.asOf=e.target.value||"";fetchData();});
+  $("fFrom").addEventListener("change",function(e){state.from=e.target.value||"";fetchData();});
+  $("fTo").addEventListener("change",function(e){state.to=e.target.value||"";fetchData();});
   $("fBand").addEventListener("change",function(e){state.band=e.target.checked;renderCards();});
   $("btnReload").addEventListener("click",fetchData);
   $("btnCsv").addEventListener("click",exportCsv);
@@ -272,7 +278,7 @@ def uc3_page():
         '<label>Horizon <select id="fHorizon">'
         '<option value="4">4 minggu</option><option value="6">6 minggu</option>'
         '<option value="8">8 minggu</option><option value="12">12 minggu</option></select></label>'
-        '<label>Setakat <input type="date" id="fAsOf"></label>'
+        '<label>TEMPOH <input type="date" id="fFrom"> &ndash; <input type="date" id="fTo"></label>'
         '<label class="chk"><input type="checkbox" id="fBand" checked> Selang 95%</label>'
         '<button class="cbtn" id="btnReload">\u21bb Muat semula</button>'
         '<button class="cbtn" id="btnCsv" style="background:#0d7a5f;border-color:#0d7a5f">\u2b07 CSV</button>'
