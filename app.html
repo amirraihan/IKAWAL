@@ -487,8 +487,9 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
 .ptu-tamat{text-align:center;margin-top:6mm;font-size:11pt}
 .print-preview .ptu-letter,.print-preview .ptu-lampiran{margin:0 auto 16px;box-shadow:0 12px 30px rgba(0,0,0,.22)}
 /* ---------- Reman 34 / Removal Order ---------- */
-.doc-page{width:210mm;min-height:297mm;background:#fff;color:#000;padding:12mm 11mm 14mm 13mm;box-sizing:border-box;
-  font-family:Tahoma,'Segoe UI',Verdana,Geneva,sans-serif;font-size:11pt;line-height:1.22}
+.doc-page{width:210mm;min-height:297mm;background:#fff;color:#000;padding:12mm 13.35mm;box-sizing:border-box;
+  font-family:Tahoma,'Segoe UI',Verdana,Geneva,sans-serif;font-size:11pt;line-height:1.22;
+  display:flex;flex-direction:column;justify-content:center}
 .doc-page p{margin:0}
 .doc-page .b{font-weight:700}
 .doc-page .c{text-align:center}
@@ -497,6 +498,7 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
 .doc-page .just{text-align:justify}
 .doc-page .tab{display:inline-block;width:12.7mm}
 .doc-page .sig{margin-top:12mm}
+.doc-page .doc-hr{border:0;border-top:1px solid #000;width:100%;margin:6mm 0}
 .print-preview .doc-page{margin:0 auto 16px;box-shadow:0 12px 30px rgba(0,0,0,.22)}
 /* cetak sahaja borang */
 @media print{
@@ -1686,7 +1688,8 @@ function reman34Page(rec){
     +'<p class="c b">IMMIGRATION REGULATION, 1963</p>'
     +'<p class="c b">ORDER OF DETENTION</p>'
     +'<p class="c b">(REGULATION 32)</p>'
-    +'<p class="b" style="margin-top:10mm"><span class="tab">TO:</span>'+person+'</p>'
+    +'<hr class="doc-hr">'
+    +'<p class="b"><span class="tab">TO:</span>'+person+'</p>'
     +'<p class="b"><span class="tab"></span>'+holder+'</p>'
     +'<p class="ind" style="margin-top:7mm">WHEREAS an order has been made for your removal from the Federation under <b>section 56(2) of Immigration Act, 1959/63(Act 155)</b>:</p>'
     +'<p class="ind">And whereas your detention is considered necessary until arrangements can be made for return to your country of citizenship.</p>'
@@ -1713,14 +1716,15 @@ function removalOrderPage(rec){
     +'<p class="b">'+esc(PTU.ref)+'</p>'
     +'<p class="c b" style="margin-top:8mm">ORDER OF REMOVAL</p>'
     +'<p class="c b">SUBSECTION 56(2) IMMIGRATION ACT 1959/63 [ACT 155]</p>'
-    +'<p class="just" style="margin-top:8mm">WHEREAS the below mentioned person has been convicted of an offence under section 6 of the Immigration Act 1959/63 [Act 155]</p>'
+    +'<p class="ind" style="margin-top:8mm">WHEREAS the below mentioned person has been convicted of an offence under section 6 of the Immigration Act 1959/63 [Act 155]</p>'
     +'<p class="c b" style="margin-top:6mm">'+person+'</p>'
     +'<p class="c b">Holder of '+warga+' Passport No. '+pasport+' Remand No : '+reman+'</p>'
-    +'<p class="just" style="margin-top:6mm">THUS the above mentioned person is liable to be removed from Malaysia in accordance with subsection 56(2) of the Immigration Act 1959/63 [Act155];</p>'
-    +'<p class="just">NOW THEREFORE I, <b>'+ketua+' ('+gel+')</b> in exercise of the powers vested in me by virtue of paragraph 3(3)b of the immigration Act 1959/63 [Act 155] do hereby order the abovementioned person to be removed from Malaysia.</p>'
+    +'<p class="ind" style="margin-top:6mm">THUS the above mentioned person is liable to be removed from Malaysia in accordance with subsection 56(2) of the Immigration Act 1959/63 [Act155];</p>'
+    +'<p class="ind">NOW THEREFORE I, <b>'+ketua+' ('+gel+')</b> in exercise of the powers vested in me by virtue of paragraph 3(3)b of the immigration Act 1959/63 [Act 155] do hereby order the abovementioned person to be removed from Malaysia.</p>'
     +'<div class="sig"><p class="b">('+ketua+')</p><p class="b">'+jt+'</p><p class="b">'+jb+'</p></div>'
     +'<p class="b" style="margin-top:6mm">Dated this '+dt+'.</p>'
-    +'<p style="margin-top:8mm"><b>I, '+nama+' Holder of '+warga+' Passport No. '+pasport+' Remand No: '+reman+'</b> hereby acknowledge the reception of this order in which its nature has been explicitly explained to me.</p>'
+    +'<hr class="doc-hr">'
+    +'<p class="just" style="margin-top:2mm"><b>I, '+nama+' Holder of '+warga+' Passport No. '+pasport+' Remand No: '+reman+'</b> hereby acknowledge the reception of this order in which its nature has been explicitly explained to me.</p>'
     +'<p class="b r" style="margin-top:8mm">'+nama+',</p>'
     +'<p class="b r">Passport No. '+pasport+', Remand No: : '+reman+'</p>'
     +'<p class="b" style="margin-top:8mm">Explain by,</p>'
