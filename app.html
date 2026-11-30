@@ -2420,6 +2420,61 @@ function matchReman(r, kind){
   return true;
 }
 
+/* --- Helper pengecaman entiti (seksyen & tempoh) untuk Devin --- */
+function normSection(s){ return normText(s).replace(/\s+/g,''); }
+function recKesNormalized(r){ return normText(r.kesalahan).replace(/\s+/g,''); }
+function extractSection(Qraw){
+  const T = normText(Qraw); let m;
+  m = T.match(/\bKES\s*:?\s*(\d{1,4})\s*([A-Z])?\s*((?:\(\s*[0-9A-Z]{1,3}\s*\))*)/);
+  if(m && (m[3] || m[2])) return normSection(m[1]+(m[2]||'')+m[3]);
+  m = T.match(/\bSEK(?:SYEN)?\.?\s*:?\s*(\d{1,4})\s*([A-Z])?\s*((?:\(\s*[0-9A-Z]{1,3}\s*\))*)/);
+  if(m) return normSection(m[1]+(m[2]||'')+m[3]);
+  m = T.match(/(\d{1,4}[A-Z]?)\s*((?:\(\s*[0-9A-Z]{1,3}\s*\)){1,4})/);
+  if(m) return normSection(m[1]+m[2]);
+  m = T.match(/\b(\d{1,3}[A-Z])\b/);
+  if(m) return normSection(m[1]);
+  return null;
+}
+function extractPeriod(Qraw, hasReman){
+  const T = normText(Qraw); const now=new Date(); const y=now.getFullYear(), mo=now.getMonth(), d=now.getDate(); let m;
+  if((m=T.match(/\b(\d{1,2})[.\-\/](\d{1,2})[.\-\/](\d{4})\b/))){ const dt=new Date(+m[3],+m[2]-1,+m[1]); return {label:fmtDMY(dt),from:dt,to:dt}; }
+  if((m=T.match(/\b(20\d{2})\b/))){ const yy=+m[1]; return {label:'tahun '+yy,from:new Date(yy,0,1),to:new Date(yy,11,31)}; }
+  const MONS=['JANUARI','FEBRUARI','MAC','APRIL','MEI','JUN','JULAI','OGOS','SEPTEMBER','OKTOBER','NOVEMBER','DISEMBER'];
+  for(let i=0;i<12;i++){ if(new RegExp('\\b'+MONS[i]+'\\b').test(T)) return {label:MONS[i]+' '+y,from:new Date(y,i,1),to:new Date(y,i+1,0)}; }
+  if(/BULAN\s*NI\b|BULAN\s*INI\b|BULAN\s*SEMASA/.test(T)) return {label:'bulan ini',from:new Date(y,mo,1),to:new Date(y,mo+1,0)};
+  if(/BULAN\s*LEPAS|BULAN\s*LALU/.test(T)) return {label:'bulan lepas',from:new Date(y,mo-1,1),to:new Date(y,mo,0)};
+  if(/HARI\s*NI\b|HARI\s*INI\b/.test(T)) return {label:fmtDMY(now),from:now,to:now};
+  if(/SEMALAM/.test(T)){ const a=new Date(y,mo,d-1); return {label:fmtDMY(a),from:a,to:a}; }
+  if(/TAHUN\s*NI\b|TAHUN\s*INI\b|TAHUN\s*SEMASA/.test(T)) return {label:'tahun '+y,from:new Date(y,0,1),to:new Date(y,11,31)};
+  if(!hasReman){
+    if(/MINGGU\s*NI\b|MINGGU\s*INI\b|MINGGU\s*SEMASA/.test(T)) return {label:'7 hari terakhir',from:new Date(y,mo,d-6),to:now};
+    if(/MINGGU\s*LEPAS|MINGGU\s*LALU/.test(T)) return {label:'minggu lepas',from:new Date(y,mo,d-13),to:new Date(y,mo,d-7)};
+  }
+  return null;
+}
+function filtersSummary(f){
+  const p=[];
+  if(f.pegawai) p.push('Pegawai: '+f.pegawai);
+  if(f.kesalahan) p.push('Seksyen: '+f.kesalahan);
+  if(f.warganegara) p.push('Warganegara: '+f.warganegara);
+  if(f.bangsa) p.push('Bangsa: '+f.bangsa);
+  if(f.jantina) p.push('Jantina: '+f.jantina);
+  if(f.depot) p.push('Depot: '+f.depot);
+  if(f.tindakan) p.push('Tindakan: '+f.tindakan);
+  if(f.catatanKeyword) p.push('Catatan: '+f.catatanKeyword);
+  if(f.umurMin!=null||f.umurMax!=null) p.push('Umur: '+(f.umurMin!=null?f.umurMin:'0')+'-'+(f.umurMax!=null?f.umurMax:'100'));
+  if(f.reman) p.push('Reman: '+(REMAN_LABEL[f.reman]||f.reman));
+  if(f.periodLabel) p.push('Tempoh: '+f.periodLabel);
+  if(f.text) p.push('Teks: '+f.text);
+  return p.join(', ')||'semua rekod';
+}
+function textInDataset(txt){
+  const t=normText(txt); if(!t) return false;
+  const toks=t.split(/\s+/).filter(x=>x.length>=3); if(!toks.length) return false;
+  const hay=roleScopedData().map(r=>[r.nama,r.pegawai,r.kesalahan,r.depot,r.warganegara,r.tindakan,r.nomborFail,r.noReman,r.bangsa,r.dokumen,r.catatan].map(normText).join(' ')).join(' ');
+  return toks.some(x=>hay.indexOf(x)!==-1);
+}
+
 /* --- Parser bahasa semula jadi (Bahasa Melayu) --- */
 function parseSmartQuery(raw){
   const original = String(raw||'');
@@ -2491,6 +2546,14 @@ function parseSmartQuery(raw){
   if((m=Q.match(/(\d{1,3})\s*(?:-|HINGGA|SAMPAI)\s*(\d{1,3})\s*TAHUN/))){ f.umurMin=+m[1]; f.umurMax=+m[2]; tags.push('Umur '+m[1]+'-'+m[2]); }
   if(f.umurMin==null && f.umurMax==null && (m=Q.match(/UMUR\s*(\d{1,3})/))){ f.umurMin=f.umurMax=+m[1]; tags.push('Umur '+m[1]); }
 
+  // seksyen / kesalahan (cth 6(1)(C), 15(1)(c), 39A(1))
+  const sec = extractSection(original);
+  if(sec){ f.kesalahan=sec; tags.push('Seksyen: '+sec); }
+
+  // tempoh (bulan/minggu/tahun/tarikh) — berdasarkan tarikh masuk
+  const per = extractPeriod(original, /\bREMAN\b|\bTAMAT\b/.test(Q));
+  if(per){ f.tarikhFrom=per.from; f.tarikhTo=per.to; f.periodLabel=per.label; tags.push('Tempoh: '+per.label); }
+
   // fallback carian teks bebas
   if(!Object.keys(f).length){
     const txt = normText(original).replace(/\b(BERAPA|ORANG|YANG|SAJA|DAN|DI|ADALAH|IALAH|TUNJUK|SENARAI|CARI|UNTUK|DENGAN|SEMUA|JUMLAH)\b/g,' ').replace(/\s+/g,' ').trim();
@@ -2519,6 +2582,12 @@ function rowMatchesAi(r, f){
     if(f.umurMax!=null && a>f.umurMax) return false;
   }
   if(f.reman && !matchReman(r,f.reman)) return false;
+  if(f.kesalahan && recKesNormalized(r).indexOf(f.kesalahan)===-1) return false;
+  if(f.tarikhFrom || f.tarikhTo){
+    const dt=toDate(r.tarikhMasuk); if(!dt) return false;
+    if(f.tarikhFrom && dt < f.tarikhFrom) return false;
+    if(f.tarikhTo && dt > f.tarikhTo) return false;
+  }
   if(f.text){
     const t=normText(f.text);
     const hay=[r.nama,r.nomborFail,r.noReman,r.kesalahan,r.dokumen,r.catatan,r.pegawai,r.bangsa,r.warganegara].map(normText).join(' | ');
@@ -2719,55 +2788,67 @@ function describeCtx(f){
   if(f.bangsa) parts.push('bangsa '+f.bangsa);
   if(f.umurMin!=null||f.umurMax!=null) parts.push('umur '+(f.umurMin!=null?f.umurMin:'0')+'-'+(f.umurMax!=null?f.umurMax:'100'));
   if(f.reman) parts.push('reman '+(REMAN_LABEL[f.reman]||''));
+  if(f.kesalahan) parts.push('seksyen '+f.kesalahan);
+  if(f.periodLabel) parts.push('tempoh '+f.periodLabel);
   return parts.join(', ');
 }
 function aiAnswer(raw){
-  const Q = normText(raw);
+  const Qraw = String(raw||'');
+  const Q = normText(Qraw);
   if(!Q) return 'Sila taip soalan anda.';
+  const OUT = 'Saya hanya boleh jawab berdasarkan data fail dalam sistem ini.';
   if(/SET\s*SEMULA|RESET|MULA\s*SEMULA|CLEAR/.test(Q)){ chatState.ctx={}; return 'Konteks perbualan telah diset semula. Anda boleh tanya soalan baharu tentang data tahanan.'; }
-  const parsed = parseSmartQuery(raw);
+
+  const parsed = parseSmartQuery(Qraw);
   const f = Object.assign({}, parsed.filters);
   const structured = Object.assign({}, f); delete structured.text;
-  const rankedBase = (dropKey)=>{
-    const ctx = Object.assign({}, chatState.ctx, structured);
-    if(dropKey) delete ctx[dropKey];
-    chatState.ctx = ctx;
-    return applyCtx(getFilteredTahanan(), ctx);
-  };
-
-  // niat: pegawai paling banyak kes
-  if(/\bPEGAWAI\b/.test(Q) && /(PALING|TERBANYAK|TERTINGGI|SIAPA|MAX|BANYAK)/.test(Q)){
-    const base = rankedBase('pegawai');
-    const dist = countBy(base, r=>normText(r.pegawai)||'(TIADA)');
-    if(!dist.length) return 'Tiada data pegawai untuk dianalisis.';
-    return `Pegawai dengan rekod terbanyak ialah <b>${esc(dist[0].label)}</b> dengan <b>${dist[0].value.toLocaleString('en-MY')}</b> kes.`;
-  }
-  // niat: warganegara paling ramai
-  if(/(WARGANEGARA|KEWARGANEGARAAN)/.test(Q) && /(PALING|TERBANYAK|TERTINGGI|RAMAI)/.test(Q)){
-    const base = rankedBase('warganegara');
-    const dist = countBy(base, r=>normText(r.warganegara)||'(TIADA)');
-    if(!dist.length) return 'Tiada data warganegara untuk dianalisis.';
-    return `Warganegara paling ramai ialah <b>${esc(dist[0].label)}</b> dengan <b>${dist[0].value.toLocaleString('en-MY')}</b> orang daripada ${base.length.toLocaleString('en-MY')} tahanan (${pct(dist[0].value,base.length)}).`;
-  }
-  // niat: depot paling ramai
-  if(/\bDEPOT\b/.test(Q) && /(PALING|TERBANYAK|TERTINGGI|RAMAI)/.test(Q)){
-    const base = rankedBase('depot');
-    const dist = countBy(base, r=>normText(r.depot)||'(TIADA)');
-    if(!dist.length) return 'Tiada data depot untuk dianalisis.';
-    return `Depot paling ramai ialah <b>${esc(dist[0].label)}</b> dengan <b>${dist[0].value.toLocaleString('en-MY')}</b> orang (${pct(dist[0].value,base.length)}).`;
-  }
-
-  if(!Object.keys(structured).length){
-    if(/(JUMLAH|SEMUA|KESELURUHAN)/.test(Q) && Object.keys(chatState.ctx).length===0)
-      return `Terdapat <b>${getFilteredTahanan().length.toLocaleString('en-MY')}</b> tahanan dalam rekod semasa.`;
-    return 'Saya hanya boleh jawab ikut data tahanan dalam system ni. Cuba tanya seperti: &ldquo;Berapa orang USIR di Papar?&rdquo;, &ldquo;Siapa pegawai paling banyak kes?&rdquo; atau &ldquo;Berapa orang Bebas Dengan Amaran?&rdquo;.';
-  }
-
+  const hasStructured = Object.keys(structured).length>0;
+  const curNonPeriod = Object.keys(structured).filter(k=>k!=='tarikhFrom'&&k!=='tarikhTo'&&k!=='periodLabel');
+  const rankWord = /(PALING|TERBANYAK|TERTINGGI|RAMAI|MAX)/.test(Q);
+  const dataKeyword = /(KES|FAIL|TAHANAN|REKOD|DAFTAR|BERAPA|JUMLAH|BILANGAN|SENARAI|SIAPA|USIR|BEBAS|SEK|SEKSYEN|PEGAWAI|DEPOT|TANGKAP|MASUK|FILIPINA|INDONESIA|CHINA|PEREMPUAN|WANITA|LELAKI)/.test(Q);
+  const qTok = Q.split(/\s+/).filter(Boolean).length;
   const follow = /^(YANG|DAN|TU|ITU|SAJA|HANYA|KALAU|BAGI|DENGAN|UNTUK)\b/.test(Q) || onlyGenderAge(structured);
-  const ctx = follow ? Object.assign({}, chatState.ctx, structured) : structured;
+  const shortTimeQuery = (curNonPeriod.length===0 && hasStructured && qTok<=3 && Object.keys(chatState.ctx).length>0);
+  const followUp = follow || shortTimeQuery;
+  const baseCtx = followUp ? Object.assign({}, chatState.ctx, structured) : structured;
+
+  function ranking(dropKey, groupFn, label){
+    const ctx = Object.assign({}, baseCtx); delete ctx[dropKey];
+    const rows = applyCtx(getFilteredTahanan(), ctx);
+    const desc = filtersSummary(ctx);
+    if(!rows.length) return `Tiada rekod dijumpai dalam dataset untuk: <b>${esc(desc)}</b>.`;
+    const dist = countBy(rows, groupFn);
+    if(!dist.length) return `Tiada rekod dijumpai dalam dataset untuk: <b>${esc(desc)}</b>.`;
+    chatState.ctx = ctx;
+    return `${label} <b>${esc(dist[0].label)}</b> &mdash; <b>${dist[0].value.toLocaleString('en-MY')}</b> fail (daripada ${rows.length.toLocaleString('en-MY')}). Tapisan: ${esc(desc)}.`;
+  }
+  if(rankWord && /\bPEGAWAI\b/.test(Q)) return ranking('pegawai', r=>normText(r.pegawai)||'(TIADA PEGAWAI)', 'Pegawai paling banyak kes:');
+  if(rankWord && /(WARGANEGARA|KEWARGANEGARAAN)/.test(Q)) return ranking('warganegara', r=>normText(r.warganegara)||'(TIADA)', 'Warganegara paling ramai:');
+  if(rankWord && /\bDEPOT\b/.test(Q)) return ranking('depot', r=>normText(r.depot)||'(TIADA)', 'Depot paling ramai:');
+
+  // pastikan soalan benar-benar tentang dataset (elak jawab luar skop)
+  if(!hasStructured){
+    const totalKw = /(JUMLAH|SEMUA|KESELURUHAN|BILANGAN|TAHANAN|FAIL|REKOD|ORANG)/.test(Q);
+    if(f.text && textInDataset(f.text)){ /* soalan tentang data */ }
+    else if(totalKw){ const tot=getFilteredTahanan().length; return `Jumlah keseluruhan dalam dataset semasa: <b>${tot.toLocaleString('en-MY')}</b> rekod.`; }
+    else return OUT;
+  } else if(curNonPeriod.length===0 && !dataKeyword && !followUp){
+    return OUT;
+  }
+
+  const ctx = baseCtx;
   chatState.ctx = ctx;
   const rows = applyCtx(getFilteredTahanan(), ctx);
-  return `<b>${rows.length.toLocaleString('en-MY')} tahanan</b> dijumpai untuk tapisan: ${esc(describeCtx(ctx))}.`;
+  const desc = filtersSummary(ctx);
+  if(!rows.length) return `Tiada rekod dijumpai dalam dataset untuk: <b>${esc(desc)}</b>.`;
+  const total = getFilteredTahanan().length;
+  const wantsList = /\bSENARAI(?:KAN)?\b|\bLIST\b|\bTUNJUK\b|\bTAMPAL\b|\bNYATA\b|\bCONTOH\b/.test(Q);
+  if(wantsList){
+    const shown = rows.slice(0,20);
+    const items = shown.map(r=>'<li>'+esc(r.nama||'(TANPA NAMA)')+' &mdash; '+esc(r.nomborFail||r.noReman||'-')+' <span style="color:#6b7a90">('+esc(r.kesalahan||'-')+', '+esc(r.tindakan||'-')+')</span></li>').join('');
+    return `<b>${rows.length.toLocaleString('en-MY')} fail</b> untuk tapisan: <b>${esc(desc)}</b>.<ul style="margin:8px 0 0;padding-left:18px">${items}</ul>`+(rows.length>20?`<div class="ai-hint" style="margin-top:8px">&hellip; dan ${(rows.length-20).toLocaleString('en-MY')} lagi.</div>`:'');
+  }
+  return `<b>${rows.length.toLocaleString('en-MY')} fail</b> untuk tapisan: <b>${esc(desc)}</b>${total?` (daripada ${total.toLocaleString('en-MY')} rekod)` : ''}.`;
 }
 
 function initAi(){
