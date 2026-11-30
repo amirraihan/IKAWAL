@@ -206,6 +206,9 @@ def forecast_dashboard(db_path: str | Path | None = None, as_of: date | None = N
 
     rows = enrich(read_flask_records(db_path), as_of=as_of)
     df = _frame(rows)
+    if as_of is not None and not df.empty and "tarikh_reman_mula" in df.columns:
+        # Forecast "as of" a past date: only use intake history up to that day.
+        df = df[df["tarikh_reman_mula"].astype(str).str[:10] <= as_of.isoformat()].copy()
     depots: list[dict[str, Any]] = []
     for res in forecaster.forecast_all_depots(df, horizon=horizon):
         hist = forecaster.weekly_intake(df, None if res.depot == "SEMUA" else res.depot)
@@ -246,6 +249,7 @@ def forecast_dashboard(db_path: str | Path | None = None, as_of: date | None = N
         "capacity": capacity,
         "warnings": forecaster.capacity_warnings(df, as_of=as_of),
         "total_headcount": int(sum(head.values())),
+        "as_of": as_of.isoformat() if as_of else None,
     }
     _FORECAST_CACHE[key] = (now, payload)
     return payload

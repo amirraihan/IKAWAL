@@ -22,6 +22,7 @@ import base64
 import datetime as dt
 import json
 import sqlite3
+from datetime import date
 from pathlib import Path
 
 from flask import Blueprint, Response, jsonify, redirect, request, session, url_for
@@ -114,7 +115,12 @@ def api_report():
 @engine_bp.get("/api/engine/forecast/dashboard")
 def api_forecast_dashboard():
     horizon = request.args.get("horizon", default=0, type=int) or None
-    return jsonify(bridge.forecast_dashboard(_db_path(), horizon=horizon))
+    raw_as_of = request.args.get("as_of") or ""
+    try:
+        as_of = date.fromisoformat(raw_as_of) if raw_as_of else None
+    except ValueError:
+        as_of = None
+    return jsonify(bridge.forecast_dashboard(_db_path(), as_of=as_of, horizon=horizon))
 
 
 @engine_bp.get("/engine")
@@ -213,7 +219,7 @@ _UC3_CSS = """
 
 _UC3_JS = """(function(){
   var PAL=["#1D6FE0","#0FB5A6","#2E86FF","#14C8B6","#F59E0B","#8B5CF6"];
-  var state={horizon:__H__,depot:"ALL",band:true,data:DATA,charts:{}};
+  var state={horizon:__H__,depot:"ALL",band:true,asOf:"",data:DATA,charts:{}};
   function $(id){return document.getElementById(id);}
   function esc(s){return String(s==null?"":s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
   function num(n){return (n==null||n==="")?"-":Number(n).toLocaleString("en-MY");}
@@ -221,16 +227,19 @@ _UC3_JS = """(function(){
   function selection(){var ds=state.data.depots||[];return state.depot==="ALL"?ds.filter(function(d){return d.depot!=="SEMUA";}):ds.filter(function(d){return d.depot===state.depot;});}
   function tile(l,v){return '<div class="kpi"><b>'+esc(l)+'</b><span>'+esc(v)+'</span></div>';}
   function renderKpis(){var sel=selection(),data=state.data;var nxt=sel.reduce(function(s,d){return s+(d.next_week||0);},0);var tot=sel.reduce(function(s,d){return s+(d.total_horizon||0);},0);var hz=(sel[0]&&sel[0].forecast)?sel[0].forecast.length:state.horizon;var cap=(data.capacity||[]).filter(function(c){return state.depot==="ALL"||c.depot===state.depot;});var head=cap.reduce(function(s,c){return s+c.headcount;},0);$("kpis").innerHTML=tile("Depot diramal",sel.length)+tile("Kemasukan minggu depan",r1(nxt))+tile("Jumlah "+hz+" minggu",r1(tot))+tile("Penduduk depot semasa",num(head));}
-  function renderCapacity(){var data=state.data;var rows=(data.capacity||[]).filter(function(c){return state.depot==="ALL"||c.depot===state.depot;});$("capBody").innerHTML=rows.length?rows.map(function(c){var pct=Math.round(c.pct*100);var col=c.pct>=0.9?"#E5484D":"linear-gradient(90deg,#0d7a5f,#14c8b6)";return '<tr><td>'+esc(c.display)+'</td><td class="n">'+c.headcount+'</td><td class="n">'+c.capacity+'</td><td><div class="bar"><span style="width:'+Math.min(pct,100)+'%;background:'+col+'"></span></div></td><td class="n">'+pct+'%</td></tr>';}).join(""):'<tr><td colspan="5">Tiada data kapasiti.</td></tr>';var warn=(data.warnings||[]).filter(function(w){return state.depot==="ALL"||w.depot===state.depot;});$("capBadge").textContent=warn.length+" amaran kapasiti";}
+  function renderCapacity(){var data=state.data;var rows=(data.capacity||[]).filter(function(c){return state.depot==="ALL"||c.depot===state.depot;});$("capBody").innerHTML=rows.length?rows.map(function(c){var pct=Math.round(c.pct*100);var col=c.pct>=0.9?"#E5484D":"linear-gradient(90deg,#0d7a5f,#14c8b6)";var act=(state.depot==="ALL"?" title='Klik untuk tapis depot ini'":"");return '<tr class="crow" data-depot="'+esc(c.depot)+'"'+act+'><td>'+esc(c.display)+'</td><td class="n">'+c.headcount+'</td><td class="n">'+c.capacity+'</td><td><div class="bar"><span style="width:'+Math.min(pct,100)+'%;background:'+col+'"></span></div></td><td class="n">'+pct+'%</td></tr>';}).join(""):'<tr><td colspan="5">Tiada data kapasiti.</td></tr>';var warn=(data.warnings||[]).filter(function(w){return state.depot==="ALL"||w.depot===state.depot;});$("capBadge").textContent=warn.length+" amaran kapasiti";Array.prototype.forEach.call(document.querySelectorAll("#capBody tr[data-depot]"),function(tr){tr.addEventListener("click",function(){state.depot=tr.getAttribute("data-depot");$("fDepot").value=state.depot;renderAll();});});}
   function renderCards(){var host=$("cards");var list=state.depot==="ALL"?(state.data.depots||[]):(state.data.depots||[]).filter(function(d){return d.depot===state.depot;});Object.keys(state.charts).forEach(function(k){try{state.charts[k].destroy();}catch(e){}});state.charts={};if(!list.length){host.innerHTML='<section class="card">Tiada sejarah mencukupi untuk ramalan.</section>';return;}host.innerHTML=list.map(function(d){var m=esc(d.model||"");var mape=(d.mape!=null)?(" \\u00b7 MAPE "+(Math.round(d.mape*1000)/10)+"%"):"";return '<section class="card"><div class="chead"><h3>'+esc(d.display)+'</h3><span class="badge">'+m+mape+'</span></div><div class="cstats"><div><b>Minggu depan</b><span>'+num(d.next_week)+'</span></div><div><b>Jumlah '+((d.forecast||[]).length)+' minggu</b><span>'+num(d.total_horizon)+'</span></div></div><div class="wrap"><canvas id="c_'+esc(d.depot)+'"></canvas></div></section>';}).join("");if(typeof Chart==="undefined")return;list.forEach(function(d,i){var el=$("c_"+d.depot);if(el)state.charts[d.depot]=buildChart(el,d,i);});}
   function buildChart(el,d,i){var hist=d.history||[],fc=d.forecast||[];var labels=hist.map(function(h){return h.week.slice(5);}).concat(fc.map(function(f){return f.week.slice(5);}));var hl=hist.length,fl=fc.length;var actual=hist.map(function(h){return h.n;}).concat(new Array(fl).fill(null));var pred=new Array(hl).fill(null);if(hl)pred[hl-1]=hist[hl-1].n;fc.forEach(function(f){pred.push(f.yhat);});var sets=[{label:"Sebenar",data:actual,borderColor:"#12203a",backgroundColor:"transparent",tension:.3,borderWidth:2,pointRadius:2},{label:"Ramalan",data:pred,borderColor:PAL[i%PAL.length],backgroundColor:"transparent",borderDash:[6,4],tension:.3,borderWidth:2.5,pointRadius:3}];if(state.band){var hi=new Array(hl).fill(null).concat(fc.map(function(f){return f.hi;}));var lo=new Array(hl).fill(null).concat(fc.map(function(f){return f.lo;}));sets.push({label:"Selang atas",data:hi,borderColor:"rgba(47,125,196,.45)",backgroundColor:"transparent",borderWidth:1,pointRadius:0});sets.push({label:"Selang bawah",data:lo,borderColor:"rgba(47,125,196,.45)",backgroundColor:"transparent",borderWidth:1,pointRadius:0,fill:"-1"});}return new Chart(el.getContext("2d"),{type:"line",data:{labels:labels,datasets:sets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{position:"bottom",labels:{boxWidth:12,filter:function(it){return it.text!=="Selang atas"&&it.text!=="Selang bawah";}}}},scales:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:"#EEF3FA"}},x:{grid:{display:false}}}}});}
   function renderAll(){renderKpis();renderCapacity();renderCards();}
   function depotOptions(){var ds=(state.data.depots||[]).filter(function(d){return d.depot!=="SEMUA";});var s=$("fDepot");s.innerHTML='<option value="ALL">Semua depot</option>'+ds.map(function(d){return '<option value="'+esc(d.depot)+'">'+esc(d.display||d.depot)+'</option>';}).join("");s.value=state.depot;}
-  function fetchData(){var st=$("status");if(st)st.textContent="memuat\\u2026";fetch("/api/engine/forecast/dashboard?horizon="+state.horizon,{headers:{Accept:"application/json"}}).then(function(r){if(r.status===401){location.href="/login";throw new Error("auth");}return r.json();}).then(function(j){state.data=j;if(st)st.textContent="dikemas kini "+new Date().toLocaleTimeString("en-MY");depotOptions();renderAll();}).catch(function(){if(st)st.textContent="ralat memuat";});}
+  function fetchData(){var st=$("status");if(st)st.textContent="memuat\\u2026";fetch("/api/engine/forecast/dashboard?horizon="+state.horizon+(state.asOf?("&as_of="+encodeURIComponent(state.asOf)):""),{headers:{Accept:"application/json"}}).then(function(r){if(r.status===401){location.href="/login";throw new Error("auth");}return r.json();}).then(function(j){state.data=j;if(st)st.textContent="dikemas kini "+new Date().toLocaleTimeString("en-MY");depotOptions();renderAll();}).catch(function(){if(st)st.textContent="ralat memuat";});}
+  function exportCsv(){var rows=[["depot","week","yhat","yhat_lo","yhat_hi"]];(state.data.depots||[]).forEach(function(d){(d.forecast||[]).forEach(function(f){rows.push([d.depot,f.week,f.yhat,f.lo,f.hi]);});});var csv=rows.map(function(r){return r.join(",");}).join("\\n");var blob=new Blob([csv],{type:"text/csv;charset=utf-8"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="uc3-ramalan"+(state.asOf?("-"+state.asOf):"")+".csv";document.body.appendChild(a);a.click();a.remove();}
   $("fDepot").addEventListener("change",function(e){state.depot=e.target.value;renderAll();});
   $("fHorizon").addEventListener("change",function(e){state.horizon=parseInt(e.target.value,10)||8;fetchData();});
+  $("fAsOf").addEventListener("change",function(e){state.asOf=e.target.value||"";fetchData();});
   $("fBand").addEventListener("change",function(e){state.band=e.target.checked;renderCards();});
   $("btnReload").addEventListener("click",fetchData);
+  $("btnCsv").addEventListener("click",exportCsv);
   depotOptions();$("fHorizon").value=String(state.horizon);renderAll();
 })();"""
 
@@ -271,8 +280,10 @@ def uc3_page():
         '<label>Horizon <select id="fHorizon">'
         '<option value="4">4 minggu</option><option value="6">6 minggu</option>'
         '<option value="8">8 minggu</option><option value="12">12 minggu</option></select></label>'
+        '<label>Setakat <input type="date" id="fAsOf"></label>'
         '<label class="chk"><input type="checkbox" id="fBand" checked> Selang 95%</label>'
         '<button class="cbtn" id="btnReload">\u21bb Muat semula</button>'
+        '<button class="cbtn" id="btnCsv" style="background:#0d7a5f;border-color:#0d7a5f">\u2b07 CSV</button>'
         '<span class="stat" id="status"></span></div>'
         '<div id="kpis" class="kpis"></div>'
         '<section class="card"><div class="chead"><h3>Kapasiti &amp; pendudukan depot</h3>'
