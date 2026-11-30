@@ -203,6 +203,7 @@ _UC3_CSS = """
  .controls select,.controls input[type=date]{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px;background:#fbfdff;color:var(--ink);}
  .controls .chk{text-transform:none;letter-spacing:0;font-size:13px;}
  .cbtn{border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:9px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;}
+ .cbtn-ghost{background:#fff;color:var(--brand);}
  .cbtn:hover{background:#16407a;}
  .stat{margin-left:auto;font-size:12px;color:var(--muted);}
  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0;}
@@ -244,6 +245,7 @@ _UC3_JS = """(function(){
   $("fBand").addEventListener("change",function(e){state.band=e.target.checked;renderCards();});
   $("btnReload").addEventListener("click",fetchData);
   $("btnCsv").addEventListener("click",exportCsv);
+  $("btnClearTempoh").addEventListener("click",function(){state.from="";state.to="";$("fFrom").value="";$("fTo").value="";fetchData();});
   depotOptions();renderAll();
 })();"""
 
@@ -275,6 +277,7 @@ def uc3_page():
         '<div class="controls">'
         '<label>Depot <select id="fDepot"></select></label>'
         '<label>TEMPOH <input type="date" id="fFrom"> &ndash; <input type="date" id="fTo"></label>'
+        '<button class="cbtn cbtn-ghost" id="btnClearTempoh" title="Kosongkan TEMPOH">\u2715 TEMPOH</button>'
         '<label class="chk"><input type="checkbox" id="fBand" checked> Selang 95%</label>'
         '<button class="cbtn" id="btnReload">\u21bb Muat semula</button>'
         '<button class="cbtn" id="btnCsv" style="background:#0d7a5f;border-color:#0d7a5f">\u2b07 CSV</button>'
