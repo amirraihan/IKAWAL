@@ -18,7 +18,6 @@ GET  /uc3                    interactive UC-3 dashboard (depot forecasting)
 
 from __future__ import annotations
 
-import base64
 import datetime as dt
 import json
 import sqlite3
@@ -254,13 +253,6 @@ def uc3_page():
     payload = _json.dumps(data, ensure_ascii=False)
     init_h = len(depots[0]["forecast"]) if depots and depots[0].get("forecast") else 8
 
-    logo_path = Path(__file__).resolve().parent / "assets" / "uc3_logo.png"
-    if logo_path.exists():
-        _src = "data:image/png;base64," + base64.b64encode(logo_path.read_bytes()).decode("ascii")
-        logo_html = f'<img class="uc3-logo" alt="Iringkawal" src="{_src}">'
-    else:
-        logo_html = '<div class="crest">IB</div>'
-
     js = _UC3_JS.replace("__H__", str(init_h))
     body = (
         '<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8">'
@@ -268,7 +260,7 @@ def uc3_page():
         '<title>DepotCast \u00b7 Ramalan Kemasukan Tahanan \u2014 SmartDepot</title>'
         '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>'
         '<style>' + _UC3_CSS + '</style></head><body><div class="wrap-page">'
-        '<header class="hero"><div class="brandrow">' + logo_html +
+        '<header class="hero"><div class="brandrow">'
         '<div><p class="eyebrow">DepotCast · Use case 3 \u00b7 E8 \u00b7 UC-3</p>'
         '<h1>Ramalan Kemasukan Tahanan</h1></div></div>'
         '<p>Unjuran kemasukan tahanan mingguan per depot (dan keseluruhan). Garis pepejal = sejarah sebenar; '
