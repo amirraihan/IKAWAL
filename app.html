@@ -609,11 +609,7 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
     </div>
     <div class="navitem" data-view="ptu">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>
-      Cetak Dokumen
-    </div>
-    <div class="navitem" data-view="tetapan">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.34 1.88l.06.06a2 2 0 11-2.83 2.83l-.06-.06A1.7 1.7 0 0015 19.4a1.7 1.7 0 00-1 1.55V21a2 2 0 11-4 0v-.09A1.7 1.7 0 009 19.4a1.7 1.7 0 00-1.88.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 004.6 15a1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09A1.7 1.7 0 004.6 9a1.7 1.7 0 00-.34-1.88l-.06-.06a2 2 0 112.83-2.83l.06.06A1.7 1.7 0 009 4.6h.09A1.7 1.7 0 0010 3.05V3a2 2 0 114 0v.09A1.7 1.7 0 0015 4.6a1.7 1.7 0 001.88-.34l.06-.06a2 2 0 112.83 2.83l-.06.06A1.7 1.7 0 0019.4 9v.09A1.7 1.7 0 0021 10h.09a2 2 0 110 4H21a1.7 1.7 0 00-1.6 1z"/></svg>
-      Tetapan
+      Perintah Tahan Usir
     </div>
     <div class="sidebar-foot">
       <b style="color:var(--navy)">IRINGKAWAL BPK 2026</b><br>
@@ -832,13 +828,22 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
           </button>
         </div>
         <div class="bulk-list" id="bulkList"></div>
+        <div class="section-sep"></div>
+        <div class="subhead">Tetapan Borang Reman 35</div>
+        <div class="muted">No. Rujukan dibentuk sebagai <b>Awalan + Nombor Fail</b> tahanan (cth: IM.101/S-E/IK/803/4(218)2026).</div>
+        <div class="form-grid" style="grid-template-columns:1fr;margin-top:16px">
+          <label class="fld">No. Rujukan Atas (awalan)<input type="text" id="setRef" placeholder="IM.101/S-E/IK/803/4"></label>
+          <label class="fld">Nama Ketua Unit<input type="text" id="setName" placeholder="MOHD SHAH REZZA BIN ARDIANSHAH"></label>
+          <label class="fld">Jawatan Ketua Unit<input type="text" id="setJawatan"></label>
+        </div>
+        <div style="margin-top:16px"><button class="btn btn-primary" id="btnSaveSettings">Simpan Tetapan</button></div>
       </div>
     </section>
 
     <!-- CETAK PTU (PERINTAH TAHAN USIR) -->
     <section class="view" id="view-ptu">
       <div class="page-head">
-        <div><h1>Cetak Dokumen</h1><p>Pilih tahanan, kemudian jana Surat PTU, Reman 34 atau Removal Order untuk dicetak</p></div>
+        <div><h1>Perintah Tahan Usir</h1><p>Pilih tahanan, kemudian jana Surat PTU, Reman 34 atau Removal Order untuk dicetak</p></div>
       </div>
       <div class="card">
         <h3>Pilih Tahanan</h3>
@@ -869,20 +874,6 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
       </div>
     </section>
 
-    <!-- TETAPAN -->
-    <section class="view" id="view-tetapan">
-      <div class="page-head"><div><h1>Tetapan</h1><p>Tetapan borang Reman 35</p></div></div>
-      <div class="card" style="max-width:760px">
-        <h3>Maklumat Borang Reman 35</h3>
-        <div class="muted" style="margin-top:4px">No. Rujukan dibentuk sebagai <b>Awalan + Nombor Fail</b> tahanan (cth: IM.101/S-E/IK/803/4(218)2026).</div>
-        <div class="form-grid" style="grid-template-columns:1fr;margin-top:16px">
-          <label class="fld">No. Rujukan Atas (awalan)<input type="text" id="setRef" placeholder="IM.101/S-E/IK/803/4"></label>
-          <label class="fld">Nama Ketua Unit<input type="text" id="setName" placeholder="MOHD SHAH REZZA BIN ARDIANSHAH"></label>
-          <label class="fld">Jawatan Ketua Unit<input type="text" id="setJawatan"></label>
-        </div>
-        <div style="margin-top:16px"><button class="btn btn-primary" id="btnSaveSettings">Simpan Tetapan</button></div>
-      </div>
-    </section>
   </main>
 </div>
 </div>
@@ -1186,7 +1177,6 @@ function applyRoleUI(){
     const b=document.getElementById('btnAdd');
     if(b) b.addEventListener('click', ()=>openForm(null));
   }
-  const tn=document.querySelector('.navitem[data-view="tetapan"]'); if(tn) tn.style.display = admin ? '' : 'none';
   const ptn=document.querySelector('.navitem[data-view="ptu"]'); if(ptn) ptn.style.display = (admin || isPegawai()) ? '' : 'none';
   // Reman 35 (Cetak Reman 35) — Admin sahaja
   const cn=document.querySelector('.navitem[data-view="cetak"]'); if(cn) cn.style.display = admin ? '' : 'none';
@@ -1199,9 +1189,8 @@ function goView(v){
   document.getElementById('sidebar').classList.remove('open');
   if(v==='laporan') updateFoundNote();
   if(v==='reman'){ renderRemanView(); if(rmMap) setTimeout(()=>{ try{ rmMap.invalidateSize(); }catch(e){} }, 80); }
-  if(v==='cetak') renderBulk();
+  if(v==='cetak'){ renderBulk(); loadSettingsIntoForm(); }
   if(v==='ptu') renderPtu();
-  if(v==='tetapan') loadSettingsIntoForm();
 }
 
 /* =======================================================================
