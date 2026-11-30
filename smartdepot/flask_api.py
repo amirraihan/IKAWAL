@@ -283,7 +283,7 @@ def uc3_page():
         '<button class="cbtn" id="btnCsv" style="background:#0d7a5f;border-color:#0d7a5f">\u2b07 CSV</button>'
         '<span class="stat" id="status"></span></div>'
         '<div id="kpis" class="kpis"></div>'
-        '<section class="card"><div class="chead"><h3>Kapasiti &amp; pendudukan depot</h3>'
+        '<section class="card"><div class="chead"><h3>Kapasiti</h3>'
         '<span class="badge" id="capBadge">\u2014</span></div>'
         '<table><thead><tr><th>Depot</th><th class="n">Penduduk</th><th class="n">Kapasiti</th>'
         '<th>Penggunaan</th><th class="n">%</th></tr></thead><tbody id="capBody"></tbody></table></section>'
