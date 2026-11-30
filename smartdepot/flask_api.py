@@ -239,13 +239,12 @@ _UC3_JS = """(function(){
   function fetchData(){var st=$("status");if(st)st.textContent="memuat\\u2026";fetch("/api/engine/forecast/dashboard?horizon="+state.horizon+(state.from?("&from="+encodeURIComponent(state.from)):"")+(state.to?("&to="+encodeURIComponent(state.to)):""),{headers:{Accept:"application/json"}}).then(function(r){if(r.status===401){location.href="/login";throw new Error("auth");}return r.json();}).then(function(j){state.data=j;if(st)st.textContent="dikemas kini "+new Date().toLocaleTimeString("en-MY");depotOptions();renderAll();}).catch(function(){if(st)st.textContent="ralat memuat";});}
   function exportCsv(){var rows=[["depot","week","yhat","yhat_lo","yhat_hi"]];(state.data.depots||[]).forEach(function(d){(d.forecast||[]).forEach(function(f){rows.push([d.depot,f.week,f.yhat,f.lo,f.hi]);});});var csv=rows.map(function(r){return r.join(",");}).join("\\n");var blob=new Blob([csv],{type:"text/csv;charset=utf-8"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="uc3-ramalan"+(state.from?("-"+state.from):"")+(state.to?("_"+state.to):"")+".csv";document.body.appendChild(a);a.click();a.remove();}
   $("fDepot").addEventListener("change",function(e){state.depot=e.target.value;renderAll();});
-  $("fHorizon").addEventListener("change",function(e){state.horizon=parseInt(e.target.value,10)||8;fetchData();});
   $("fFrom").addEventListener("change",function(e){state.from=e.target.value||"";fetchData();});
   $("fTo").addEventListener("change",function(e){state.to=e.target.value||"";fetchData();});
   $("fBand").addEventListener("change",function(e){state.band=e.target.checked;renderCards();});
   $("btnReload").addEventListener("click",fetchData);
   $("btnCsv").addEventListener("click",exportCsv);
-  depotOptions();$("fHorizon").value=String(state.horizon);renderAll();
+  depotOptions();renderAll();
 })();"""
 
 
@@ -275,9 +274,6 @@ def uc3_page():
         '<a href="/api/engine/forecast/dashboard">JSON</a></span></p></header>'
         '<div class="controls">'
         '<label>Depot <select id="fDepot"></select></label>'
-        '<label>Horizon <select id="fHorizon">'
-        '<option value="4">4 minggu</option><option value="6">6 minggu</option>'
-        '<option value="8">8 minggu</option><option value="12">12 minggu</option></select></label>'
         '<label>TEMPOH <input type="date" id="fFrom"> &ndash; <input type="date" id="fTo"></label>'
         '<label class="chk"><input type="checkbox" id="fBand" checked> Selang 95%</label>'
         '<button class="cbtn" id="btnReload">\u21bb Muat semula</button>'

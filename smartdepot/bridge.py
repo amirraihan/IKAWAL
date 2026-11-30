@@ -212,10 +212,14 @@ def forecast_dashboard(db_path: str | Path | None = None, as_of: date | None = N
     fdf = df                              # forecast input (TEMPOH window)
     if not fdf.empty and "tarikh_reman_mula" in fdf.columns:
         _col = fdf["tarikh_reman_mula"].astype(str).str[:10]
-        if date_from is not None:
-            fdf = fdf[_col >= date_from.isoformat()]
-        if date_to is not None:
-            fdf = fdf[_col <= date_to.isoformat()]
+        m_from = _col >= date_from.isoformat() if date_from is not None else None
+        m_to = _col <= date_to.isoformat() if date_to is not None else None
+        if m_from is not None and m_to is not None:
+            fdf = fdf[m_from & m_to]
+        elif m_from is not None:
+            fdf = fdf[m_from]
+        elif m_to is not None:
+            fdf = fdf[m_to]
     depots: list[dict[str, Any]] = []
     for res in forecaster.forecast_all_depots(fdf, horizon=horizon):
         hist = forecaster.weekly_intake(fdf, None if res.depot == "SEMUA" else res.depot)
