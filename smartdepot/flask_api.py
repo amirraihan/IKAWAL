@@ -164,7 +164,7 @@ def page():
 </style></head><body>
 <h1>SmartDepot Engines</h1>
 <div class="sub">UC-2 reman + risk + decision · UC-3 forecast · UC-4 report — reading the Iringkawal database.
- Advisory only; officers decide. <a href="/">← back to dashboard</a> · <a href="/uc3">UC-3 dashboard →</a></div>
+ Advisory only; officers decide. <a href="/">← back to dashboard</a> · <a href="/uc3">Ramalan Tahanan →</a></div>
 <div class="kpis">{cards}</div>
 <h2>Alerts (E5)</h2>{rows(alerts, ["no_reman","depot","warganegara","alert_tier","hari_berbaki","risk_label"])}
 <h2>Priority worklist (E6/E7)</h2>{rows(work, ["no_reman","depot","risk_score","risk_label","recommended_action"])}
@@ -265,13 +265,13 @@ def uc3_page():
     body = (
         '<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        '<title>UC-3 \u00b7 Ramalan Populasi Depot \u2014 SmartDepot</title>'
+        '<title>DepotCast \u00b7 Ramalan Kemasukan Tahanan \u2014 SmartDepot</title>'
         '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>'
         '<style>' + _UC3_CSS + '</style></head><body><div class="wrap-page">'
         '<header class="hero"><div class="brandrow">' + logo_html +
-        '<div><p class="eyebrow">Use case 3 \u00b7 E8 \u00b7 UC-3</p>'
-        '<h1>Ramalan Populasi Depot</h1></div></div>'
-        '<p>Ramalan kemasukan reman mingguan per depot. Garis pepejal = sejarah sebenar; '
+        '<div><p class="eyebrow">DepotCast · Use case 3 \u00b7 E8 \u00b7 UC-3</p>'
+        '<h1>Ramalan Kemasukan Tahanan</h1></div></div>'
+        '<p>Unjuran kemasukan tahanan mingguan per depot (dan keseluruhan). Garis pepejal = sejarah sebenar; '
         'garis putus-putus = ramalan; jalur = selang keyakinan 95%. Model dipilih automatik mengikut MAPE.'
         '<br><span class="links"><a href="/">\u2190 Dashboard</a><a href="/engine">Enjin (UC-2/3/4)</a>'
         '<a href="/api/engine/forecast/dashboard">JSON</a></span></p></header>'
