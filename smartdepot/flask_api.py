@@ -245,7 +245,7 @@ _UC3_JS = """(function(){
   $("fBand").addEventListener("change",function(e){state.band=e.target.checked;renderCards();});
   $("btnReload").addEventListener("click",fetchData);
   $("btnCsv").addEventListener("click",exportCsv);
-  $("btnClearTempoh").addEventListener("click",function(){state.from="";state.to="";$("fFrom").value="";$("fTo").value="";fetchData();});
+  $("btnReset").addEventListener("click",function(){state.depot="ALL";state.from="";state.to="";state.band=true;$("fDepot").value="ALL";$("fFrom").value="";$("fTo").value="";$("fBand").checked=true;renderAll();fetchData();});
   depotOptions();renderAll();
 })();"""
 
@@ -277,9 +277,9 @@ def uc3_page():
         '<div class="controls">'
         '<label>Depot <select id="fDepot"></select></label>'
         '<label>TEMPOH <input type="date" id="fFrom"> &ndash; <input type="date" id="fTo"></label>'
-        '<button class="cbtn cbtn-ghost" id="btnClearTempoh" title="Kosongkan TEMPOH">\u2715 TEMPOH</button>'
         '<label class="chk"><input type="checkbox" id="fBand" checked> Selang 95%</label>'
-        '<button class="cbtn" id="btnReload">\u21bb Muat semula</button>'
+        '<button class="cbtn" id="btnReload">\U0001F50D CARIAN</button>'
+        '<button class="cbtn cbtn-ghost" id="btnReset">\u21ba RESET</button>'
         '<button class="cbtn" id="btnCsv" style="background:#0d7a5f;border-color:#0d7a5f">\u2b07 CSV</button>'
         '<span class="stat" id="status"></span></div>'
         '<div id="kpis" class="kpis"></div>'
