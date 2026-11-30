@@ -13,3 +13,6 @@ desktop.ini
 outputs/
 .local-backup/
 data/*dummy*.xlsx
+
+# build intermediates (diagram/peta cache)
+docs/_diagrams/
