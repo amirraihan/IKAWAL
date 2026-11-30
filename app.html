@@ -165,6 +165,7 @@ main{flex:1;min-width:0;padding:24px 26px 44px}
 
 .table-wrap{overflow:auto;border-radius:var(--radius);border:1px solid var(--line);background:#fff}
 table.grid{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px;min-width:1500px}
+table.grid.compact{min-width:0}
 table.grid thead th{
   position:sticky;top:0;z-index:2;background:linear-gradient(180deg,#f7f9fc,#eef2f7);
   text-align:left;padding:12px 13px;font-weight:700;color:var(--navy);white-space:nowrap;
@@ -528,31 +529,17 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
     <div class="mark">IB</div>
     <h2>IRINGKAWAL BPK 2026</h2>
     <div class="tag">Sistem Pengurusan Tahanan Imigresen &middot; Jabatan Imigresen Malaysia</div>
-    <label class="fld">PERANAN
-      <div class="login-role" id="loginRoleWrap">
-        <div class="role-opt active" data-role="ADMIN">
-          <svg class="ricon" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
-          <b>ADMIN</b><small>Kawalan penuh</small>
-        </div>
-        <div class="role-opt" data-role="PENYELIA">
-          <svg class="ricon" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-          <b>PENYELIA</b><small>Lihat &amp; cetak</small>
-        </div>
-        <div class="role-opt" data-role="PEGAWAI">
-          <svg class="ricon" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg>
-          <b>PEGAWAI</b><small>Fail sendiri</small>
-        </div>
-      </div>
-    </label>
     <label class="fld">NAMA PENGGUNA
-      <input type="text" id="loginName" list="pegawaiLoginList" placeholder="Taip nama anda..." autocomplete="off">
-      <datalist id="pegawaiLoginList"></datalist>
+      <input type="text" id="loginUser" placeholder="cth: admin" autocomplete="username">
+    </label>
+    <label class="fld">KATA LALUAN
+      <input type="password" id="loginPass" placeholder="Kata laluan" autocomplete="current-password">
     </label>
     <button class="btn btn-primary" id="loginBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
       MASUK SISTEM
     </button>
-    <div class="login-hint">Demo tanpa kata laluan. Untuk peranan <b>PEGAWAI</b>, taip nama pegawai yang tepat (cth: PI YUSUF) untuk melihat fail sendiri sahaja.</div>
+    <div class="login-hint">Akaun lalai &mdash; Admin: <b>admin / admin123</b> &middot; Penyelia: <b>penyelia / penyelia123</b> &middot; Pegawai: <b>piyusuf / pegawai123</b>.<br>Tukar kata laluan &amp; tambah pengguna di menu <b>Pengguna</b> (Admin).</div>
   </div>
 </div>
 
@@ -610,6 +597,11 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
     <div class="navitem" data-view="ptu">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>
       Perintah Tahan Usir
+    </div>
+    <div class="navlabel" style="margin-top:14px">PENTADBIRAN</div>
+    <div class="navitem" data-view="pengguna">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M17 8a3 3 0 010 6"/><path d="M18 20c0-2.4-.8-4.2-2-5.4"/></svg>
+      Pengguna
     </div>
     <div class="sidebar-foot">
       <b style="color:var(--navy)">IRINGKAWAL BPK 2026</b><br>
@@ -874,6 +866,26 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
       </div>
     </section>
 
+    <!-- PENGGUNA (RBAC) -->
+    <section class="view" id="view-pengguna">
+      <div class="page-head">
+        <div><h1>Pengguna</h1><p>Urus akaun pengguna &amp; kawalan akses ikut peranan (RBAC)</p></div>
+        <button class="btn btn-primary" id="btnAddUser">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Tambah Pengguna
+        </button>
+      </div>
+      <div class="card">
+        <h3>Senarai Pengguna</h3>
+        <div class="muted" style="margin-top:4px">Tambah, kemaskini, tukar peranan (RBAC) atau nyahaktifkan akaun.</div>
+        <div class="table-wrap" style="margin-top:14px"><table class="grid compact" id="usersTable"></table></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>Kawalan Akses Ikut Peranan (RBAC)</h3>
+        <div class="muted" style="margin-top:4px">Setiap pengguna mewarisi kebenaran mengikut peranannya.</div>
+        <div class="table-wrap" style="margin-top:14px"><table class="grid compact" id="rbacTable"></table></div>
+      </div>
+    </section>
   </main>
 </div>
 </div>
@@ -1108,44 +1120,76 @@ function depotFromTindakan(t){
 /* =======================================================================
    LOGIN
    ======================================================================= */
-function initLogin(){
-  document.querySelectorAll('.role-opt').forEach(el=>{
-    el.addEventListener('click', ()=>{
-      document.querySelectorAll('.role-opt').forEach(x=>x.classList.remove('active'));
-      el.classList.add('active');
-      const role = el.dataset.role;
-      const nameInput = document.getElementById('loginName');
-      if(role==='ADMIN'){ nameInput.placeholder='Taip nama anda (cth: ADMIN BPK)'; }
-      else if(role==='PENYELIA'){ nameInput.placeholder='Taip nama anda (cth: PENYELIA BPK)'; }
-      else { nameInput.placeholder='Taip nama pegawai (cth: PI YUSUF)'; }
-    });
-  });
-  const names = uniqSorted('pegawai');
-  document.getElementById('pegawaiLoginList').innerHTML = names.map(n=>`<option value="${esc(n)}">`).join('');
-  document.getElementById('loginBtn').addEventListener('click', doLogin);
-  document.getElementById('loginName').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
-}
-function doLogin(){
-  const role = (document.querySelector('.role-opt.active')||{}).dataset?.role || 'ADMIN';
-  const name = normText(document.getElementById('loginName').value);
-  if(!name){ toast('Sila taip nama pengguna.','error'); return; }
-  if(role==='PEGAWAI' && DATA.length){
-    const known = uniqSorted('pegawai');
-    if(known.length && known.indexOf(name)===-1){
-      toast('Nama pegawai " '+name+' " tidak ditemui dalam data.','error');
-      return;
-    }
+/* ---- Akaun pengguna + RBAC ---- */
+const USERS_KEY='iringkawal_users_v1';
+const ROLE_LABELS={ADMIN:'Admin',PENYELIA:'Penyelia',PEGAWAI:'Pegawai'};
+const RBAC={
+  ADMIN:   {dashboard:1,senarai:1,senaraiAdd:1,senaraiEdit:1,senaraiDelete:1,upload:1,laporan:1,reman:1,reman35:1,ptu:1,pengguna:1},
+  PENYELIA:{dashboard:1,senarai:1,senaraiAdd:0,senaraiEdit:0,senaraiDelete:0,upload:0,laporan:1,reman:1,reman35:0,ptu:0,pengguna:0},
+  PEGAWAI: {dashboard:1,senarai:1,senaraiAdd:0,senaraiEdit:1,senaraiDelete:0,upload:0,laporan:1,reman:1,reman35:0,ptu:1,pengguna:0}
+};
+const RBAC_LABELS={dashboard:'Dashboard',senarai:'Senarai Tahanan',senaraiAdd:'Tambah Tahanan',senaraiEdit:'Kemaskini Tahanan',senaraiDelete:'Padam Tahanan',upload:'Upload Excel',laporan:'Laporan PDF',reman:'Analitik Reman',reman35:'Cetak Reman 35',ptu:'Perintah Tahan Usir',pengguna:'Pengguna (RBAC)'};
+const ROUTE_PERM={dashboard:'dashboard',senarai:'senarai',laporan:'laporan',reman:'reman',cetak:'reman35',ptu:'ptu',pengguna:'pengguna'};
+let USERS=[];
+let loginBusy=false;
+
+function can(perm){ const role=currentUser&&currentUser.role; return !!(role && RBAC[role] && RBAC[role][perm]); }
+function roleLabel(r){ return ROLE_LABELS[r]||r; }
+function randSalt(){ try{ const a=new Uint8Array(12); crypto.getRandomValues(a); return Array.from(a).map(b=>b.toString(16).padStart(2,'0')).join(''); }catch(e){ return String(Date.now())+Math.random().toString(16).slice(2); } }
+function fbHash(s){ let h=5381; for(let i=0;i<s.length;i++){ h=((h<<5)+h+s.charCodeAt(i))>>>0; } return 'fb'+h.toString(16); }
+function hashAlgo(){ return (window.crypto && crypto.subtle && crypto.subtle.digest) ? 'sha256' : 'fb'; }
+function hashPw(pw, salt, algo){
+  const s=salt+':'+pw;
+  algo = algo || hashAlgo();
+  if(algo==='sha256' && window.crypto && crypto.subtle && crypto.subtle.digest){
+    try{ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(buf=>Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('')); }catch(e){}
   }
-  currentUser = { role, name };
+  return Promise.resolve(fbHash(s));
+}
+async function loadUsers(){
+  let raw=null; try{ raw=localStorage.getItem(USERS_KEY); }catch(e){}
+  if(raw){ try{ const a=JSON.parse(raw); if(Array.isArray(a)&&a.length){ USERS=a; return; } }catch(e){} }
+  const seeds=[
+    {username:'admin',    name:'ADMIN BPK',   role:'ADMIN',    pw:'admin123'},
+    {username:'penyelia', name:'PENYELIA BPK',role:'PENYELIA', pw:'penyelia123'},
+    {username:'piyusuf',  name:'PI YUSUF',    role:'PEGAWAI',  pw:'pegawai123'}
+  ];
+  USERS=[];
+  for(const s of seeds){ const salt=randSalt(); USERS.push({username:s.username,name:s.name,role:s.role,active:true,salt:salt,algo:hashAlgo(),hash:await hashPw(s.pw,salt,hashAlgo()),created:Date.now()}); }
+  saveUsers();
+}
+function saveUsers(){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(USERS)); }catch(e){} }
+function findUser(username){ const u=normText(username); return USERS.find(x=>normText(x.username)===u); }
+function activeAdmins(){ return USERS.filter(u=>u.role==='ADMIN' && u.active!==false).length; }
+
+function initLogin(){
+  const btn=document.getElementById('loginBtn'); if(btn) btn.addEventListener('click', doLogin);
+  ['loginUser','loginPass'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); }); });
+}
+async function doLogin(){
+  if(loginBusy) return;
+  const username=(document.getElementById('loginUser').value||'').trim();
+  const pw=(document.getElementById('loginPass').value||'');
+  if(!username || !pw){ toast('Sila isi nama pengguna dan kata laluan.','error'); return; }
+  const u=findUser(username);
+  if(!u || u.active===false){ toast('Nama pengguna atau kata laluan salah, atau akaun dinyahaktifkan.','error'); return; }
+  loginBusy=true;
+  let ok=false;
+  try{ ok=(await hashPw(pw,u.salt,u.algo))===u.hash; }catch(e){ ok=false; }
+  loginBusy=false;
+  if(!ok){ toast('Nama pengguna atau kata laluan salah.','error'); return; }
+  currentUser={username:u.username, name:u.name, role:u.role};
   try{ localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser)); }catch(e){}
+  const lp=document.getElementById('loginPass'); if(lp) lp.value='';
   startApp();
 }
 function logout(){
   try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
-  currentUser = null;
+  currentUser=null;
   document.getElementById('appShell').style.display='none';
   document.getElementById('loginScreen').style.display='flex';
-  document.getElementById('loginName').value='';
+  const lu=document.getElementById('loginUser'), lp=document.getElementById('loginPass');
+  if(lu) lu.value=''; if(lp) lp.value='';
 }
 
 /* =======================================================================
@@ -1166,23 +1210,24 @@ function startApp(){
   goView('dashboard');
 }
 function applyRoleUI(){
-  const admin = isAdmin();
-  document.getElementById('uploadCard').style.display = admin ? '' : 'none';
-  document.getElementById('addBtnWrap').innerHTML = admin ? `
+  document.getElementById('uploadCard').style.display = can('upload') ? '' : 'none';
+  document.getElementById('addBtnWrap').innerHTML = can('senaraiAdd') ? `
     <button class="btn btn-primary" id="btnAdd">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
       Tambah Tahanan Baru
     </button>` : '';
-  if(admin){
+  if(can('senaraiAdd')){
     const b=document.getElementById('btnAdd');
     if(b) b.addEventListener('click', ()=>openForm(null));
   }
-  const ptn=document.querySelector('.navitem[data-view="ptu"]'); if(ptn) ptn.style.display = (admin || isPegawai()) ? '' : 'none';
-  // Reman 35 (Cetak Reman 35) — Admin sahaja
-  const cn=document.querySelector('.navitem[data-view="cetak"]'); if(cn) cn.style.display = admin ? '' : 'none';
+  // Paparan menu ikut RBAC peranan
+  Object.keys(ROUTE_PERM).forEach(v=>{
+    const el=document.querySelector('.navitem[data-view="'+v+'"]');
+    if(el) el.style.display = can(ROUTE_PERM[v]) ? '' : 'none';
+  });
 }
 function goView(v){
-  if(v==='cetak' && !isAdmin()){ toast('Akses Cetak Reman 35 untuk Admin sahaja.','error'); v='dashboard'; }
+  if(ROUTE_PERM[v] && !can(ROUTE_PERM[v])){ toast('Akses ditolak untuk peranan anda.','error'); v='dashboard'; }
   document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
   document.getElementById('view-'+v).classList.add('active');
   document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active', n.dataset.view===v));
@@ -1191,6 +1236,7 @@ function goView(v){
   if(v==='reman'){ renderRemanView(); if(rmMap) setTimeout(()=>{ try{ rmMap.invalidateSize(); }catch(e){} }, 80); }
   if(v==='cetak'){ renderBulk(); loadSettingsIntoForm(); }
   if(v==='ptu') renderPtu();
+  if(v==='pengguna') renderUsers();
 }
 
 /* =======================================================================
@@ -1434,7 +1480,7 @@ function reman35Page(rec){
   +'</div>';
 }
 function printOne(rec, autoPrint){
-  if(!isAdmin()){ toast('Akses Cetak Reman 35 untuk Admin sahaja.','error'); return; }
+  if(!can('reman35')){ toast('Akses Cetak Reman 35 tidak dibenarkan untuk peranan anda.','error'); return; }
   if(!rec){ toast('Rekod tidak dijumpai.','error'); return; }
   const html=reman35Page(rec);
   document.getElementById('modalRoot').innerHTML='<div class="overlay open" id="pvOverlay"><div class="modal" style="max-width:900px">'
@@ -1447,7 +1493,7 @@ function printOne(rec, autoPrint){
   if(autoPrint) setTimeout(()=>r35DoPrint([rec]),400);
 }
 function r35DoPrint(records){
-  if(!isAdmin()){ toast('Akses Cetak Reman 35 untuk Admin sahaja.','error'); return; }
+  if(!can('reman35')){ toast('Akses Cetak Reman 35 tidak dibenarkan untuk peranan anda.','error'); return; }
   if(!records || !records.length){ toast('Tiada rekod untuk dicetak.','error'); return; }
   const area=document.getElementById('printArea');
   area.innerHTML=records.map(reman35Page).join('');
@@ -1839,11 +1885,10 @@ function renderSenarai(){
       if(c.k==='catatan'){ const v=normText(r[c.k]); return `<td>${v?esc(v):'<span style="color:#b6bfcc">-</span>'}</td>`; }
       return `<td>${esc(r[c.k]||'-')}</td>`;
     }).join('');
-    const canEdit = admin || isPegawai();
     const act = `<td class="nowrap"><div class="rowactions">`+
-        (canEdit ? `<button class="btn btn-ghost btn-sm" data-edit="${r._id}">Kemaskini</button>` : '')+
-        (admin ? `<button class="btn btn-danger btn-sm" data-del="${r._id}">Padam</button>` : '')+
-        (admin ? `<button class="btn btn-gold btn-sm" data-print="${r._id}">Cetak</button>` : '')+
+        (can('senaraiEdit') ? `<button class="btn btn-ghost btn-sm" data-edit="${r._id}">Kemaskini</button>` : '')+
+        (can('senaraiDelete') ? `<button class="btn btn-danger btn-sm" data-del="${r._id}">Padam</button>` : '')+
+        (can('reman35') ? `<button class="btn btn-gold btn-sm" data-print="${r._id}">Cetak</button>` : '')+
         `</div></td>`;
     return `<tr>${tds}${act}</tr>`;
   }).join('') || `<tr><td colspan="${COLS.length+1}"><div class="empty-state"><div class="big">Tiada rekod dijumpai</div>Cuba ubah carian anda.</div></td></tr>`;
@@ -2044,7 +2089,7 @@ function initUpload(){
   document.getElementById('excelInput').addEventListener('change', ev=>{
     const file = ev.target.files[0];
     if(!file) return;
-    if(!isAdmin()){ toast('Anda tiada kebenaran.','error'); return; }
+    if(!can('upload')){ toast('Anda tiada kebenaran.','error'); return; }
     const reader = new FileReader();
     reader.onload = e=>{
       try{
@@ -2069,8 +2114,6 @@ function initUpload(){
         }));
         if(!rows.length){ toast('Tiada baris data dijumpai.','error'); return; }
         setDataFromArrays(rows);
-        // refresh login datalist too
-        document.getElementById('pegawaiLoginList').innerHTML = uniqSorted('pegawai').map(n=>`<option value="${esc(n)}">`).join('');
         toast(rows.length.toLocaleString('en-MY')+' rekod berjaya dimuat naik','ok');
         renderAll();
       }catch(err){
@@ -2780,8 +2823,99 @@ function initLaporanControls(){
   ov.addEventListener('click', e=>{ if(e.target===ov) ov.classList.remove('open'); });
 }
 
-(function init(){
+/* =======================================================================
+   PENGGUNA (RBAC) — urus akaun pengguna
+   ======================================================================= */
+function initPengguna(){
+  const b=document.getElementById('btnAddUser'); if(b) b.addEventListener('click',()=>openUserForm(null));
+}
+function renderUsers(){
+  const t=document.getElementById('usersTable'); if(!t) return;
+  const rows=USERS.slice().sort((a,b)=>String(a.role).localeCompare(String(b.role))||String(a.username).localeCompare(String(b.username)));
+  const head='<thead><tr><th>NAMA PENGGUNA</th><th>NAMA PENUH</th><th>PERANAN</th><th>STATUS</th><th>AKSI</th></tr></thead>';
+  const body=rows.map(u=>{
+    const me=currentUser && normText(currentUser.username)===normText(u.username);
+    const pill = u.role==='ADMIN' ? 'pill-usir' : (u.role==='PENYELIA' ? 'pill-bebas' : 'pill-other');
+    return '<tr>'
+      +'<td class="nowrap txt-navy">'+esc(u.username)+(me?' <span class="pill pill-usir">ANDA</span>':'')+'</td>'
+      +'<td>'+esc(u.name||'-')+'</td>'
+      +'<td><span class="pill '+pill+'">'+esc(roleLabel(u.role))+'</span></td>'
+      +'<td><span class="pill '+(u.active===false?'pill-empty':'pill-bebas')+'">'+(u.active===false?'Nyahaktif':'Aktif')+'</span></td>'
+      +'<td class="nowrap"><div class="rowactions">'
+        +'<button class="btn btn-ghost btn-sm" data-uedit="'+esc(u.username)+'">Kemaskini</button>'
+        +'<button class="btn btn-danger btn-sm" data-udel="'+esc(u.username)+'"'+(me?' disabled':'')+'>Padam</button>'
+      +'</div></td></tr>';
+  }).join('');
+  t.innerHTML=head+'<tbody>'+(body||'<tr><td colspan="5">Tiada pengguna.</td></tr>')+'</tbody>';
+  t.querySelectorAll('[data-uedit]').forEach(el=>el.addEventListener('click',()=>openUserForm(findUser(el.dataset.uedit))));
+  t.querySelectorAll('[data-udel]').forEach(el=>el.addEventListener('click',()=>deleteUser(el.dataset.udel)));
+  renderRbac();
+}
+function renderRbac(){
+  const t=document.getElementById('rbacTable'); if(!t) return;
+  const roles=['ADMIN','PENYELIA','PEGAWAI'];
+  const perms=Object.keys(RBAC_LABELS);
+  const head='<thead><tr><th>KEBENARAN</th>'+roles.map(r=>'<th>'+esc(roleLabel(r))+'</th>').join('')+'</tr></thead>';
+  const body=perms.map(p=>'<tr><td class="txt-navy">'+esc(RBAC_LABELS[p])+'</td>'+roles.map(r=>'<td style="text-align:center">'+(RBAC[r][p]?'&#10003;':'&mdash;')+'</td>').join('')+'</tr>').join('');
+  t.innerHTML=head+'<tbody>'+body+'</tbody>';
+}
+function openUserForm(user){
+  const editing=!!user;
+  const html='<div class="overlay open" id="userFormOverlay"><div class="modal">'
+    +'<div class="modal-head"><h3>'+(editing?'Kemaskini Pengguna':'Tambah Pengguna Baharu')+'</h3><button class="x" data-close="userFormOverlay">&times;</button></div>'
+    +'<div class="modal-body"><div class="form-grid">'
+      +'<label class="fld">Nama Pengguna<input type="text" id="uUser" value="'+esc(user?user.username:'')+'" '+(editing?'disabled':'')+' placeholder="cth: piyusuf" autocomplete="off"></label>'
+      +'<label class="fld">Nama Penuh<input type="text" id="uName" value="'+esc(user?user.name:'')+'" placeholder="cth: PI YUSUF / ADMIN BPK"></label>'
+      +'<label class="fld">Peranan (RBAC)<select id="uRole">'+['ADMIN','PENYELIA','PEGAWAI'].map(r=>'<option value="'+r+'" '+(user&&user.role===r?'selected':'')+'>'+roleLabel(r)+'</option>').join('')+'</select></label>'
+      +'<label class="fld">Status<select id="uActive"><option value="1" '+((!user||user.active!==false)?'selected':'')+'>Aktif</option><option value="0" '+((user&&user.active===false)?'selected':'')+'>Nyahaktif</option></select></label>'
+      +'<label class="fld full">'+(editing?'Kata Laluan Baharu (biar kosong jika tidak tukar)':'Kata Laluan')+'<input type="password" id="uPass" autocomplete="new-password"></label>'
+    +'</div><div class="ai-hint" style="margin-top:12px">Kebenaran pengguna mengikut peranan yang dipilih &mdash; lihat jadual RBAC di halaman ini.</div></div>'
+    +'<div class="modal-foot"><button class="btn btn-ghost" data-close="userFormOverlay">Batal</button><button class="btn btn-primary" id="uSave">Simpan</button></div>'
+    +'</div></div>';
+  document.getElementById('modalRoot').innerHTML=html;
+  bindOverlayClose(document.getElementById('userFormOverlay'));
+  document.getElementById('uSave').addEventListener('click',()=>saveUser(editing?user.username:null));
+}
+async function saveUser(origUsername){
+  const username=(document.getElementById('uUser').value||'').trim();
+  const name=normText(document.getElementById('uName').value);
+  const role=document.getElementById('uRole').value;
+  const active=document.getElementById('uActive').value==='1';
+  const pw=(document.getElementById('uPass').value||'');
+  if(!username){ toast('Nama pengguna wajib diisi.','error'); return; }
+  if(!name){ toast('Nama penuh wajib diisi.','error'); return; }
+  if(origUsername){
+    const u=findUser(origUsername); if(!u){ toast('Pengguna tidak dijumpai.','error'); return; }
+    const self = currentUser && normText(currentUser.username)===normText(origUsername);
+    if(self && (!active || role!==u.role)){ toast('Tidak boleh ubah peranan/status akaun sendiri.','error'); return; }
+    if(u.role==='ADMIN' && (role!=='ADMIN' || !active) && activeAdmins()<=1){ toast('Tidak boleh nyahaktif/turun satu-satunya Admin.','error'); return; }
+    u.name=name; u.role=role; u.active=active;
+    if(pw){ u.salt=randSalt(); u.algo=hashAlgo(); u.hash=await hashPw(pw,u.salt,u.algo); }
+    toast('Pengguna dikemaskini.','ok');
+  } else {
+    if(findUser(username)){ toast('Nama pengguna sudah wujud.','error'); return; }
+    if(!pw){ toast('Kata laluan wajib untuk pengguna baharu.','error'); return; }
+    const salt=randSalt();
+    USERS.push({username:username, name:name, role:role, active:active, salt:salt, algo:hashAlgo(), hash:await hashPw(pw,salt,hashAlgo()), created:Date.now()});
+    toast('Pengguna baharu ditambah.','ok');
+  }
+  saveUsers(); closeOverlay('userFormOverlay'); renderUsers();
+}
+function deleteUser(username){
+  const u=findUser(username); if(!u) return;
+  if(currentUser && normText(currentUser.username)===normText(username)){ toast('Tidak boleh padam akaun sendiri.','error'); return; }
+  if(u.role==='ADMIN' && activeAdmins()<=1){ toast('Tidak boleh padam satu-satunya Admin.','error'); return; }
+  document.getElementById('modalRoot').innerHTML='<div class="overlay open" id="delUserOverlay"><div class="modal" style="max-width:460px">'
+    +'<div class="modal-head"><h3>Padam Pengguna</h3><button class="x" data-close="delUserOverlay">&times;</button></div>'
+    +'<div class="modal-body"><p style="margin:0;font-size:14px;color:#3d4d61">Padam akaun <b style="color:var(--navy)">'+esc(u.username)+'</b> ('+esc(roleLabel(u.role))+')?</p><p class="muted" style="margin:10px 0 0;font-size:12px">Tindakan ini tidak boleh dikembalikan.</p></div>'
+    +'<div class="modal-foot"><button class="btn btn-ghost" data-close="delUserOverlay">Batal</button><button class="btn btn-danger" id="uDelOk">Padam</button></div>'
+    +'</div></div>';
+  bindOverlayClose(document.getElementById('delUserOverlay'));
+  document.getElementById('uDelOk').addEventListener('click',()=>{ USERS=USERS.filter(x=>normText(x.username)!==normText(username)); saveUsers(); closeOverlay('delUserOverlay'); toast('Pengguna dipadam.','ok'); renderUsers(); });
+}
+(async function init(){
   loadData();
+  await loadUsers();
   initLogin();
   initNav();
   initSenaraiControls();
@@ -2791,12 +2925,14 @@ function initLaporanControls(){
   loadSettings();
   initReman35();
   initPtu();
-  // restore session
+  initPengguna();
+  // restore session (sahkan pengguna masih wujud & aktif)
   let sess=null; try{ sess=localStorage.getItem(SESSION_KEY); }catch(e){}
   if(sess){
     try{
       const s=JSON.parse(sess);
-      if(s && s.role && s.name){ currentUser=s; startApp(); }
+      const u=s && s.username ? findUser(s.username) : null;
+      if(u && u.active!==false){ currentUser={username:u.username,name:u.name,role:u.role}; startApp(); }
     }catch(e){}
   }
 })();
