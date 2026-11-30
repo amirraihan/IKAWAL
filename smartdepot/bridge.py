@@ -193,9 +193,10 @@ def forecast(db_path: str | Path | None = None, as_of: date | None = None) -> li
 
 
 def forecast_dashboard(db_path: str | Path | None = None, as_of: date | None = None,
-                       history_weeks: int = 26) -> dict[str, Any]:
+                       history_weeks: int = 26, horizon: int | None = None) -> dict[str, Any]:
     """Data for the dedicated UC-3 dashboard: per-depot history + forecast + capacity."""
-    key = ("dash3", str(db_path or default_db_path()), as_of.isoformat() if as_of else "")
+    key = ("dash3", str(db_path or default_db_path()),
+           as_of.isoformat() if as_of else "", int(horizon or 0))
     cached = _FORECAST_CACHE.get(key)
     now = time.time()
     if cached and now - cached[0] < _FORECAST_TTL:
@@ -206,7 +207,7 @@ def forecast_dashboard(db_path: str | Path | None = None, as_of: date | None = N
     rows = enrich(read_flask_records(db_path), as_of=as_of)
     df = _frame(rows)
     depots: list[dict[str, Any]] = []
-    for res in forecaster.forecast_all_depots(df):
+    for res in forecaster.forecast_all_depots(df, horizon=horizon):
         hist = forecaster.weekly_intake(df, None if res.depot == "SEMUA" else res.depot)
         hist = hist.tail(history_weeks)
         history = [{"week": idx.date().isoformat(), "n": int(v)} for idx, v in hist.items()]
