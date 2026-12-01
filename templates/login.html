@@ -9,21 +9,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --navy:#0B1F3A; --ink:#0F172A; --slate:#334155; --muted:#64748B;
-    --line:#E6EAF0; --line2:#D7DEE8; --bg:#F4F6FA;
-    --blue:#2563EB; --teal:#0D9488;
-    --shadow-lg:0 30px 60px -30px rgba(15,23,42,.45);
+    --navy:#0F2340; --ink:#1b2a3d; --slate:#334155; --muted:#6b7a90;
+    --line:#e4e9f0; --line2:#d7dee8; --bg:#F4F6F9;
+    --blue:#C5A880; --teal:#16304f; --gold:#C5A880; --gold-d:#b09563;
+    --shadow-lg:0 30px 60px -30px rgba(15,35,64,.45);
   }
   *{box-sizing:border-box;}
   html,body{margin:0;height:100%;}
   body{font-family:'Inter',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:var(--ink);
-    background:linear-gradient(130deg,#0A1B33 0%,#102C52 52%,#0B3B47 100%);}
+    background:linear-gradient(130deg,#0F2340 0%,#16304f 52%,#1d3c60 100%);}
   .auth{min-height:100%;display:grid;grid-template-columns:1.05fr .95fr;}
   /* left brand panel */
   .auth-aside{position:relative;color:#fff;padding:56px 60px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;}
   .auth-aside::after{content:"";position:absolute;inset:0;pointer-events:none;
-    background:radial-gradient(620px 420px at 80% 15%, rgba(20,184,166,.28), transparent 62%),
-               radial-gradient(520px 360px at 0% 100%, rgba(37,99,235,.30), transparent 60%);}
+    background:radial-gradient(620px 420px at 80% 15%, rgba(197,168,128,.28), transparent 62%),
+               radial-gradient(520px 360px at 0% 100%, rgba(15,35,64,.35), transparent 60%);}
   .auth-aside > *{position:relative;z-index:2;}
   .crest{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-weight:800;font-size:22px;
     background:linear-gradient(135deg,#3B82F6,#0D9488);box-shadow:0 20px 40px -18px rgba(37,99,235,.95);margin-bottom:26px;color:#fff;}
