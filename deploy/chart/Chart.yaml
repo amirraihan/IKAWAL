@@ -1,7 +1,7 @@
 apiVersion: v2
-name: pcai-app
-description: Reusable LiteLLM app with Keycloak OIDC authentication for HPE PCAI
+name: iiring-g2
+description: iiring escort system-capstone G2
 type: application
-version: 0.1.0
-appVersion: "0.1.0"
+version: 1.0.0
+appVersion: "1.0.0"
 keywords: [hpe, pcai, litellm, keycloak, workshop]
