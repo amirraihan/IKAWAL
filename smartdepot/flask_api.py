@@ -133,9 +133,12 @@ _NAV_CSS = """
  .sidebar.open{transform:none}
  .sidebar .sb-brand{font-weight:800;margin:6px 10px 12px;color:#fff}
  .sidebar .navlabel{font-size:10.5px;letter-spacing:1.2px;color:#8ea2bd;font-weight:700;margin:14px 10px 8px}
- .sidebar a{display:flex;align-items:center;color:#cdd8e8;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600;font-size:14px;margin-bottom:3px}
+ .sidebar a{display:flex;align-items:center;gap:11px;color:#cdd8e8;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600;font-size:14px;margin-bottom:3px}
  .sidebar a:hover{background:rgba(255,255,255,.08);color:#fff}
  .sidebar a.active{background:rgba(197,168,128,.2);color:#fff}
+ .sidebar a svg{width:18px;height:18px;stroke:#8796aa;flex:0 0 auto}
+ .sidebar a:hover svg{stroke:#fff}
+ .sidebar a.active svg{stroke:#C5A880}
  .scrim{position:fixed;inset:0;background:rgba(15,35,64,.45);z-index:95;display:none}
  .scrim.open{display:block}
 """
@@ -148,23 +151,41 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){t(false);}}
 
 
 def _nav(active: str = "") -> str:
-    """Hamburger + sidebar menu, shared by every SmartDepot/UC page."""
-    items = [
-        ("/app", "Dashboard Utama", "home"),
-        ("/engine", "UC-2 · Sokongan Keputusan", "uc2"),
-        ("/uc3", "UC-3 · Unjuran Tahanan", "uc3"),
-        ("/uc4", "UC-4 · Laporan AI", "uc4"),
-    ]
-    links = "".join(
-        '<a href="%s"%s>%s</a>' % (h, ' class="active"' if k == active else "", t)
-        for h, t, k in items
-    )
+    """Hamburger + sidebar menu — sama seperti menu hub (app.html)."""
+    ic = {
+        "home": '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+        "list": '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+        "doc": '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h6"/></svg>',
+        "chart": '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 19V5M4 19h16"/><path d="M8 19v-6M12 19V9M16 19v-9"/></svg>',
+        "print": '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg>',
+        "user": '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M17 8a3 3 0 010 6"/></svg>',
+        "uc": '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg>',
+    }
+
+    def a(href, label, key, icon):
+        cls = ' class="active"' if key == active else ""
+        return '<a href="%s"%s>%s<span>%s</span></a>' % (href, cls, icon, label)
+
     return (
         '<button class="hamburger" id="hamburger" aria-label="Menu">\u2630</button>'
         '<div class="scrim" id="scrim"></div>'
         '<aside class="sidebar" id="sidebar">'
         '<div class="sb-brand">IRINGKAWAL BPK 2026</div>'
-        '<div class="navlabel">NAVIGASI</div>' + links + '</aside>'
+        '<div class="navlabel">UTAMA</div>'
+        + a("/app", "Dashboard", "home", ic["home"])
+        + a("/app#senarai", "Senarai Tahanan", "senarai", ic["list"])
+        + a("/app#laporan", "Laporan PDF", "laporan", ic["doc"])
+        + a("/app#reman", "Analitik Reman", "reman", ic["chart"])
+        + '<div class="navlabel">REMAN 35</div>'
+        + a("/app#cetak", "Cetak Reman 35", "cetak", ic["print"])
+        + a("/app#ptu", "Perintah Tahan Usir", "ptu", ic["doc"])
+        + '<div class="navlabel">PENTADBIRAN</div>'
+        + a("/app#pengguna", "Pengguna", "pengguna", ic["user"])
+        + '<div class="navlabel">MODUL AI</div>'
+        + a("/engine", "UC-2 \u00b7 Sokongan Keputusan", "uc2", ic["uc"])
+        + a("/uc3", "UC-3 \u00b7 Unjuran Tahanan", "uc3", ic["uc"])
+        + a("/uc4", "UC-4 \u00b7 Laporan AI", "uc4", ic["uc"])
+        + "</aside>"
     )
 
 

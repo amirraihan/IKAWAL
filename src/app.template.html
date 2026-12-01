@@ -1132,7 +1132,7 @@ function startApp(){
   // role-based UI
   applyRoleUI();
   renderAll();
-  goView('dashboard');
+  goView((location.hash||'').replace('#','') || 'dashboard');
 }
 function applyRoleUI(){
   const admin = isAdmin();
@@ -1149,6 +1149,7 @@ function applyRoleUI(){
   const tn=document.querySelector('.navitem[data-view="tetapan"]'); if(tn) tn.style.display = admin ? '' : 'none';
 }
 function goView(v){
+  try{ if(location.hash !== '#'+v) history.replaceState(null,'','#'+v); }catch(e){}
   document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
   document.getElementById('view-'+v).classList.add('active');
   document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active', n.dataset.view===v));
@@ -2408,6 +2409,7 @@ function initAi(){
    ======================================================================= */
 function initNav(){
   document.querySelectorAll('.navitem[data-view]').forEach(n=>n.addEventListener('click', ()=>goView(n.dataset.view)));
+  window.addEventListener('hashchange', ()=>goView((location.hash||'').replace('#','') || 'dashboard'));
   document.getElementById('hamburger').addEventListener('click', ()=>document.getElementById('sidebar').classList.toggle('open'));
   document.getElementById('logoutBtn').addEventListener('click', logout);
   document.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click', ()=>closeOverlay(el.dataset.close)));
@@ -2447,7 +2449,10 @@ function initLaporanControls(){
   // guna sesi pelayan Flask kalau ada (satu log masuk)
   try{
     const r=await fetch('/api/me',{headers:{'Accept':'application/json'}});
-    if(r.ok){ const me=await r.json(); if(me && me.role){ hasBackend=true; currentUser={username:me.name||me.role,name:me.name||me.role,role:me.role}; startApp(); return; } }
+    if(r.ok){ const me=await r.json(); if(me && me.role){ hasBackend=true;
+      const map={staff:'ADMIN',penyelia:'PENYELIA',boss:'PEGAWAI'};
+      currentUser={username:me.name||me.role, name:me.name||me.role, role:map[me.role]||'PEGAWAI'};
+      startApp(); return; } }
   }catch(e){}
   // restore session
   let sess=null; try{ sess=localStorage.getItem(SESSION_KEY); }catch(e){}

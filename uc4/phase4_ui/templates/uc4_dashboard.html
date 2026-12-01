@@ -83,6 +83,9 @@
   .sidebar a{display:flex;align-items:center;color:#cdd8e8;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600;font-size:14px;margin-bottom:3px}
   .sidebar a:hover{background:rgba(255,255,255,.08);color:#fff}
   .sidebar a.active{background:rgba(197,168,128,.2);color:#fff}
+  .sidebar a svg{width:18px;height:18px;stroke:#8796aa;flex:0 0 auto}
+  .sidebar a:hover svg{stroke:#fff}
+  .sidebar a.active svg{stroke:#C5A880}
   .scrim{position:fixed;inset:0;background:rgba(15,35,64,.45);z-index:95;display:none}
   .scrim.open{display:block}
 </style>
@@ -93,11 +96,20 @@
 <div class="scrim" id="scrim"></div>
 <aside class="sidebar" id="sidebar">
   <div class="sb-brand">IRINGKAWAL BPK 2026</div>
-  <div class="navlabel">NAVIGASI</div>
-  <a href="/app">Dashboard Utama</a>
-  <a href="/engine">UC-2 &middot; Sokongan Keputusan</a>
-  <a href="/uc3">UC-3 &middot; Unjuran Tahanan</a>
-  <a href="/uc4" class="active">UC-4 &middot; Laporan AI</a>
+  <div class="navlabel">UTAMA</div>
+  <a href="/app"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></a>
+  <a href="/app#senarai"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Senarai Tahanan</span></a>
+  <a href="/app#laporan"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/></svg><span>Laporan PDF</span></a>
+  <a href="/app#reman"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 19V5M4 19h16"/><path d="M8 19v-6M12 19V9M16 19v-9"/></svg><span>Analitik Reman</span></a>
+  <div class="navlabel">REMAN 35</div>
+  <a href="/app#cetak"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg><span>Cetak Reman 35</span></a>
+  <a href="/app#ptu"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/></svg><span>Perintah Tahan Usir</span></a>
+  <div class="navlabel">PENTADBIRAN</div>
+  <a href="/app#pengguna"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M17 8a3 3 0 010 6"/></svg><span>Pengguna</span></a>
+  <div class="navlabel">MODUL AI</div>
+  <a href="/engine"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg><span>UC-2 &middot; Sokongan Keputusan</span></a>
+  <a href="/uc3"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-5 3 3 4-6"/></svg><span>UC-3 &middot; Unjuran Tahanan</span></a>
+  <a href="/uc4" class="active"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/></svg><span>UC-4 &middot; Laporan AI</span></a>
 </aside>
 
 <header class="topbar">
