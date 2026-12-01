@@ -97,6 +97,10 @@
     .ik-sidebar{position:fixed;left:0;top:66px;bottom:0;height:auto;z-index:100;transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 20px 40px rgba(0,0,0,.25)}
     .ik-sidebar.open{transform:none}
   }
+
+  /* polish */
+  .panel{box-shadow:0 8px 22px -16px rgba(15,35,64,.22);}
+  .kpis{margin-bottom:16px;}
 </style>
 </head>
 <body>
@@ -133,9 +137,6 @@
   <!-- Controls -->
   <section class="panel">
     <div class="panel-head" style="margin-bottom:0">
-      <div>
-        <div class="sub">Menggabungkan snapshot reman (UC-1), status kes (UC-2), dan anggaran kemasukan (UC-3)</div>
-      </div>
       <div class="spacer">
         <select class="sel" id="monthSel"></select>
         <select class="sel" id="modeSel" title="Mod penjanaan naratif">
@@ -197,13 +198,6 @@
     <div class="wave4-box" id="wave4Box"></div>
   </section>
 
-  <!-- UC-2 / UC-3 & Data Quality -->
-  <section class="panel">
-    <div class="panel-head">
-      <span class="sub">Sedia disambung ke modul rakan kumpulan apabila branch UC-2 dan UC-3 digabungkan ke main</span>
-    </div>
-    <div id="adapterGrid" style="overflow-x:auto;"></div>
-  </section>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -329,11 +323,12 @@ function renderInfographics(payload){
 }
 
 function renderAdapters(payload){
+  const el = $("adapterGrid"); if(!el) return;
   const uc2 = payload.uc2_summary || {};
   const uc3 = payload.uc3_forecast || {};
   const dq = payload.kpis.kualiti_data || {};
   const fc = Object.entries(uc3.anggaran_kemasukan_bulanan_depot || {}).map(([k,v]) => `${k}: ${v}/bln`).join(" · ") || "-";
-  $("adapterGrid").innerHTML = `
+  el.innerHTML = `
     <table class="mx">
       <thead><tr><th>Komponen</th><th>Mod Integrasi</th><th>Sumber</th><th>Ringkasan Semasa</th></tr></thead>
       <tbody>

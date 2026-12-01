@@ -23,7 +23,7 @@
   .chip{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);
     border-radius:999px;padding:5px 13px;font-size:12px;font-weight:600;margin:4px 8px 0 0;}
   .body{padding:26px 34px 30px;}
-  h2{font-size:17px;margin:26px 0 12px;color:#0F2340;display:flex;align-items:center;gap:9px;}
+  h2{font-size:18px;margin:30px 0 12px;color:var(--brand);padding-bottom:8px;border-bottom:2px solid var(--line);}
   h2 .n{display:inline-flex;width:24px;height:24px;border-radius:7px;background:var(--brand2);color:#fff;
     font-size:13px;font-weight:800;align-items:center;justify-content:center;}
   .lead{color:var(--muted);margin:0 0 6px;font-size:13.5px;}
@@ -108,6 +108,10 @@
   .ik-scrim{position:fixed;inset:0;background:rgba(15,35,64,.45);z-index:95;display:none}
   .ik-scrim.open{display:block}
   @media(max-width:900px){.ik-burger{display:block}.ik-sidebar{position:fixed;left:0;top:66px;bottom:0;height:auto;z-index:100;transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 20px 40px rgba(0,0,0,.25)}.ik-sidebar.open{transform:none}}
+
+  /* polish */
+  .wl-card{box-shadow:0 8px 22px -16px rgba(15,35,64,.18);}
+  .body{padding-top:6px;}
 </style>
 </head>
 <body>
@@ -149,7 +153,7 @@
 
   <div class="body">
 
-    <h2><span class="n">1</span> Kadar risiko hari ini</h2>
+    <h2>Kadar risiko hari ini</h2>
     <p class="lead">Sumber: <code>data/iringkawal_bpk2026.xlsx</code> · setakat 2026-11-27 · 2,115 kes diproses.</p>
     <div class="kpis">
       <div class="kpi"><b>Jumlah kes</b><span class="v">2,115</span><span class="u">Baris dalam daftar</span></div>
@@ -158,7 +162,7 @@
       <div class="kpi"><b>Rekod tidak sah</b><span class="v" style="color:var(--muted)">42</span><span class="u">Tarikh tidak boleh dibaca</span></div>
     </div>
 
-    <h2><span class="n">2</span> Taburan keutamaan</h2>
+    <h2>Taburan keutamaan</h2>
     <p class="lead">Majoriti kes sudah selesai (tindakan muktamad); hanya 30 kes kekal dalam jalur yang perlu perhatian.</p>
     <div class="bars">
       <div class="bar"><span class="lab" style="color:var(--crit)">Kritikal</span><div class="track"><div class="fill c-crit" style="width:0.1%"></div></div><span class="cnt">0</span></div>
@@ -168,7 +172,7 @@
       <div class="bar"><span class="lab" style="color:#8a93a3">Tidak sah</span><div class="track"><div class="fill c-bad" style="width:6%"></div></div><span class="cnt">42</span></div>
     </div>
 
-    <h2><span class="n">3</span> Rantaian tiga langkah</h2>
+    <h2>Rantaian tiga langkah</h2>
     <div class="chain">
       <div class="step"><div class="t">E5 · Kiraan detik reman</div><div class="d">Hari berbaki ke tarikh tamat; amaran 3 hari / 1 hari / hari ini / tertunggak</div></div>
       <div class="arrow">&rarr;</div>
@@ -177,7 +181,7 @@
       <div class="step"><div class="t">E7 · Tindakan disyorkan</div><div class="d">Satu tindakan seterusnya; pegawai terima atau ubah (diack)</div></div>
     </div>
 
-    <h2><span class="n">4</span> Label dan tindakan</h2>
+    <h2>Label dan tindakan</h2>
     <div class="two">
       <div class="card">
         <h3>Jalur keutamaan (skor)</h3>
@@ -198,7 +202,7 @@
       </div>
     </div>
 
-    <h2><span class="n">5</span> Pemberat skor risiko (v1)</h2>
+    <h2>Pemberat skor risiko (v1)</h2>
     <table>
       <thead><tr><th>Faktor risiko</th><th style="text-align:right">Mata</th></tr></thead>
       <tbody>
@@ -214,7 +218,7 @@
     </table>
     <p class="lead" style="margin-top:8px">Skor dihadkan pada 100. Jantina, bangsa dan warganegara <b>tidak</b> menjadi faktor.</p>
 
-    <h2><span class="n">6</span> Saluran hujung ke hujung</h2>
+    <h2>Saluran hujung ke hujung</h2>
     <div class="pipe">
       <div class="pstep p1">1 · Tangkap<br/>borang · Excel</div>
       <div class="pstep p2">2 · Sahkan<br/>bersih · peta kod</div>
@@ -224,7 +228,7 @@
       <div class="pstep p6">6 · Sedia<br/>papan · eksport</div>
     </div>
 
-    <h2><span class="n">7</span> Fakta penting</h2>
+    <h2>Fakta penting</h2>
     <div class="facts">
       <div class="fact"><span class="ic">&#128274;</span><span><b>Nama ditopeng</b>Contoh: <code>M******* R**** B** A* B******</code>. CATATAN tidak dihantar kepada model atau eksport.</span></div>
       <div class="fact"><span class="ic">&#128196;</span><span><b>Eksport</b>Senarai semasa boleh dimuat turun sebagai Excel, PDF atau CSV.</span></div>
