@@ -202,7 +202,7 @@ def _nav(active: str = "") -> str:
         + '<div class="navlabel">PENTADBIRAN</div>'
         + a("/app#pengguna", "Pengguna", "pengguna", ic["user"])
         + '<div class="navlabel">MODUL AI</div>'
-        + a("/engine", "UC-2 \u00b7 Sokongan Keputusan", "uc2", ic["uc"])
+        + a("/uc2", "UC-2 \u00b7 Sokongan Keputusan", "uc2", ic["uc"])
         + a("/uc3", "UC-3 \u00b7 Unjuran Tahanan", "uc3", ic["uc"])
         + a("/uc4", "UC-4 \u00b7 Laporan AI", "uc4", ic["uc"])
         + "</aside>"

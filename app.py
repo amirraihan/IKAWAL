@@ -977,6 +977,13 @@ def app_shell():
     return send_from_directory(BASE_DIR, "app.html")
 
 
+@app.route("/uc2")
+@login_required
+def uc2_page():
+    """Serve the UC-2 infographic page."""
+    return send_from_directory(BASE_DIR, "infografik_uc2.html")
+
+
 @app.route("/app.html")
 def app_html_alias():
     return redirect(url_for("app_shell") if session.get("role") else url_for("login"))
