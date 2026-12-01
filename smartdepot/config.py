@@ -43,7 +43,7 @@ class Settings:
     alert_tiers_days: tuple = (3, 1, 0)
 
     # Forecast horizon (weeks) and minimum history — UC-3 / E8.
-    forecast_horizon_weeks: int = 8
+    forecast_horizon_weeks: int = 4
     forecast_min_history_weeks: int = 8
 
     # LLM narrative: off by default (template narrative is used). Set

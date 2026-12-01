@@ -102,7 +102,8 @@ def _gbm_forecast(y: np.ndarray, horizon: int, lags: int = 4) -> tuple[np.ndarra
             rows.append(list(y[i - lags:i]) + [i])
             targets.append(y[i])
         X, t = np.asarray(rows), np.asarray(targets)
-        model = HistGradientBoostingRegressor(max_depth=3, max_iter=200, learning_rate=0.05)
+        model = HistGradientBoostingRegressor(max_depth=3, max_iter=200, learning_rate=0.05,
+                                              random_state=0)
         model.fit(X, t)
         hist = list(y)
         preds = []
