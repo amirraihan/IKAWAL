@@ -58,19 +58,11 @@
     <h2>IRINGKAWAL BPK 2026</h2>
     <div class="tag">Sistem Pengurusan Tahanan Imigresen &middot; Jabatan Imigresen Malaysia</div>
     <form method="post" action="{{ url_for('login') }}" id="loginForm">
-      <div class="roles">
-        {% for key, r in roles.items() %}
-        <button type="button" class="role{% if key == 'staff' %} sel{% endif %}" data-role="{{ key }}">
-          <span class="ri">{{ r.icon }}</span><span class="rn">{{ r.label }}</span>
-        </button>
-        {% endfor %}
-      </div>
-      <input type="hidden" name="role" id="roleInput" value="staff" />
       <label class="fld">Nama Pengguna
-        <input type="text" name="name" placeholder="cth. Ahmad (pilihan)" autocomplete="off" />
+        <input type="text" name="username" placeholder="cth. admin" autocomplete="username" required autofocus />
       </label>
       <label class="fld">Kata Laluan
-        <input type="password" name="password" placeholder="Kata laluan peranan" autocomplete="off" required />
+        <input type="password" name="password" placeholder="Kata laluan" autocomplete="current-password" required />
       </label>
       <button type="submit" class="btn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
@@ -79,17 +71,15 @@
       <div class="err">{{ error }}</div>
     </form>
     <div class="hint">
-      <b>Demo:</b> Staff <code>staff2026</code> &middot; Penyelia <code>penyelia2026</code> &middot; Boss <code>boss2026</code>
+      <b>Akaun demo:</b> <code>admin</code>/<code>admin123</code> &middot; <code>penyelia</code>/<code>penyelia123</code> &middot; <code>piyusuf</code>/<code>pegawai123</code>
     </div>
   </div>
 <script>
-  document.querySelectorAll(".role").forEach(function (el) {
-    el.onclick = function () {
-      document.querySelectorAll(".role").forEach(function (x) { x.classList.remove("sel"); });
-      el.classList.add("sel");
-      document.getElementById("roleInput").value = el.getAttribute("data-role");
-    };
-  });
+  const lf = document.getElementById("loginForm");
+  if (lf) {
+    const u = lf.querySelector('input[name="username"]');
+    if (u) u.focus();
+  }
 </script>
 </body>
 </html>

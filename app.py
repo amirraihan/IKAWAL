@@ -111,6 +111,15 @@ _DEFAULT_PASSWORDS = {
 }
 PASSWORD_HASHES = {role: generate_password_hash(pw) for role, pw in _DEFAULT_PASSWORDS.items()}
 
+# Akaun pengguna (nama pengguna + kata laluan) → peranan
+_DEFAULT_USERS = {
+    "admin":    {"pw": os.environ.get("IKAWAL_USER_ADMIN_PW", "admin123"),       "role": "staff",    "name": "ADMIN BPK"},
+    "penyelia": {"pw": os.environ.get("IKAWAL_USER_PENYELIA_PW", "penyelia123"), "role": "penyelia", "name": "PENYELIA BPK"},
+    "piyusuf":  {"pw": os.environ.get("IKAWAL_USER_PIYUSUF_PW", "pegawai123"),   "role": "boss",     "name": "PI YUSUF"},
+}
+USERS = {u: {"hash": generate_password_hash(v["pw"]), "role": v["role"], "name": v["name"]}
+         for u, v in _DEFAULT_USERS.items()}
+
 BLN = [
     "Januari", "Februari", "Mac", "April", "Mei", "Jun",
     "Julai", "Ogos", "September", "Oktober", "November", "Disember",
@@ -932,19 +941,18 @@ def bar_drawing(pairs, width, height, bar_color="#1D6FE0"):
 def login():
     error = ""
     if request.method == "POST":
-        role = (request.form.get("role") or "staff").strip()
-        name = (request.form.get("name") or "").strip()
+        username = (request.form.get("username") or "").strip().lower()
         password = request.form.get("password") or ""
-        if role not in ROLES:
-            role = "staff"
-        if check_password_hash(PASSWORD_HASHES[role], password):
+        acc = USERS.get(username)
+        if acc and check_password_hash(acc["hash"], password):
             session.permanent = True
-            session["role"] = role
-            session["name"] = name or ROLES[role]["label"]
-            audit("Log masuk", ROLES[role]["label"])
+            session["role"] = acc["role"]
+            session["name"] = acc["name"]
+            session["username"] = username
+            audit("Log masuk", acc["name"])
             return redirect(url_for("app_shell"))
-        error = f"Kata laluan salah untuk {ROLES[role]['label']}."
-    return render_template("login.html", roles=ROLES, error=error)
+        error = "Nama pengguna atau kata laluan salah."
+    return render_template("login.html", error=error)
 
 
 @app.route("/logout")
