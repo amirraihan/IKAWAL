@@ -382,8 +382,6 @@ def uc3_page():
         '<table><thead><tr><th>Depot</th><th class="n">Jumlah Tahanan</th><th class="n">Kapasiti</th>'
         '<th>Penggunaan</th><th class="n">%</th></tr></thead><tbody id="capBody"></tbody></table></section>'
         '<div id="cards"></div>'
-        '<p style="color:var(--muted);font-size:12.5px">Dijana oleh enjin IKAWAL (E8). '
-        'Semua output adalah nasihat; pegawai membuat keputusan.</p>'
         '</div>'
         '<script>var DATA = ' + payload + ';</script>'
         '<script>' + js + '</script>'
