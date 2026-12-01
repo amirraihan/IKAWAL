@@ -16,3 +16,6 @@ data/*dummy*.xlsx
 
 # build intermediates (diagram/peta cache)
 docs/_diagrams/
+
+# Streamlit runtime DB
+ikawal_app.db
