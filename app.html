@@ -90,6 +90,7 @@ button{font-family:inherit}
 .navitem:hover svg{stroke:var(--navy)}
 .navitem.active{background:linear-gradient(180deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;box-shadow:var(--shadow-sm)}
 .navitem.active svg{stroke:var(--gold)}
+a.navitem{text-decoration:none;color:inherit}
 .sidebar-foot{position:sticky;bottom:0;margin-top:22px;padding:12px;border-radius:12px;background:var(--bg);
   border:1px dashed var(--line);font-size:11px;color:var(--muted);line-height:1.5}
 main{flex:1;min-width:0;padding:24px 26px 44px}
@@ -613,6 +614,19 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M17 8a3 3 0 010 6"/><path d="M18 20c0-2.4-.8-4.2-2-5.4"/></svg>
       Pengguna
     </div>
+    <div class="navlabel" style="margin-top:14px">MODUL AI</div>
+    <a class="navitem" href="/engine">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg>
+      UC-2 &middot; Sokongan Keputusan
+    </a>
+    <a class="navitem" href="/uc3">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-5 3 3 4-6"/></svg>
+      UC-3 &middot; Unjuran Tahanan
+    </a>
+    <a class="navitem" href="/uc4">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+      UC-4 &middot; Laporan AI
+    </a>
     <div class="sidebar-foot">
       <b style="color:var(--navy)">IRINGKAWAL BPK 2026</b><br>
       Portal dalaman agensi. Data tahanan kemasukan Bahagian Penguatkuasaan. Versi demo.
@@ -2948,7 +2962,7 @@ function initAi(){
    INIT
    ======================================================================= */
 function initNav(){
-  document.querySelectorAll('.navitem').forEach(n=>n.addEventListener('click', ()=>goView(n.dataset.view)));
+  document.querySelectorAll('.navitem[data-view]').forEach(n=>n.addEventListener('click', ()=>goView(n.dataset.view)));
   document.getElementById('hamburger').addEventListener('click', ()=>document.getElementById('sidebar').classList.toggle('open'));
   document.getElementById('logoutBtn').addEventListener('click', logout);
   document.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click', ()=>closeOverlay(el.dataset.close)));

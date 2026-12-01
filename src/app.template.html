@@ -90,6 +90,7 @@ button{font-family:inherit}
 .navitem:hover svg{stroke:var(--navy)}
 .navitem.active{background:linear-gradient(180deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;box-shadow:var(--shadow-sm)}
 .navitem.active svg{stroke:var(--gold)}
+a.navitem{text-decoration:none;color:inherit}
 .sidebar-foot{position:sticky;bottom:0;margin-top:22px;padding:12px;border-radius:12px;background:var(--bg);
   border:1px dashed var(--line);font-size:11px;color:var(--muted);line-height:1.5}
 main{flex:1;min-width:0;padding:24px 26px 44px}
@@ -557,6 +558,19 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.34 1.88l.06.06a2 2 0 11-2.83 2.83l-.06-.06A1.7 1.7 0 0015 19.4a1.7 1.7 0 00-1 1.55V21a2 2 0 11-4 0v-.09A1.7 1.7 0 009 19.4a1.7 1.7 0 00-1.88.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 004.6 15a1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09A1.7 1.7 0 004.6 9a1.7 1.7 0 00-.34-1.88l-.06-.06a2 2 0 112.83-2.83l.06.06A1.7 1.7 0 009 4.6h.09A1.7 1.7 0 0010 3.05V3a2 2 0 114 0v.09A1.7 1.7 0 0015 4.6a1.7 1.7 0 001.88-.34l.06-.06a2 2 0 112.83 2.83l-.06.06A1.7 1.7 0 0019.4 9v.09A1.7 1.7 0 0021 10h.09a2 2 0 110 4H21a1.7 1.7 0 00-1.6 1z"/></svg>
       Tetapan
     </div>
+    <div class="navlabel" style="margin-top:14px">MODUL AI</div>
+    <a class="navitem" href="/engine">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg>
+      UC-2 &middot; Sokongan Keputusan
+    </a>
+    <a class="navitem" href="/uc3">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-5 3 3 4-6"/></svg>
+      UC-3 &middot; Unjuran Tahanan
+    </a>
+    <a class="navitem" href="/uc4">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+      UC-4 &middot; Laporan AI
+    </a>
     <div class="sidebar-foot">
       <b style="color:var(--navy)">IRINGKAWAL BPK 2026</b><br>
       Portal dalaman agensi. Data tahanan kemasukan Bahagian Penguatkuasaan. Versi demo.
@@ -2391,7 +2405,7 @@ function initAi(){
    INIT
    ======================================================================= */
 function initNav(){
-  document.querySelectorAll('.navitem').forEach(n=>n.addEventListener('click', ()=>goView(n.dataset.view)));
+  document.querySelectorAll('.navitem[data-view]').forEach(n=>n.addEventListener('click', ()=>goView(n.dataset.view)));
   document.getElementById('hamburger').addEventListener('click', ()=>document.getElementById('sidebar').classList.toggle('open'));
   document.getElementById('logoutBtn').addEventListener('click', logout);
   document.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click', ()=>closeOverlay(el.dataset.close)));
