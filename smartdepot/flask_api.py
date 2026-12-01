@@ -127,6 +127,47 @@ def api_forecast_dashboard():
         date_from=_as_date("from"), date_to=_as_date("to") or _as_date("as_of")))
 
 
+_NAV_CSS = """
+ .hamburger{position:fixed;top:14px;left:14px;z-index:90;background:var(--navy,#0F2340);color:#fff;border:0;border-radius:10px;width:44px;height:44px;font-size:20px;cursor:pointer;box-shadow:0 6px 16px rgba(15,35,64,.25)}
+ .sidebar{position:fixed;left:0;top:0;bottom:0;width:252px;background:var(--navy,#0F2340);color:#fff;transform:translateX(-105%);transition:transform .22s ease;z-index:100;padding:16px;overflow:auto}
+ .sidebar.open{transform:none}
+ .sidebar .sb-brand{font-weight:800;margin:6px 10px 12px;color:#fff}
+ .sidebar .navlabel{font-size:10.5px;letter-spacing:1.2px;color:#8ea2bd;font-weight:700;margin:14px 10px 8px}
+ .sidebar a{display:flex;align-items:center;color:#cdd8e8;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600;font-size:14px;margin-bottom:3px}
+ .sidebar a:hover{background:rgba(255,255,255,.08);color:#fff}
+ .sidebar a.active{background:rgba(197,168,128,.2);color:#fff}
+ .scrim{position:fixed;inset:0;background:rgba(15,35,64,.45);z-index:95;display:none}
+ .scrim.open{display:block}
+"""
+
+_NAV_JS = """<script>(function(){var b=document.getElementById('hamburger'),s=document.getElementById('sidebar'),sc=document.getElementById('scrim');
+function t(o){s.classList.toggle('open',o);sc.classList.toggle('open',o);}
+if(b){b.onclick=function(){t(!s.classList.contains('open'));};}
+if(sc){sc.onclick=function(){t(false);};}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){t(false);}});})();</script>"""
+
+
+def _nav(active: str = "") -> str:
+    """Hamburger + sidebar menu, shared by every SmartDepot/UC page."""
+    items = [
+        ("/app", "Dashboard Utama", "home"),
+        ("/engine", "UC-2 · Sokongan Keputusan", "uc2"),
+        ("/uc3", "UC-3 · Unjuran Tahanan", "uc3"),
+        ("/uc4", "UC-4 · Laporan AI", "uc4"),
+    ]
+    links = "".join(
+        '<a href="%s"%s>%s</a>' % (h, ' class="active"' if k == active else "", t)
+        for h, t, k in items
+    )
+    return (
+        '<button class="hamburger" id="hamburger" aria-label="Menu">\u2630</button>'
+        '<div class="scrim" id="scrim"></div>'
+        '<aside class="sidebar" id="sidebar">'
+        '<div class="sb-brand">IRINGKAWAL BPK 2026</div>'
+        '<div class="navlabel">NAVIGASI</div>' + links + '</aside>'
+    )
+
+
 @engine_bp.get("/engine")
 def page():
     s = bridge.summary(_db_path())
@@ -153,32 +194,44 @@ def page():
         forecast_html += f"<h3>{_esc(f['depot'])} <small>({_esc(f['model'])})</small></h3>"
         forecast_html += rows(horizon[:6], ["week_start", "yhat", "yhat_lo", "yhat_hi"])
 
-    html = f"""<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8">
-<title>SmartDepot Engines</title>
-<style>
- body{{font:14px/1.5 'Inter','Plus Jakarta Sans',-apple-system,'Segoe UI',Arial;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#1b2a3d}}
- h1{{margin:0 0 .2rem}} .sub{{color:#6b7a90;margin-bottom:1.2rem}}
- .kpis{{display:flex;flex-wrap:wrap;gap:10px;margin:1rem 0}}
- .kpi{{border:1px solid #e4e9f0;border-radius:10px;padding:10px 14px;min-width:120px}}
- .kpi b{{display:block;font-size:11px;text-transform:uppercase;color:#6b7a90}}
- .kpi span{{font-size:20px;font-weight:700}}
- table{{border-collapse:collapse;width:100%;margin:.4rem 0 1.2rem}}
- th,td{{border:1px solid #e4e9f0;padding:6px 8px;text-align:left}} th{{background:#F4F6F9}}
- a{{color:#0F2340}}
-</style></head><body>
-<h1>SmartDepot Engines</h1>
-<div class="sub">UC-2 reman + risk + decision · UC-3 forecast · UC-4 report — reading the Iringkawal database.
- Advisory only; officers decide. <a href="/">← back to dashboard</a> · <a href="/uc3">Unjuran Tahanan →</a></div>
-<div class="kpis">{cards}</div>
-<h2>Alerts (E5)</h2>{rows(alerts, ["no_reman","depot","warganegara","alert_tier","hari_berbaki","risk_label"])}
-<h2>Priority worklist (E6/E7)</h2>{rows(work, ["no_reman","depot","risk_score","risk_label","recommended_action"])}
-<h2>Forecast (E8)</h2>{forecast_html or "<p>No history.</p>"}
-<p><a href="/api/engine/summary">summary.json</a> ·
-<a href="/api/engine/alerts">alerts.json</a> ·
-<a href="/api/engine/worklist">worklist.json</a> ·
-<a href="/api/engine/forecast">forecast.json</a> ·
-<a href="/api/engine/report">report.json</a></p>
-</body></html>"""
+    html = (
+        '<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        '<title>Enjin SmartDepot — IKAWAL</title>'
+        '<style>'
+        ':root{--navy:#0F2340;--gold:#C5A880;--bg:#F4F6F9;--line:#e4e9f0;--ink:#1b2a3d;--muted:#6b7a90}'
+        '*{box-sizing:border-box}'
+        "body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 'Inter','Plus Jakarta Sans',-apple-system,'Segoe UI',Arial}"
+        '.wrap{max-width:1100px;margin:0 auto;padding:24px 20px 60px}'
+        '.hero{background:linear-gradient(135deg,#0F2340,#0F2340 55%,#C5A880);color:#fff;border-radius:16px;padding:26px 30px;margin-bottom:16px}'
+        '.hero .eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:11.5px;font-weight:700;opacity:.85;margin:0 0 6px}'
+        '.hero h1{margin:0 0 6px;font-size:24px} .hero p{margin:0;opacity:.95;max-width:80ch}'
+        'h2{margin:1.1rem 0 .4rem;font-size:16px}'
+        '.kpis{display:flex;flex-wrap:wrap;gap:10px;margin:1rem 0}'
+        '.kpi{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;min-width:120px}'
+        '.kpi b{display:block;font-size:11px;text-transform:uppercase;color:var(--muted)} .kpi span{font-size:20px;font-weight:700}'
+        'table{border-collapse:collapse;width:100%;margin:.4rem 0 1.2rem;background:#fff}'
+        'th,td{border:1px solid var(--line);padding:6px 8px;text-align:left} th{background:#F4F6F9}'
+        'a{color:var(--navy)}'
+        + _NAV_CSS +
+        '</style></head><body>'
+        + _nav("uc2") +
+        '<div class="wrap">'
+        '<div class="hero"><div class="eyebrow">UC-2 · E5–E7 · Sokongan Keputusan</div>'
+        '<h1>Enjin SmartDepot</h1>'
+        '<p>Reman + risiko + keputusan (UC-2) · ramalan (UC-3) · laporan (UC-4) — membaca pangkalan data '
+        'Iringkawal. Nasihat sahaja; pegawai yang memutuskan.</p></div>'
+        '<div class="kpis">' + cards + '</div>'
+        '<h2>Alerts (E5)</h2>' + rows(alerts, ["no_reman","depot","warganegara","alert_tier","hari_berbaki","risk_label"]) +
+        '<h2>Priority worklist (E6/E7)</h2>' + rows(work, ["no_reman","depot","risk_score","risk_label","recommended_action"]) +
+        '<h2>Forecast (E8)</h2>' + (forecast_html or "<p>No history.</p>") +
+        '<p><a href="/api/engine/summary">summary.json</a> · '
+        '<a href="/api/engine/alerts">alerts.json</a> · '
+        '<a href="/api/engine/worklist">worklist.json</a> · '
+        '<a href="/api/engine/forecast">forecast.json</a> · '
+        '<a href="/api/engine/report">report.json</a></p>'
+        '</div>' + _NAV_JS + '</body></html>'
+    )
     return Response(html, mimetype="text/html")
 
 
@@ -272,7 +325,7 @@ def uc3_page():
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         '<title>DepotCast \u00b7 Unjuran Kemasukan Tahanan \u2014 SmartDepot</title>'
         '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>'
-        '<style>' + _UC3_CSS + '</style></head><body><div class="wrap-page">'
+        '<style>' + _UC3_CSS + _NAV_CSS + '</style></head><body>' + _nav("uc3") + '<div class="wrap-page">'
         '<header class="hero"><div class="brandrow">'
         '<div><p class="eyebrow">DepotCast · Use case 3 \u00b7 E8 \u00b7 UC-3</p>'
         '<h1>Unjuran Kemasukan Tahanan Di Depot</h1></div>'
@@ -297,7 +350,7 @@ def uc3_page():
         '</div>'
         '<script>var DATA = ' + payload + ';</script>'
         '<script>' + js + '</script>'
-        '</body></html>'
+        + _NAV_JS + '</body></html>'
     )
     return Response(body, mimetype="text/html")
 

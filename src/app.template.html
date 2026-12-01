@@ -856,6 +856,7 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
 const DEFAULT_DATA = /*__DEFAULT_DATA__*/[];
 const STORAGE_KEY = "iringkawal_bpk_2026_data_v1";
 const SESSION_KEY = "iringkawal_bpk_2026_session_v1";
+let hasBackend=false;
 
 const COLS = [
   {k:'tarikhMasuk', label:'TARIKH MASUK', type:'date'},
@@ -1108,6 +1109,7 @@ function doLogin(){
   startApp();
 }
 function logout(){
+  if(hasBackend){ window.location.href='/logout'; return; }
   try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
   currentUser = null;
   document.getElementById('appShell').style.display='none';
@@ -2432,7 +2434,7 @@ function initLaporanControls(){
   ov.addEventListener('click', e=>{ if(e.target===ov) ov.classList.remove('open'); });
 }
 
-(function init(){
+(async function init(){
   loadData();
   initLogin();
   initNav();
@@ -2442,6 +2444,11 @@ function initLaporanControls(){
   initAi();
   loadSettings();
   initReman35();
+  // guna sesi pelayan Flask kalau ada (satu log masuk)
+  try{
+    const r=await fetch('/api/me',{headers:{'Accept':'application/json'}});
+    if(r.ok){ const me=await r.json(); if(me && me.role){ hasBackend=true; currentUser={username:me.name||me.role,name:me.name||me.role,role:me.role}; startApp(); return; } }
+  }catch(e){}
   // restore session
   let sess=null; try{ sess=localStorage.getItem(SESSION_KEY); }catch(e){}
   if(sess){

@@ -942,7 +942,7 @@ def login():
             session["role"] = role
             session["name"] = name or ROLES[role]["label"]
             audit("Log masuk", ROLES[role]["label"])
-            return redirect(url_for("index"))
+            return redirect(url_for("app_shell"))
         error = f"Kata laluan salah untuk {ROLES[role]['label']}."
     return render_template("login.html", roles=ROLES, error=error)
 
@@ -958,7 +958,8 @@ def logout():
 @app.route("/")
 @login_required
 def index():
-    return render_template("index.html", user=current_user())
+    # Single homepage: serve the app.html hub (old server dashboard removed)
+    return redirect(url_for("app_shell"))
 
 
 @app.route("/app")

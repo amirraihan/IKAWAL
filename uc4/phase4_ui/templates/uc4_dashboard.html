@@ -73,9 +73,32 @@
     font-weight:600;font-size:.83rem;box-shadow:0 12px 26px rgba(0,0,0,.25);display:none;z-index:100;}
   .toast.show{display:block;}
   @media (max-width:980px){.kpis{grid-template-columns:repeat(2,1fr);}.grid2,.grid-info{grid-template-columns:1fr;}}
+  /* hamburger menu (UC1 standard) */
+  .hamburger{position:fixed;top:12px;left:14px;z-index:90;background:var(--navy);color:#fff;border:0;border-radius:10px;width:42px;height:42px;font-size:19px;cursor:pointer;box-shadow:0 6px 16px rgba(15,35,64,.25)}
+  .topbar .tb-inner{padding-left:56px}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:252px;background:var(--navy);color:#fff;transform:translateX(-105%);transition:transform .22s ease;z-index:100;padding:16px;overflow:auto}
+  .sidebar.open{transform:none}
+  .sidebar .sb-brand{font-weight:800;margin:6px 10px 12px;color:#fff}
+  .sidebar .navlabel{font-size:10.5px;letter-spacing:1.2px;color:#8ea2bd;font-weight:700;margin:14px 10px 8px}
+  .sidebar a{display:flex;align-items:center;color:#cdd8e8;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600;font-size:14px;margin-bottom:3px}
+  .sidebar a:hover{background:rgba(255,255,255,.08);color:#fff}
+  .sidebar a.active{background:rgba(197,168,128,.2);color:#fff}
+  .scrim{position:fixed;inset:0;background:rgba(15,35,64,.45);z-index:95;display:none}
+  .scrim.open{display:block}
 </style>
 </head>
 <body>
+
+<button class="hamburger" id="hamburger" aria-label="Menu">&#9776;</button>
+<div class="scrim" id="scrim"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sb-brand">IRINGKAWAL BPK 2026</div>
+  <div class="navlabel">NAVIGASI</div>
+  <a href="/app">Dashboard Utama</a>
+  <a href="/engine">UC-2 &middot; Sokongan Keputusan</a>
+  <a href="/uc3">UC-3 &middot; Unjuran Tahanan</a>
+  <a href="/uc4" class="active">UC-4 &middot; Laporan AI</a>
+</aside>
 
 <header class="topbar">
   <div class="tb-inner">
@@ -372,5 +395,6 @@ $("btnXlsx").onclick = () => {
 
 loadMonthsAndInit().catch(e => toast(e.message));
 </script>
+<script>(function(){var b=document.getElementById('hamburger'),s=document.getElementById('sidebar'),sc=document.getElementById('scrim');function t(o){s.classList.toggle('open',o);sc.classList.toggle('open',o);}if(b){b.onclick=function(){t(!s.classList.contains('open'));};}if(sc){sc.onclick=function(){t(false);};}document.addEventListener('keydown',function(e){if(e.key==='Escape')t(false);});})();</script>
 </body>
 </html>
