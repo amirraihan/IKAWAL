@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-# Package lives at <repo_root>/smartdepot/, so the repo root is one level up.
+# Package lives at <repo_root>/ikawal/, so the repo root is one level up.
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -29,7 +29,7 @@ class Settings:
     data_dir: Path = field(default_factory=lambda: _env_path("IKAWAL_DATA_DIR", REPO_ROOT / "data"))
     output_dir: Path = field(default_factory=lambda: _env_path("IKAWAL_OUTPUT_DIR", REPO_ROOT / "outputs"))
     db_path: Path = field(
-        default_factory=lambda: _env_path("IKAWAL_DB", REPO_ROOT / "data" / "smartdepot.db")
+        default_factory=lambda: _env_path("IKAWAL_DB", REPO_ROOT / "data" / "ikawal.db")
     )
 
     # Reference "today" for demos/tests. None => use the real current date.

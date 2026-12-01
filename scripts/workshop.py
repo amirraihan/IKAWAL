@@ -80,9 +80,8 @@ def key(label, existing=''):
 
 
 def masked_input(prompt):
-    if not sys.stdin.isatty():
-        raise ValueError('Run this CMD file in a normal console window so secret input stays hidden.')
-    if os.name != 'nt':
+    if not sys.stdin.isatty() or os.name != 'nt':
+        # getpass reads from the console and falls back to stdin when piped.
         return getpass.getpass(prompt + ': ')
     import msvcrt
 
@@ -302,11 +301,16 @@ def main():
     parser.add_argument('command', choices=['setup', 'run', 'configure', 'render', 'prepare-import', 'secrets', 'build', 'deploy', 'doctor', 'tools'])
     args = parser.parse_args()
     if args.command == 'run':
-        if not read_private('app.json').get('api_key'):
-            setup()
-        print('Open http://127.0.0.1:8000 . Press Ctrl+C to stop.')
-        import uvicorn
-        uvicorn.run('app.main:app', host='127.0.0.1', port=8000, proxy_headers=False)
+        os.environ.setdefault('APP_AUTH_MODE', 'local')
+        print('Open http://127.0.0.1:5000 . Press Ctrl+C to stop.')
+        from app import main as app_main
+
+        app_main.init_db()
+        app_main.app.run(
+            host='127.0.0.1',
+            port=int(os.environ.get('IKAWAL_PORT', '5000')),
+            debug=False,
+        )
     else:
         {'setup': setup, 'configure': configure, 'render': render, 'prepare-import': prepare_import, 'secrets': prepare_secrets, 'build': build, 'deploy': deploy, 'doctor': doctor, 'tools': tools}[args.command]()
 

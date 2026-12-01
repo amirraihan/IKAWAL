@@ -1,9 +1,9 @@
-"""Bina app.html (IRINGKAWAL BPK 2026) daripada templat + SheetJS + data + avatar Devin.
+"""Bina sistem_tahanan.html (Sistem Pengurusan Data Tahanan + Reman 35 + Devin).
 
 Guna:
-    python src/build_app.py
+    python web/src/build_sistem.py
 
-Output: <repo>/app.html
+Output: web/dist/sistem_tahanan.html
 """
 import os
 
@@ -16,19 +16,19 @@ def read(name):
         return f.read()
 
 
-tpl = read('app.template.html')
+tpl = read('sistem.template.html')
 lib = read('sheetjs.min.js')
-data = read('data.json')
+seed = read('seed.json')
 avatar = read('devin_b64.txt').strip()
 
-for tok in ('/*__SHEETJS__*/', '/*__DEFAULT_DATA__*/[]', '__DEVIN_AVATAR__'):
+for tok in ('/*__SHEETJS__*/', '__SEED__', '__DEVIN_AVATAR__'):
     assert tok in tpl, 'token hilang: ' + tok
 
 out = (tpl.replace('/*__SHEETJS__*/', lib)
-          .replace('/*__DEFAULT_DATA__*/[]', data)
+          .replace('__SEED__', seed)
           .replace('__DEVIN_AVATAR__', avatar))
 
-dst = os.path.join(ROOT, 'app.html')
+dst = os.path.join(ROOT, 'dist', 'sistem_tahanan.html')
 with open(dst, 'w', encoding='utf-8') as f:
     f.write(out)
 print('built', dst, os.path.getsize(dst), 'bytes')

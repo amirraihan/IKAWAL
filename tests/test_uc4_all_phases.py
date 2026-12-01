@@ -11,7 +11,7 @@ import unittest
 
 import openpyxl
 
-import app as main_app
+from app import main as main_app
 from uc4.contracts import contains_forbidden_keys
 from uc4.phase1_kpi.engine import build_monthly_kpi, load_records_from_sqlite
 from uc4.phase2_narrative.generator import generate_narrative, trace_narrative_numbers
@@ -147,8 +147,10 @@ class TestUC4EndToEnd(unittest.TestCase):
         self.assertEqual(client.post("/api/uc4/release", json={"month": "2026-10"}).status_code, 403)
         self.assertEqual(client.get("/api/uc4/export/pdf?month=2026-10").status_code, 200)
 
-        # Existing main app routes still work
-        self.assertEqual(client.get("/").status_code, 200)
+        # Existing main app routes still work. "/" is a redirect to the hub shell.
+        home = client.get("/")
+        self.assertEqual(home.status_code, 302)
+        self.assertTrue(home.headers["Location"].endswith("/app"))
         self.assertEqual(client.get("/app").status_code, 200)
         self.assertEqual(client.get("/api/data").status_code, 200)
 

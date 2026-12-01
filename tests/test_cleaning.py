@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 from datetime import date
 
-from smartdepot.ingest import cleaning as C
+from ikawal.ingest import cleaning as C
 
 
 class TestPeriodParsing(unittest.TestCase):

@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from smartdepot.ingest.loader import ingest_dataframe
-from smartdepot.pipeline import process_record, run_daily, run_monthly
-from smartdepot.repository import RepanRepository
+from ikawal.ingest.loader import ingest_dataframe
+from ikawal.pipeline import process_record, run_daily, run_monthly
+from ikawal.repository import RepanRepository
 
 
 def _record(**kw):

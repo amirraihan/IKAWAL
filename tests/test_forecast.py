@@ -7,7 +7,7 @@ from datetime import date, timedelta
 
 import pandas as pd
 
-from smartdepot.forecast.forecaster import (
+from ikawal.forecast.forecaster import (
     current_headcount, forecast_series, weekly_intake,
 )
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 from datetime import date
 
-from smartdepot import bridge
+from ikawal import bridge
 
 _FLASK_ROW = {
     "nombor_reman": "26(01)BD", "nama": "X", "jantina": "LELAKI", "umur": 40,

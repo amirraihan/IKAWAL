@@ -6,13 +6,17 @@ Full-functional Flask + SQLite web application that mirrors the single-file
 
 Run (VS Code terminal):
     python -m pip install -r requirements.txt
-    python app.py
+    python -m app.main
 Then open http://127.0.0.1:5000
 
-Demo logins (change via environment variables in production):
-    Staff Iringkawal : staff2026
-    Penyelia         : penyelia2026
-    Boss             : boss2026
+In the cluster the app runs behind oauth2-proxy / Keycloak with
+APP_AUTH_MODE=proxy: identity arrives in trusted proxy headers and the local
+login form is bypassed. Locally APP_AUTH_MODE=local keeps the demo logins.
+
+Demo logins (local mode; change via environment variables in production):
+    admin / admin123         (Staff Iringkawal)
+    penyelia / penyelia123   (Penyelia)
+    piyusuf / pegawai123     (Boss)
 """
 
 from __future__ import annotations
@@ -20,6 +24,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import io
+import json
 import os
 import re
 import sqlite3
@@ -73,8 +78,26 @@ except ImportError:  # pragma: no cover
     HAS_REPORTLAB = False
 
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.environ.get("IKAWAL_DB", os.path.join(BASE_DIR, "ikawal.db"))
+# ---------------------------------------------------------------------------
+# Paths and runtime configuration
+# ---------------------------------------------------------------------------
+PACKAGE_DIR = os.path.dirname(os.path.abspath(__file__))          # app/
+REPO_ROOT = os.path.dirname(PACKAGE_DIR)                          # repository root
+STATIC_DIR = os.path.join(PACKAGE_DIR, "static")
+
+# SQLite database shared with the IKAWAL engines (ikawal/bridge.py).
+DB_PATH = os.environ.get("IKAWAL_DB", os.path.join(REPO_ROOT, "ikawal.db"))
+# Bundled real dataset (imported manually: python -m app.main import).
+DATASET_PATH = os.environ.get(
+    "IKAWAL_DATASET", os.path.join(REPO_ROOT, "data", "iringkawal_bpk2026.xlsx")
+)
+
+# Authentication mode: "local" (login form, demo) or "proxy" (oauth2-proxy +
+# Keycloak in the PCAI cluster; identity arrives in trusted proxy headers).
+AUTH_MODE = os.environ.get(
+    "APP_AUTH_MODE", os.environ.get("IKAWAL_AUTH_MODE", "local")
+).strip().lower()
+PUBLIC_URL = os.environ.get("APP_PUBLIC_URL", "").rstrip("/")
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("IKAWAL_SECRET", "iringkawal-bpk-2026-dev-secret")
@@ -82,6 +105,80 @@ app.permanent_session_lifetime = dt.timedelta(minutes=30)
 
 from uc4.phase3_reports.blueprint import uc4_bp
 app.register_blueprint(uc4_bp)
+
+
+# ---------------------------------------------------------------------------
+# Platform health checks (used by the Helm chart probes)
+# ---------------------------------------------------------------------------
+@app.get("/health/live")
+def health_live():
+    return jsonify({"status": "alive"})
+
+
+@app.get("/health/ready")
+def health_ready():
+    return jsonify({"status": "ready"})
+
+
+# ---------------------------------------------------------------------------
+# Identity: trust oauth2-proxy headers in proxy mode, else the login form
+# ---------------------------------------------------------------------------
+def _proxy_identity() -> tuple[str, str, str]:
+    """Read the signed-in user, display name and groups from proxy headers."""
+    user = (
+        request.headers.get("X-Auth-Request-User")
+        or request.headers.get("X-Forwarded-User")
+        or request.headers.get("X-Auth-Request-Preferred-Username")
+        or request.headers.get("X-Forwarded-Preferred-Username")
+        or ""
+    ).strip()
+    preferred = (
+        request.headers.get("X-Auth-Request-Preferred-Username")
+        or request.headers.get("X-Forwarded-Preferred-Username")
+        or user
+    ).strip()
+    groups = (
+        request.headers.get("X-Auth-Request-Groups")
+        or request.headers.get("X-Forwarded-Groups")
+        or ""
+    )
+    return user, preferred, groups
+
+
+def _role_from_groups(groups: str) -> str:
+    """Map Keycloak groups to an app role. Defaults to IKAWAL_PROXY_ROLE."""
+    raw = os.environ.get("IKAWAL_PROXY_ROLE_MAP", "").strip()
+    if raw:
+        try:
+            mapping = json.loads(raw)
+        except ValueError:
+            mapping = {}
+        if isinstance(mapping, dict):
+            for group, role in mapping.items():
+                if group and group in groups and role in ROLES:
+                    return role
+    fallback = os.environ.get("IKAWAL_PROXY_ROLE", "staff")
+    return fallback if fallback in ROLES else "staff"
+
+
+@app.before_request
+def _apply_proxy_identity():
+    if AUTH_MODE != "proxy" or request.path in ("/health/live", "/health/ready"):
+        return None
+    user, preferred, groups = _proxy_identity()
+    if not user:
+        return jsonify({"error": "Daftar masuk melalui URL aplikasi."}), 401
+    session["role"] = _role_from_groups(groups)
+    session["name"] = preferred or user
+    session["username"] = user
+    return None
+
+
+@app.after_request
+def _security_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "same-origin")
+    return response
 
 # ----------------------------------------------------------------------------
 # Roles & credentials
@@ -132,10 +229,7 @@ REC_FIELDS = [
     "tarikh_masuk", "dokumen", "catatan",
 ]
 
-# Location of the bundled real dataset (imported manually: python app.py import).
-DATASET_PATH = os.environ.get(
-    "IKAWAL_DATASET", os.path.join(BASE_DIR, "data", "iringkawal_bpk2026.xlsx")
-)
+# Location of the bundled real dataset is configured above (DATASET_PATH).
 
 
 # ============================================================================
@@ -939,6 +1033,9 @@ def bar_drawing(pairs, width, height, bar_color="#1D6FE0"):
 # ============================================================================
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    if AUTH_MODE == "proxy":
+        # Identity is supplied by oauth2-proxy; the local form is bypassed.
+        return redirect(url_for("app_shell"))
     error = ""
     if request.method == "POST":
         username = (request.form.get("username") or "").strip().lower()
@@ -960,6 +1057,9 @@ def logout():
     if session.get("role"):
         audit("Log keluar", ROLES.get(session["role"], {}).get("label", "-"))
     session.clear()
+    if AUTH_MODE == "proxy":
+        # End the oauth2-proxy session and return to the public origin.
+        return redirect("/oauth2/sign_out?rd=/")
     return redirect(url_for("login"))
 
 
@@ -974,14 +1074,14 @@ def index():
 @login_required
 def app_shell():
     """Serve the single-file app.html, wired to this JSON API."""
-    return send_from_directory(BASE_DIR, "app.html")
+    return send_from_directory(STATIC_DIR, "app.html")
 
 
 @app.route("/uc2")
 @login_required
 def uc2_page():
     """Serve the UC-2 infographic page."""
-    return send_from_directory(BASE_DIR, "infografik_uc2.html")
+    return send_from_directory(STATIC_DIR, "infografik_uc2.html")
 
 
 @app.route("/app.html")
@@ -1008,7 +1108,7 @@ def api_data():
     # --- merge in IKAWAL engine results (UC-2/3/4) ---
     engine = {"by_risk": {}, "alerts": [], "alert_count": 0, "critical": 0, "high": 0}
     try:
-        from smartdepot.bridge import engine_bundle
+        from ikawal.bridge import engine_bundle
 
         bundle = engine_bundle(records)
         for r in records:
@@ -1667,14 +1767,14 @@ def reset_and_import() -> int:
 
 
 # --- IKAWAL engines (UC-2/3/4) — optional, additive integration ---------
-# Registered only if the `smartdepot` package and its deps are importable, so the
+# Registered only if the `ikawal` package and its deps are importable, so the
 # Iringkawal app still runs on its own. Adds /engine and /api/engine/* routes.
 try:  # pragma: no cover
-    from smartdepot.flask_api import engine_bp  # type: ignore
+    from ikawal.flask_api import engine_bp  # type: ignore
 
     app.register_blueprint(engine_bp)
 except Exception as _engine_exc:  # noqa: BLE001
-    print(f"[smartdepot] engines not loaded: {_engine_exc}")
+    print(f"[ikawal] engines not loaded: {_engine_exc}")
 
 
 if __name__ == "__main__":

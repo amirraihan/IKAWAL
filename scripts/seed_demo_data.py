@@ -21,10 +21,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pandas as pd  # noqa: E402
 
-from smartdepot.config import get_settings  # noqa: E402
-from smartdepot.db import init_db  # noqa: E402
-from smartdepot.ingest.loader import ingest_excel  # noqa: E402
-from smartdepot.repository import RepanRepository  # noqa: E402
+from ikawal.config import get_settings  # noqa: E402
+from ikawal.db import init_db  # noqa: E402
+from ikawal.ingest.loader import ingest_excel  # noqa: E402
+from ikawal.repository import RepanRepository  # noqa: E402
 
 FIRST = ["AHMAD", "MOHD", "ABU", "ALI", "HASSAN", "ISMAIL", "OSMAN", "JUAN", "PEDRO",
          "MARIA", "ROSA", "LINA", "SITI", "NUR", "FATIMAH", "JOSEPH", "CARLOS", "RAMON",

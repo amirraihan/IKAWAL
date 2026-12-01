@@ -12,8 +12,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from smartdepot.pipeline import run_daily  # noqa: E402
-from smartdepot.repository import RepanRepository  # noqa: E402
+from ikawal.pipeline import run_daily  # noqa: E402
+from ikawal.repository import RepanRepository  # noqa: E402
 
 
 def main() -> int:
