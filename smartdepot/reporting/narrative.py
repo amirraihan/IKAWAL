@@ -2,7 +2,7 @@
 
 The narrative is generated **only** from the computed KPI table — no names, no
 CATATAN, no raw rows. A deterministic template is the default; an optional LLM
-hook can be enabled with SMARTDEPOT_LLM=1 and is fed strictly the KPI numbers.
+hook can be enabled with IKAWAL_LLM=1 and is fed strictly the KPI numbers.
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ def _template_narrative(snapshot: dict[str, Any]) -> str:
         return ", ".join(f"{r[col]} ({int(r['bilangan'])})" for _, r in head.iterrows())
 
     lines = [
-        f"LAPORAN BULANAN SMARTDEPOT — {period}",
+        f"LAPORAN BULANAN IKAWAL — {period}",
         "",
         f"Pada bulan {period}, sejumlah {ov['jumlah_reman']} rekod reman baharu "
         f"didaftarkan ({_pct_change(ov['jumlah_reman'], chg['jumlah_reman'])} berbanding bulan sebelumnya).",

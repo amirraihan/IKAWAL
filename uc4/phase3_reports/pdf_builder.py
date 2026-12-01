@@ -37,7 +37,7 @@ class _UC4Canvas(pdf_canvas.Canvas):
         self.setFillColorRGB(0.45, 0.52, 0.62)
         self.drawString(
             36, 18,
-            "SmartDepot IKAWAL · UC-4 Laporan Bulanan & AI Insight (Bebas Data Peribadi)",
+            "IKAWAL IKAWAL · UC-4 Laporan Bulanan & AI Insight (Bebas Data Peribadi)",
         )
         self.drawRightString(w - 36, 18, f"Halaman {self._pageNumber} / {total}")
 

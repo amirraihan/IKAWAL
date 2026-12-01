@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Infografik UC-2 — Sokongan Keputusan Kes (SmartDepot)</title>
+<title>Infografik UC-2 — Sokongan Keputusan Kes (IKAWAL)</title>
 <style>
   :root{
     --ink:#1b2a3d; --muted:#6b7a90; --line:#e4e9f0; --bg:#F4F6F9; --card:#fff;
@@ -74,6 +74,21 @@
   .foot{display:flex;justify-content:space-between;gap:16px;color:var(--muted);font-size:11.5px;
     border-top:1px solid var(--line);margin-top:26px;padding-top:14px;}
   @media print{body{background:#fff;} .page{box-shadow:none;margin:0;width:100%;border-radius:0;}}
+  /* worklist UC-2 */
+  .wl-card{margin-bottom:16px}
+  .wl-card .chead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .wl-card .chead h3{margin:0;font-size:17px;color:var(--brand)}
+  .wl-controls{display:flex;gap:8px;flex-wrap:wrap}
+  .wl-controls select,.wl-controls button{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}
+  .wl-controls button{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:700;cursor:pointer}
+  .wl-wrap{overflow-x:auto}
+  #wlTable{width:100%;border-collapse:collapse;font-size:13px}
+  #wlTable th,#wlTable td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+  #wlTable th{background:#F4F6F9;color:#243a5e}
+  #wlTable td:last-child{color:#2c3e5e}
+  .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:700;color:#fff}
+  .pill.Kritikal{background:var(--crit)} .pill.Tinggi{background:var(--high)}
+  .pill.Sederhana{background:var(--med)} .pill.Rendah{background:var(--low)}
   /* header + sidebar (sama seperti hub) */
   .ik-header{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#0F2340 0%,#16304f 100%);color:#fff;height:66px;display:flex;align-items:center;gap:14px;padding:0 20px;box-shadow:0 6px 22px rgba(15,35,64,.28)}
   .ik-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#C5A880 0%,#e6dcc8 40%,#1d3c60 100%);opacity:.95}
@@ -122,19 +137,15 @@
   <a class="navitem" href="/uc4"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/></svg><span>UC-4 &middot; Laporan AI</span></a>
 </aside>
 <main class="ik-main">
-<div class="page">
-
-  <div class="hero">
-    <p class="eyebrow">SmartDepot · Kes Penggunaan 2</p>
-    <h1>Sokongan Keputusan Kes</h1>
-    <p>Kiraan detik reman automatik, skor risiko dengan sebab, dan <strong>satu tindakan disyorkan</strong>
-       bagi setiap kes banduan dagang — setiap kali rekod disimpan dan setiap pagi.</p>
-    <div class="chips">
-      <span class="chip">Cabang: IKAWAL-UC2</span>
-      <span class="chip">Enjin peraturan (bukan model)</span>
-      <span class="chip">Status: dilaksanakan &amp; diuji (34 ujian)</span>
-    </div>
+<section class="card wl-card">
+  <div class="wl-wrap">
+    <table id="wlTable">
+      <thead><tr><th>NO.REMAN</th><th>Depot</th><th>Keutamaan</th><th>Skor</th><th>Tindakan disyorkan</th></tr></thead>
+      <tbody><tr><td colspan="5">Memuatkan&hellip;</td></tr></tbody>
+    </table>
   </div>
+</section>
+<div class="page">
 
   <div class="body">
 
@@ -222,7 +233,7 @@
     </div>
 
     <div class="foot">
-      <span>Infografik UC-2 · SmartDepot Banduan Dagang · berdasarkan dokumen <code>TDD-IKAWAL-001</code></span>
+      <span>Infografik UC-2 · IKAWAL Banduan Dagang · berdasarkan dokumen <code>TDD-IKAWAL-001</code></span>
       <span>Data setakat 2026-11-27 · angka bersifat nasihat</span>
     </div>
   </div>
@@ -230,5 +241,33 @@
 </main>
 </div>
 <script>(function(){var b=document.getElementById('hamburger'),s=document.getElementById('sidebar'),sc=document.getElementById('scrim');function t(o){if(s)s.classList.toggle('open',o);if(sc)sc.classList.toggle('open',o);}if(b){b.onclick=function(){t(!s.classList.contains('open'));};}if(sc){sc.onclick=function(){t(false);};}document.addEventListener('keydown',function(e){if(e.key==='Escape'){t(false);}});})();</script>
+<script>
+(function(){
+  var tb=document.querySelector('#wlTable tbody'); if(!tb) return;
+  function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  function pill(l){return l?'<span class="pill '+esc(l)+'">'+esc(l)+'</span>':'-';}
+  var depPopulated=false;
+  function load(){
+    tb.innerHTML='<tr><td colspan="5">Memuatkan&hellip;</td></tr>';
+    fetch('/api/engine/worklist',{headers:{Accept:'application/json'}})
+      .then(function(r){ if(r.status===401){location.href='/login';throw 0;} return r.json(); })
+      .then(function(items){
+        if(!Array.isArray(items)) items=items.items||items.worklist||[];
+        if(!depPopulated){ var dep=document.getElementById('wlDepot'), seen={};
+          if(dep){ items.forEach(function(x){ if(x.depot&&!seen[x.depot]){seen[x.depot]=1;var o=document.createElement('option');o.value=x.depot;o.textContent=x.depot;dep.appendChild(o);} }); }
+          depPopulated=true; }
+        var le=document.getElementById('wlLabel'), de=document.getElementById('wlDepot');
+        var lab=le?le.value:'', dp=de?de.value:'';
+        var rows=items.filter(function(x){return (!lab||x.risk_label===lab)&&(!dp||x.depot===dp);});
+        tb.innerHTML=rows.map(function(x){return '<tr><td>'+esc(x.no_reman||'-')+'</td><td>'+esc(x.depot||'-')+'</td><td>'+pill(x.risk_label)+'</td><td>'+esc(x.risk_score==null?'-':x.risk_score)+'</td><td>'+esc(x.recommended_action||'-')+'</td></tr>';}).join('')||'<tr><td colspan="5">Tiada kes.</td></tr>';
+      })
+      .catch(function(){ tb.innerHTML='<tr><td colspan="5">Ralat memuatkan senarai.</td></tr>'; });
+  }
+  var rb=document.getElementById('wlRefresh'); if(rb) rb.addEventListener('click',load);
+  var ll=document.getElementById('wlLabel'); if(ll) ll.addEventListener('change',load);
+  var ld=document.getElementById('wlDepot'); if(ld) ld.addEventListener('change',load);
+  load();
+})();
+</script>
 </body>
 </html>

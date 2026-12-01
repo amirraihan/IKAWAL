@@ -1,4 +1,4 @@
-"""Flask blueprint exposing the SmartDepot engines on top of the Iringkawal app.
+"""Flask blueprint exposing the IKAWAL engines on top of the Iringkawal app.
 
 Registered by ``app.py`` (guarded import) so the UC-2/3/4 engines — reman alerts,
 risk scoring, decision support, depot forecasting and the monthly report — become
@@ -238,7 +238,7 @@ def page():
     html = (
         '<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        '<title>Enjin SmartDepot — IKAWAL</title>'
+        '<title>Enjin IKAWAL — IKAWAL</title>'
         '<style>'
         ':root{--navy:#0F2340;--gold:#C5A880;--bg:#F4F6F9;--line:#e4e9f0;--ink:#1b2a3d;--muted:#6b7a90}'
         '*{box-sizing:border-box}'
@@ -263,16 +263,12 @@ def page():
         + _NAV_CSS +
         '</style></head><body>'
         + _hdr() + '<div class="ik-layout">' + _nav("uc2") + '<main class="ik-main">'
-        '<div class="hero"><div class="eyebrow">UC-2 · E5–E7 · Sokongan Keputusan</div>'
-        '<h1>Enjin SmartDepot</h1>'
-        '<p>Reman + risiko + keputusan (UC-2) · ramalan (UC-3) · laporan (UC-4) — membaca pangkalan data '
-        'Iringkawal. Nasihat sahaja; pegawai yang memutuskan.</p></div>'
         '<div class="kpis">' + cards + '</div>'
-        '<section class="card"><div class="chead"><h3>Alerts (E5)</h3></div>'
+        '<section class="card">'
         + rows(alerts, ["no_reman","depot","warganegara","alert_tier","hari_berbaki","risk_label"]) + '</section>'
-        '<section class="card"><div class="chead"><h3>Priority Worklist (E6/E7)</h3></div>'
+        '<section class="card">'
         + rows(work, ["no_reman","depot","risk_score","risk_label","recommended_action"]) + '</section>'
-        '<section class="card"><div class="chead"><h3>Forecast (E8)</h3></div>'
+        '<section class="card">'
         + (forecast_html or "<p>No history.</p>") + '</section>'
         '<p><a href="/api/engine/summary">summary.json</a> · '
         '<a href="/api/engine/alerts">alerts.json</a> · '
@@ -339,7 +335,7 @@ _UC3_JS = """(function(){
   function tile(l,v,u){return '<div class="kpi"><b>'+esc(l)+'</b><span>'+esc(v)+(u?' <span class="unit">'+esc(u)+'</span>':'')+'</span></div>';}
   function renderKpis(){var sel=selection(),data=state.data;var nxt=sel.reduce(function(s,d){return s+(d.next_week||0);},0);var tot=sel.reduce(function(s,d){return s+(d.total_horizon||0);},0);var hz=(sel[0]&&sel[0].forecast)?sel[0].forecast.length:state.horizon;var cap=(data.capacity||[]).filter(function(c){return state.depot==="ALL"||c.depot===state.depot;});var head=cap.reduce(function(s,c){return s+c.headcount;},0);$("kpis").innerHTML=tile("Depot diramal",sel.length)+tile("Unjuran kemasukan minggu hadapan",num0(nxt),"orang")+tile("Unjuran bulan hadapan",num0(tot),"orang")+tile("Jumlah tahanan di depot",num0(head),"orang");Array.prototype.forEach.call(document.querySelectorAll("#kpis .kpi"),function(el){el.title="Klik untuk tukar depot (Semua / DIKK / DIP)";el.addEventListener("click",cycleDepot);});}
   function renderCapacity(){var data=state.data;var rows=(data.capacity||[]).filter(function(c){return state.depot==="ALL"||c.depot===state.depot;});$("capBody").innerHTML=rows.length?rows.map(function(c){var pct=Math.round(c.pct*100);var col=c.pct>=0.9?"#a63a3a":"linear-gradient(90deg,#2f7d5b,#C5A880)";var act=(state.depot==="ALL"?" title='Klik untuk tapis depot ini'":"");return '<tr class="crow" data-depot="'+esc(c.depot)+'"'+act+'><td>'+esc(c.display)+'</td><td class="n">'+c.headcount+' <span class="unit">orang</span></td><td class="n">'+c.capacity+' <span class="unit">orang</span></td><td><div class="bar"><span style="width:'+Math.min(pct,100)+'%;background:'+col+'"></span></div></td><td class="n">'+pct+'%</td></tr>';}).join(""):'<tr><td colspan="5">Tiada data kapasiti.</td></tr>';var warn=(data.warnings||[]).filter(function(w){return state.depot==="ALL"||w.depot===state.depot;});$("capBadge").textContent=warn.length+" amaran kapasiti";Array.prototype.forEach.call(document.querySelectorAll("#capBody tr[data-depot]"),function(tr){tr.addEventListener("click",function(){state.depot=tr.getAttribute("data-depot");$("fDepot").value=state.depot;renderAll();});});}
-  function renderCards(){var host=$("cards");var list=state.depot==="ALL"?(state.data.depots||[]):(state.data.depots||[]).filter(function(d){return d.depot===state.depot;});Object.keys(state.charts).forEach(function(k){try{state.charts[k].destroy();}catch(e){}});state.charts={};if(!list.length){host.innerHTML='<section class="card">Tiada sejarah mencukupi untuk unjuran.</section>';return;}host.innerHTML=list.map(function(d){return '<section class="card"><div class="chead"><h3>'+esc(d.display)+'</h3></div><div class="cstats"><div><b>Minggu hadapan</b><span>'+num0(d.next_week)+' <span class="unit">orang</span></span></div></div><div class="wrap"><canvas id="c_'+esc(d.depot)+'"></canvas></div></section><section class="card"><div class="chead"><h3>'+esc(d.display)+'</h3></div><div class="cstats"><div><b>Unjuran bulan hadapan</b><span>'+num0(d.total_horizon)+' <span class="unit">orang</span></span></div></div><div class="wrap"><canvas id="m_'+esc(d.depot)+'"></canvas></div></section>';}).join("");if(typeof Chart==="undefined")return;list.forEach(function(d,i){var el=$("c_"+d.depot);if(el)state.charts[d.depot]=buildChart(el,d,i);var el2=$("m_"+d.depot);if(el2)state.charts["m_"+d.depot]=buildMonthlyChart(el2,d,i);});}
+  function renderCards(){var host=$("cards");var list=state.depot==="ALL"?(state.data.depots||[]):(state.data.depots||[]).filter(function(d){return d.depot===state.depot;});Object.keys(state.charts).forEach(function(k){try{state.charts[k].destroy();}catch(e){}});state.charts={};if(!list.length){host.innerHTML='<section class="card">Tiada sejarah mencukupi untuk unjuran.</section>';return;}host.innerHTML=list.map(function(d){return '<section class="card"><div class="cstats"><div><b>Minggu hadapan</b><span>'+num0(d.next_week)+' <span class="unit">orang</span></span></div></div><div class="wrap"><canvas id="c_'+esc(d.depot)+'"></canvas></div></section><section class="card"><div class="cstats"><div><b>Unjuran bulan hadapan</b><span>'+num0(d.total_horizon)+' <span class="unit">orang</span></span></div></div><div class="wrap"><canvas id="m_'+esc(d.depot)+'"></canvas></div></section>';}).join("");if(typeof Chart==="undefined")return;list.forEach(function(d,i){var el=$("c_"+d.depot);if(el)state.charts[d.depot]=buildChart(el,d,i);var el2=$("m_"+d.depot);if(el2)state.charts["m_"+d.depot]=buildMonthlyChart(el2,d,i);});}
   function buildChart(el,d,i){var hist=d.history||[],fc=(d.forecast||[]).slice(0,1);var labels=hist.map(function(h){return h.week.slice(5);}).concat(fc.map(function(f){return f.week.slice(5);}));var hl=hist.length,fl=fc.length;var actual=hist.map(function(h){return h.n;}).concat(new Array(fl).fill(null));var pred=new Array(hl).fill(null);if(hl)pred[hl-1]=hist[hl-1].n;fc.forEach(function(f){pred.push(f.yhat);});var sets=[{label:"Sebenar",data:actual,borderColor:"#1b2a3d",backgroundColor:"transparent",tension:.3,borderWidth:2,pointRadius:2},{label:"Unjuran",data:pred,borderColor:PAL[i%PAL.length],backgroundColor:"transparent",borderDash:[6,4],tension:.3,borderWidth:2.5,pointRadius:3}];return new Chart(el.getContext("2d"),{type:"line",data:{labels:labels,datasets:sets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{position:"bottom",labels:{boxWidth:12}},tooltip:{callbacks:{label:function(c){var v=c.parsed.y;return c.dataset.label+": "+(v==null?"-":Math.round(v)+" orang");}}}},scales:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:"#EEF3FA"}},x:{grid:{display:false}}}}});}
   function renderAll(){renderKpis();renderCapacity();renderCards();}
   function depotOptions(){var ds=(state.data.depots||[]).filter(function(d){return d.depot!=="SEMUA";});var s=$("fDepot");s.innerHTML='<option value="ALL">Semua depot</option>'+ds.map(function(d){return '<option value="'+esc(d.depot)+'">'+esc(d.display||d.depot)+'</option>';}).join("");s.value=state.depot;}
@@ -372,16 +368,9 @@ def uc3_page():
     body = (
         '<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        '<title>DepotCast \u00b7 Unjuran Kemasukan Tahanan \u2014 SmartDepot</title>'
+        '<title>DepotCast \u00b7 Unjuran Kemasukan Tahanan \u2014 IKAWAL</title>'
         '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>'
         '<style>' + _UC3_CSS + _NAV_CSS + '</style></head><body>' + _hdr() + '<div class="ik-layout">' + _nav("uc3") + '<main class="ik-main"><div class="wrap-page">'
-        '<header class="hero"><div class="brandrow">'
-        '<div><p class="eyebrow">DepotCast · Use case 3 \u00b7 E8 \u00b7 UC-3</p>'
-        '<h1>Unjuran Kemasukan Tahanan Di Depot</h1></div>'
-        '<a href="/app" style="margin-left:auto;color:#fff;text-decoration:none;font-weight:600;font-size:13px;'
-        'border:1px solid rgba(255,255,255,.42);padding:7px 13px;border-radius:9px;white-space:nowrap">'
-        '\u2190 Dashboard Utama</a></div>'
-        '</header>'
         '<div class="controls">'
         '<label>Depot <select id="fDepot"></select></label>'
         '<label>TEMPOH <input type="date" id="fFrom"> &ndash; <input type="date" id="fTo"></label>'
@@ -389,12 +378,11 @@ def uc3_page():
         '<button class="cbtn cbtn-ghost" id="btnReset">\u21ba RESET</button>'
         '<span class="stat" id="status"></span></div>'
         '<div id="kpis" class="kpis"></div>'
-        '<section class="card"><div class="chead"><h3>Kapasiti</h3>'
-        '<span class="badge" id="capBadge">\u2014</span></div>'
+        '<section class="card"><span class="badge" id="capBadge">\u2014</span>'
         '<table><thead><tr><th>Depot</th><th class="n">Jumlah Tahanan</th><th class="n">Kapasiti</th>'
         '<th>Penggunaan</th><th class="n">%</th></tr></thead><tbody id="capBody"></tbody></table></section>'
         '<div id="cards"></div>'
-        '<p style="color:var(--muted);font-size:12.5px">Dijana oleh enjin SmartDepot (E8). '
+        '<p style="color:var(--muted);font-size:12.5px">Dijana oleh enjin IKAWAL (E8). '
         'Semua output adalah nasihat; pegawai membuat keputusan.</p>'
         '</div>'
         '<script>var DATA = ' + payload + ';</script>'

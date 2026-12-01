@@ -17,7 +17,7 @@ from smartdepot.repository import RepanRepository  # noqa: E402
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="SmartDepot daily job")
+    ap = argparse.ArgumentParser(description="IKAWAL daily job")
     ap.add_argument("--db", default=None)
     ap.add_argument("--as-of", default=None, help="reference date YYYY-MM-DD")
     args = ap.parse_args()

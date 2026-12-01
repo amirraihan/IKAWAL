@@ -22,7 +22,7 @@ _UC2_TOOLS = (
 )
 TOOLS = list(_TOOL_MODELS) + list(_UC2_TOOLS)
 SYSTEM = (
-    'You are the SmartDepot assistant for foreign detainees under remand (banduan dagang). Answer clearly and concisely. '
+    'You are the IKAWAL assistant for foreign detainees under remand (banduan dagang). Answer clearly and concisely. '
     'For report questions, list and read the relevant documents using tools before citing them, and cite report IDs in square brackets. '
     'For reman questions, use reman_summary, list_priority_cases and get_case; never invent case details. '
     'Case names are already masked and CATATAN is not available: do not ask for or guess personal data. '

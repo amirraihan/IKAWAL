@@ -85,7 +85,7 @@ def _write_docx(snapshot: dict[str, Any], narrative: str, path: Path) -> Path:
         path.write_text(narrative, encoding="utf-8")
         return path
     doc = Document()
-    doc.add_heading(f"Laporan Bulanan SmartDepot — {snapshot['period']}", level=1)
+    doc.add_heading(f"Laporan Bulanan IKAWAL — {snapshot['period']}", level=1)
     for line in narrative.splitlines():
         doc.add_paragraph(line)
     for name, frame in _breakdown_frames(snapshot).items():
@@ -105,12 +105,12 @@ def _write_docx(snapshot: dict[str, Any], narrative: str, path: Path) -> Path:
 def _write_html(snapshot: dict[str, Any], narrative: str, path: Path) -> Path:
     parts = [
         "<!DOCTYPE html><html lang='ms'><head><meta charset='utf-8'>",
-        f"<title>Laporan SmartDepot {snapshot['period']}</title>",
+        f"<title>Laporan IKAWAL {snapshot['period']}</title>",
         "<style>body{font:15px/1.55 system-ui,Segoe UI,Arial;max-width:900px;margin:2rem auto;padding:0 1rem;color:#12203a}",
         "table{border-collapse:collapse;width:100%;margin:0.6rem 0 1.4rem}th,td{border:1px solid #d9e0ec;padding:6px 8px;text-align:left}",
         "th{background:#eef3fa}pre{white-space:pre-wrap;background:#f7f9fd;padding:1rem;border-radius:8px;border-left:4px solid #2f7dc4}</style>",
         "</head><body>",
-        f"<h1>Laporan Bulanan SmartDepot — {snapshot['period']}</h1>",
+        f"<h1>Laporan Bulanan IKAWAL — {snapshot['period']}</h1>",
         "<pre>" + narrative + "</pre>",
     ]
     for name, frame in _breakdown_frames(snapshot).items():

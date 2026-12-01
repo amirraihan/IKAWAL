@@ -1005,7 +1005,7 @@ def api_data():
     rows = [row_to_dict(r) for r in db.execute("SELECT * FROM records ORDER BY created_at").fetchall()]
     records = rows
 
-    # --- merge in SmartDepot engine results (UC-2/3/4) ---
+    # --- merge in IKAWAL engine results (UC-2/3/4) ---
     engine = {"by_risk": {}, "alerts": [], "alert_count": 0, "critical": 0, "high": 0}
     try:
         from smartdepot.bridge import engine_bundle
@@ -1666,7 +1666,7 @@ def reset_and_import() -> int:
     return n
 
 
-# --- SmartDepot engines (UC-2/3/4) — optional, additive integration ---------
+# --- IKAWAL engines (UC-2/3/4) — optional, additive integration ---------
 # Registered only if the `smartdepot` package and its deps are importable, so the
 # Iringkawal app still runs on its own. Adds /engine and /api/engine/* routes.
 try:  # pragma: no cover

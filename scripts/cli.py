@@ -1,4 +1,4 @@
-"""SmartDepot command-line interface.
+"""IKAWAL command-line interface.
 
 Examples
 --------
@@ -77,7 +77,7 @@ def cmd_stats(args) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="smartdepot", description="SmartDepot CLI")
+    p = argparse.ArgumentParser(prog="smartdepot", description="IKAWAL CLI")
     p.add_argument("--db", default=None)
     sub = p.add_subparsers(dest="command", required=True)
 

@@ -1,4 +1,4 @@
-# Dependencies for the SmartDepot engine package (smartdepot/ + app/).
+# Dependencies for the IKAWAL engine package (smartdepot/ + app/).
 # The core Flask app uses requirements.txt; these add the AI/decision-support
 # engines (UC-2/3/4) and the Streamlit dashboard (UC-1).
 #

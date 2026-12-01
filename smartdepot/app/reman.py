@@ -2,7 +2,7 @@
 
 Pure functions and one ``Case`` value object. No file, network, FastAPI or model
 access, so the rules can be unit-tested directly. Weights and cut-offs follow
-the SmartDepot design document (sections 5.2 and 5.3); they are advisory and are
+the IKAWAL design document (sections 5.2 and 5.3); they are advisory and are
 meant to be agreed with the depot head and legal unit.
 """
 from __future__ import annotations

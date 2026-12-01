@@ -1,4 +1,4 @@
-"""Bridge between the Flask app's `records` table and the SmartDepot engines.
+"""Bridge between the Flask app's `records` table and the IKAWAL engines.
 
 The Flask app (`app.py`) is the single source of truth (SQLite `ikawal.db`).
 This module reads its records, maps the Flask field names to the engine's

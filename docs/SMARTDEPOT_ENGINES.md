@@ -1,4 +1,4 @@
-# SmartDepot Engines — UC-2 / UC-3 / UC-4 on the real dataset
+# IKAWAL Engines — UC-2 / UC-3 / UC-4 on the real dataset
 
 The Flask app (`app.py`) provides the web UI, storage, import/export and audit.
 This package (`smartdepot/`) adds the **AI core** from the use-case document:
@@ -111,6 +111,6 @@ streamlit run app/streamlit_app.py
 ## Notes
 
 - Storage is stdlib `sqlite3` (`data/smartdepot.db`); `app.py` uses `ikawal.db` —
-  the two are independent and can be pointed at the same file via `SMARTDEPOT_DB`.
+  the two are independent and can be pointed at the same file via `IKAWAL_DB`.
 - `.local-backup/` holds the earlier local `README.md`, `requirements.txt` and
   `.gitignore` that were replaced when the repo was fetched.

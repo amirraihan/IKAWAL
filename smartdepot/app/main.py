@@ -255,7 +255,7 @@ def create_app(settings=None, transport=None):
         scope = active['label'] or 'Semua keutamaan'
         if active['depot']:
             scope += f" / {active['depot']}"
-        subtitle = f'SmartDepot UC-2 - {len(selected)} kes - {scope} - daftar {path.name} - {today.isoformat()}'
+        subtitle = f'IKAWAL UC-2 - {len(selected)} kes - {scope} - daftar {path.name} - {today.isoformat()}'
         rows = []
         for case in selected:
             public = case.to_public()

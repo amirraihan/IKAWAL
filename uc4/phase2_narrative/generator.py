@@ -103,7 +103,7 @@ def _compact_kpi_for_prompt(kpi_payload: dict[str, Any]) -> dict[str, Any]:
 def _call_llm(compact_kpi: dict[str, Any]) -> tuple[str, str]:
     """Call OpenAI-compatible or local Ollama endpoint if configured. Returns (text, model_name)."""
     prompt = (
-        "Anda ialah penganalisis operasi BPK (SmartDepot IKAWAL). Tulis laporan eksekutif bulanan "
+        "Anda ialah penganalisis operasi BPK (IKAWAL IKAWAL). Tulis laporan eksekutif bulanan "
         "dalam Bahasa Melayu rasmi (3 hingga 4 perenggan ringkas) berdasarkan DATA KPI JSON berikut sahaja.\n"
         "PERATURAN KETAT:\n"
         "1. Gunakan HANYA angka yang wujud dalam JSON di bawah. Jangan reka atau anggar nombor baharu.\n"

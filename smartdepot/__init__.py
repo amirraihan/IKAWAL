@@ -1,4 +1,4 @@
-"""SmartDepot — Banduan Dagang Monitoring & Decision Support.
+"""IKAWAL — Banduan Dagang Monitoring & Decision Support.
 
 A monitoring system for foreign detainees (*banduan dagang*) under remand,
 built on the BPK / Iringkawal reman register.

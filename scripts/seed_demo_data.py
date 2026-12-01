@@ -210,7 +210,7 @@ def build_register(rows: int, as_of: date, seed: int = 42) -> pd.DataFrame:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Seed SmartDepot demo data")
+    parser = argparse.ArgumentParser(description="Seed IKAWAL demo data")
     parser.add_argument("--rows", type=int, default=2115)
     parser.add_argument("--db", default=None)
     parser.add_argument("--reset", action="store_true", help="Delete the DB first")

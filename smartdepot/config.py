@@ -26,10 +26,10 @@ class Settings:
     """Immutable settings object."""
 
     repo_root: Path = REPO_ROOT
-    data_dir: Path = field(default_factory=lambda: _env_path("SMARTDEPOT_DATA_DIR", REPO_ROOT / "data"))
-    output_dir: Path = field(default_factory=lambda: _env_path("SMARTDEPOT_OUTPUT_DIR", REPO_ROOT / "outputs"))
+    data_dir: Path = field(default_factory=lambda: _env_path("IKAWAL_DATA_DIR", REPO_ROOT / "data"))
+    output_dir: Path = field(default_factory=lambda: _env_path("IKAWAL_OUTPUT_DIR", REPO_ROOT / "outputs"))
     db_path: Path = field(
-        default_factory=lambda: _env_path("SMARTDEPOT_DB", REPO_ROOT / "data" / "smartdepot.db")
+        default_factory=lambda: _env_path("IKAWAL_DB", REPO_ROOT / "data" / "smartdepot.db")
     )
 
     # Reference "today" for demos/tests. None => use the real current date.
@@ -47,8 +47,8 @@ class Settings:
     forecast_min_history_weeks: int = 8
 
     # LLM narrative: off by default (template narrative is used). Set
-    # SMARTDEPOT_LLM=1 to enable the pluggable hook in reporting.narrative.
-    enable_llm: bool = field(default_factory=lambda: os.environ.get("SMARTDEPOT_LLM", "0") == "1")
+    # IKAWAL_LLM=1 to enable the pluggable hook in reporting.narrative.
+    enable_llm: bool = field(default_factory=lambda: os.environ.get("IKAWAL_LLM", "0") == "1")
 
     def ensure_dirs(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)

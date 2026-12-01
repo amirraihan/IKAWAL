@@ -28,7 +28,7 @@ from smartdepot.pipeline import run_daily  # noqa: E402
 from smartdepot.reporting import kpis, report_generator  # noqa: E402
 from smartdepot.repository import RepanRepository  # noqa: E402
 
-st.set_page_config(page_title="SmartDepot", page_icon="🏛️", layout="wide")
+st.set_page_config(page_title="IKAWAL", page_icon="🏛️", layout="wide")
 
 
 @st.cache_resource
@@ -55,7 +55,7 @@ settings = get_settings()
 # ---------------------------------------------------------------------------
 # Sidebar: role + global filters (design 5.1)
 # ---------------------------------------------------------------------------
-st.sidebar.title("SmartDepot")
+st.sidebar.title("IKAWAL")
 role = st.sidebar.selectbox("Peranan (role)", ["officer", "depot_head", "hq"], index=2)
 reveal = can_reveal_pii(role)
 st.sidebar.caption("Semua output AI adalah **nasihat**; pegawai membuat keputusan.")

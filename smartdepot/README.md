@@ -37,7 +37,7 @@ The first run downloads Python packages. Later runs reuse the virtual environmen
 
 ## UC-2: Case Decision Support
 
-This build adds UC-2 from the SmartDepot design: an automated reman countdown, a 0-100 risk score with
+This build adds UC-2 from the IKAWAL design: an automated reman countdown, a 0-100 risk score with
 reasons, and one recommended next action per banduan dagang case. The app shows a **Priority worklist**
 and answers case questions in the chat using read-only tools. No LiteLLM key is needed to see the
 worklist; the chat still needs one.

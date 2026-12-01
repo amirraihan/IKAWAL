@@ -17,7 +17,7 @@ from smartdepot.repository import RepanRepository  # noqa: E402
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="SmartDepot monthly report")
+    ap = argparse.ArgumentParser(description="IKAWAL monthly report")
     ap.add_argument("--db", default=None)
     ap.add_argument("--year", type=int, default=date.today().year)
     ap.add_argument("--month", type=int, default=date.today().month)
