@@ -156,7 +156,7 @@ def page():
     html = f"""<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8">
 <title>SmartDepot Engines</title>
 <style>
- body{{font:14px/1.5 system-ui,Segoe UI,Arial;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#1b2a3d}}
+ body{{font:14px/1.5 'Inter','Plus Jakarta Sans',-apple-system,'Segoe UI',Arial;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#1b2a3d}}
  h1{{margin:0 0 .2rem}} .sub{{color:#6b7a90;margin-bottom:1.2rem}}
  .kpis{{display:flex;flex-wrap:wrap;gap:10px;margin:1rem 0}}
  .kpi{{border:1px solid #e4e9f0;border-radius:10px;padding:10px 14px;min-width:120px}}
@@ -188,7 +188,7 @@ def page():
 _UC3_CSS = """
  :root{--ink:#1b2a3d;--muted:#6b7a90;--line:#e4e9f0;--bg:#F4F6F9;--brand:#0F2340;--brand2:#C5A880;}
  *{box-sizing:border-box;}
- body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,Arial,sans-serif;}
+ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 'Inter','Plus Jakarta Sans',-apple-system,'Segoe UI',Arial,sans-serif;}
  .wrap-page{max-width:1100px;margin:0 auto;padding:28px 20px 60px;}
  header.hero{background:linear-gradient(135deg,#0F2340,#0F2340 55%,#C5A880);color:#fff;border-radius:16px;padding:26px 30px;}
  header.hero h1{margin:0 0 6px;font-size:24px;}
