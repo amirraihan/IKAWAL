@@ -6,9 +6,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from smartdepot.engines import decision_support, reman_engine
-from smartdepot.engines.risk_scoring import label_for, score_record
-from smartdepot.repository import RepanRepository
+from ikawal.engines import decision_support, reman_engine
+from ikawal.engines.risk_scoring import label_for, score_record
+from ikawal.repository import RepanRepository
 
 _FEATURED = {
     "no_reman": "26(0001)BD", "depot": "DIKK", "fail": "(01)2026",

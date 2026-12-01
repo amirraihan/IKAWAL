@@ -19,8 +19,8 @@ Skills guide work; they do not supply external tools or automatically run inside
 Windows users can use the CMD launchers. From any supported shell:
 
 ```text
-python launcher.py setup
-python launcher.py run
+python -m app.main        # run the hub locally (http://127.0.0.1:5000)
+python launcher.py run    # same, through the .venv + CMD wrapper
 python launcher.py doctor
 ```
 
@@ -38,19 +38,19 @@ python scripts/validate.py --helm helm
 
 | File | Responsibility |
 |---|---|
-| `app/main.py` | HTTP boundaries, request size, identity headers, origin checks, settings and TLS trust. |
-| `app/agent.py` | LiteLLM request, message history and bounded read-only report and UC-2 case tools. |
-| `app/reman.py` | UC-2 rule engine: countdown, risk score, label, recommended action, name masking (no I/O). |
-| `app/store.py` | Locate the reman register and build scored cases, cached by file mtime. |
-| `app/xlsx.py` | Standard-library, read-only `.xlsx` reader plus a small `.xlsx` writer for exports. |
-| `app/pdf.py` | Standard-library PDF table writer (base-14 Helvetica) for the worklist export. |
-| `app/static/` | Browser messages, the UC-2 priority worklist, loading/errors and Markdown export. No build tool required. |
+| `app/main.py` | Flask hub: HTTP boundaries, identity (local/proxy), routes, JSON API, PDF reports, SQLite storage. |
+| `ikawal/bridge.py` | Maps the app's `records` table to the engine schema and runs the UC-2/3 engines in memory. |
+| `ikawal/flask_api.py` | Flask blueprint exposing `/engine` and `/api/engine/*` (alerts, worklist, forecast, report). |
+| `ikawal/engines/` | Pure UC-2/3 rule engines: reman countdown E5, risk scoring E6, decision support E7. |
+| `ikawal/forecast/` | UC-3 weekly intake forecast (moving average, plus SARIMA/GBM when available). |
+| `ikawal/reporting/` | KPI, narrative and XLSX/DOCX/HTML/PDF report generation. |
+| `uc4/` | UC-4 package: KPI engine, narrative guard, PDF/XLSX builders, blueprint and standalone UI. |
+| `app/static/` | The single-file hub UI (`app.html`) and the UC-2 infographic. |
 | `scripts/workshop.py` | Setup wizard, private settings, image build, Secret creation and chart preparation. |
 | `deploy/chart/` | Resources, auth proxy, route and pod network boundaries. |
+| `tools/pcai-starter/app/` | Reference FastAPI PCAI starter app. Not deployed by this chart. |
 
-The model sees at most four recent browser messages by default. The server accepts at most eight. Messages sent by the browser can only have user or assistant roles. The backend supplies its own system instructions and tool definitions.
-
-The response is shown after the bounded model loop finishes; this starter does not stream tokens. DeepSeek and Qwen2.5 get report tools. GPT OSS and Llama use ordinary chat because earlier gateway checks found their streamed tool descriptions incompatible with coding-tool use.
+The hub's "Devin" assistant runs in the browser over the loaded dataset; it does not call a model server. The optional UC-4 narrative (`uc4/phase2_narrative`) can call LiteLLM when `IKAWAL_LLM=1` and `IKAWAL_LLM_API_KEY` / `IKAWAL_LLM_BASE_URL` are set; otherwise it uses the deterministic template narrative.
 
 ## Extend deliberately
 

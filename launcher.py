@@ -19,10 +19,12 @@ def main():
         print('Preparing your workshop Python environment...', flush=True)
         venv.EnvBuilder(with_pip=True).create(environment)
     lock = ROOT / 'requirements.lock.txt'
-    digest = hashlib.sha256(lock.read_bytes()).hexdigest()
+    requirements = lock if lock.exists() else ROOT / 'requirements.txt'
+    arguments = ['--require-hashes'] if lock.exists() else []
+    digest = hashlib.sha256(requirements.read_bytes()).hexdigest()
     marker = environment / 'pcai-requirements.sha256'
     if not marker.exists() or marker.read_text() != digest:
-        subprocess.run([str(python), '-m', 'pip', 'install', '--require-hashes', '-r', str(lock)], check=True)
+        subprocess.run([str(python), '-m', 'pip', 'install', *arguments, '-r', str(requirements)], check=True)
         marker.write_text(digest)
     subprocess.run([str(python), '-m', 'scripts.workshop', *sys.argv[1:]], check=True)
 

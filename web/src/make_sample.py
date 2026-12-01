@@ -1,10 +1,10 @@
 """Jana reman35_contoh.html (pratonton borang Reman 35) daripada sistem_tahanan.html.
 
 Guna:
-    python src/build_sistem.py   # pastikan sistem_tahanan.html terkini dahulu
-    python src/make_sample.py
+    python web/src/build_sistem.py   # pastikan sistem_tahanan.html terkini dahulu
+    python web/src/make_sample.py
 
-Output: <repo>/reman35_contoh.html
+Output: web/dist/reman35_contoh.html
 """
 import os
 import re
@@ -12,7 +12,7 @@ import re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
-s = open(os.path.join(ROOT, 'sistem_tahanan.html'), 'r', encoding='utf-8').read()
+s = open(os.path.join(ROOT, 'dist', 'sistem_tahanan.html'), 'r', encoding='utf-8').read()
 style = re.search(r'<style>(.*?)</style>', s, re.S).group(1)
 
 PERSON = "ADNAL BIN JAILANI / BAJAU - PHILIPPINES / MALE / 27 YEARS OLD"
@@ -61,6 +61,6 @@ doc = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Contoh
        '<style>' + style + ' body.app-sample{background:#dfe6ef;padding:24px}'
        '</style></head><body class="app-sample">' + page + '</body></html>')
 
-dst = os.path.join(ROOT, 'reman35_contoh.html')
+dst = os.path.join(ROOT, 'dist', 'reman35_contoh.html')
 open(dst, 'w', encoding='utf-8').write(doc)
 print('wrote', dst, os.path.getsize(dst), 'bytes')

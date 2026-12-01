@@ -51,6 +51,7 @@ spec:
             - --cookie-expire=8h
             - --cookie-refresh=10m
             - --pass-user-headers=true
+            - --set-xauthrequest=true
             - --pass-access-token=false
             - --email-domain=*
             - --proxy-websockets=false

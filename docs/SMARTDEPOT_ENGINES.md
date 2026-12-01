@@ -1,7 +1,7 @@
 # IKAWAL Engines — UC-2 / UC-3 / UC-4 on the real dataset
 
-The Flask app (`app.py`) provides the web UI, storage, import/export and audit.
-This package (`smartdepot/`) adds the **AI core** from the use-case document:
+The Flask app (`app/main.py`) provides the web UI, storage, import/export and audit.
+This package (`ikawal/`) adds the **AI core** from the use-case document:
 the automated reman engine, risk scoring, decision support, depot forecasting
 and the monthly report generator.
 
@@ -9,7 +9,7 @@ It reads the **real register** `data/iringkawal_bpk2026.xlsx` directly.
 
 ## Data alignment
 
-`smartdepot/constants.py` maps the register's columns to internal fields and keeps
+`ikawal/constants.py` maps the register's columns to internal fields and keeps
 the code lists (dropdowns) and risk weights in one place.
 
 | Excel column | Internal field | Handling |
@@ -36,8 +36,8 @@ Both the new layout (two single-date columns) and the legacy combined
 ## Merged into the Flask app
 
 The two lines of work are now one system: the engines read the Flask app's
-`records` table (SQLite `ikawal.db`) via `smartdepot/bridge.py`, and
-`smartdepot/flask_api.py` registers a blueprint that `app.py` loads (guarded, so
+`records` table (SQLite `ikawal.db`) via `ikawal/bridge.py`, and
+`ikawal/flask_api.py` registers a blueprint that `app/main.py` loads (guarded, so
 the app still runs without the engine deps).
 
 Start the app (`python app.py`) and open **<http://127.0.0.1:5000/engine>**.
@@ -65,7 +65,7 @@ payload. Both front-ends use it:
 
 - **Records table** — three new columns: **Risiko**, **Amaran**, **Cadangan (E7)**.
 - **Engine panel** — a KPI tile row (Kritikal / Tinggi / Sederhana / Amaran) plus
-  the top alerts, shown above the table on `templates/index.html` and `app.html`.
+  the top alerts, shown above the table on `app.html`.
 - **Forecast panel (UC-3)** — a weekly per-depot intake chart, fetched from
   `/api/engine/forecast` and rendered above the table.
 
@@ -88,7 +88,7 @@ python scripts/run_daily.py
 python scripts/run_monthly.py --year 2026 --month 11
 
 # UC-1 dashboard (Streamlit)
-streamlit run app/streamlit_app.py
+streamlit run tools/streamlit/uc1_streamlit_app.py
 ```
 
 `python scripts/cli.py stats` prints case counts by depot, status and risk.
@@ -110,7 +110,7 @@ streamlit run app/streamlit_app.py
 
 ## Notes
 
-- Storage is stdlib `sqlite3` (`data/smartdepot.db`); `app.py` uses `ikawal.db` —
+- Storage is stdlib `sqlite3` (`ikawal.db`); `app/main.py` uses `ikawal.db` —
   the two are independent and can be pointed at the same file via `IKAWAL_DB`.
 - `.local-backup/` holds the earlier local `README.md`, `requirements.txt` and
   `.gitignore` that were replaced when the repo was fetched.

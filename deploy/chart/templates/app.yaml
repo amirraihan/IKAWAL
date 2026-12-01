@@ -42,7 +42,7 @@ spec:
             - configMapRef:
                 name: {{ include "pcai.name" . }}-app
           env:
-            - name: APP_API_KEY
+            - name: IKAWAL_LLM_API_KEY
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.litellm.existingSecret | quote }}
@@ -69,7 +69,7 @@ spec:
               mountPath: /tmp
       volumes:
         - name: tmp
-          emptyDir: {sizeLimit: 64Mi}
+          emptyDir: {sizeLimit: 256Mi}
 ---
 apiVersion: v1
 kind: Service

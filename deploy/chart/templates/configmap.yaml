@@ -1,0 +1,16 @@
+{{- include "pcai.validate" . -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "pcai.name" . }}-app
+  labels:
+    {{- include "pcai.labels" . | nindent 4 }}
+data:
+  APP_AUTH_MODE: "proxy"
+  APP_PUBLIC_URL: {{ printf "https://%s" .Values.ezua.virtualService.endpoint | quote }}
+  # The container root filesystem is read-only; keep writable state under /tmp.
+  IKAWAL_DB: "/tmp/ikawal.db"
+  IKAWAL_OUTPUT_DIR: "/tmp/outputs"
+  # Optional IKAWAL LLM narrative (UC-4). The core hub does not require a key.
+  IKAWAL_LLM_BASE_URL: {{ .Values.litellm.baseURL | quote }}
+  IKAWAL_LLM_MODEL: {{ .Values.litellm.model | quote }}

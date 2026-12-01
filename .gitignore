@@ -19,3 +19,11 @@ docs/_diagrams/
 
 # Streamlit runtime DB
 ikawal_app.db
+
+# PCAI private working state and build output
+.local/
+/dist/
+.pytest_cache/
+*.log
+.env*
+

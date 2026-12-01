@@ -19,10 +19,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from smartdepot.db import init_db  # noqa: E402
-from smartdepot.ingest.loader import ingest_excel  # noqa: E402
-from smartdepot.pipeline import run_daily, run_monthly  # noqa: E402
-from smartdepot.repository import RepanRepository  # noqa: E402
+from ikawal.db import init_db  # noqa: E402
+from ikawal.ingest.loader import ingest_excel  # noqa: E402
+from ikawal.pipeline import run_daily, run_monthly  # noqa: E402
+from ikawal.repository import RepanRepository  # noqa: E402
 
 
 def cmd_init(args) -> int:
@@ -77,7 +77,7 @@ def cmd_stats(args) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="smartdepot", description="IKAWAL CLI")
+    p = argparse.ArgumentParser(prog="ikawal", description="IKAWAL CLI")
     p.add_argument("--db", default=None)
     sub = p.add_subparsers(dest="command", required=True)
 

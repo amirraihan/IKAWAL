@@ -15,18 +15,18 @@ import pandas as pd  # noqa: E402
 import plotly.express as px  # noqa: E402
 import streamlit as st  # noqa: E402
 
-from smartdepot.audit import can_reveal_pii  # noqa: E402
-from smartdepot.config import get_settings  # noqa: E402
-from smartdepot.constants import (  # noqa: E402
+from ikawal.audit import can_reveal_pii  # noqa: E402
+from ikawal.config import get_settings  # noqa: E402
+from ikawal.constants import (  # noqa: E402
     BANGSA_MAP, DEPOTS, KNOWN_BANGSA, KNOWN_NATIONALITIES, TINDAKAN_CODES,
 )
-from smartdepot.engines import decision_support, reman_engine  # noqa: E402
-from smartdepot.ingest.loader import ingest_dataframe, ingest_form  # noqa: E402
-from smartdepot.masking import mask_name, mask_record  # noqa: E402
-from smartdepot.models import RemanForm  # noqa: E402
-from smartdepot.pipeline import run_daily  # noqa: E402
-from smartdepot.reporting import kpis, report_generator  # noqa: E402
-from smartdepot.repository import RepanRepository  # noqa: E402
+from ikawal.engines import decision_support, reman_engine  # noqa: E402
+from ikawal.ingest.loader import ingest_dataframe, ingest_form  # noqa: E402
+from ikawal.masking import mask_name, mask_record  # noqa: E402
+from ikawal.models import RemanForm  # noqa: E402
+from ikawal.pipeline import run_daily  # noqa: E402
+from ikawal.reporting import kpis, report_generator  # noqa: E402
+from ikawal.repository import RepanRepository  # noqa: E402
 
 st.set_page_config(page_title="IKAWAL", page_icon="🏛️", layout="wide")
 
@@ -330,7 +330,7 @@ elif page == "Forecast":
             st.plotly_chart(fig, width="stretch")
 
     st.subheader("Amaran kapasiti")
-    from smartdepot.forecast import forecaster
+    from ikawal.forecast import forecaster
     warnings = forecaster.capacity_warnings(df_all)
     if warnings:
         st.table(pd.DataFrame(warnings))

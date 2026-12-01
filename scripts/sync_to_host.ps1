@@ -28,7 +28,7 @@ $env:GIT_TERMINAL_PROMPT = '0'
 
 $scriptDir = $PSScriptRoot
 if (-not $scriptDir) { $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path }
-if (-not $Source)  { $Source  = Join-Path $scriptDir 'app.html' }
+if (-not $Source)  { $Source  = Join-Path $scriptDir '..\app\static\app.html' }
 if (-not $WorkDir) { $WorkDir = Join-Path $env:TEMP 'ikawal-app-host' }
 
 function Step($m) { Write-Host "[sync] $m" }

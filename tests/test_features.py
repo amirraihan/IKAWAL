@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 from datetime import date
 
-from smartdepot.features.derive import compute_features
+from ikawal.features.derive import compute_features
 
 
 def _rec(**kw):
