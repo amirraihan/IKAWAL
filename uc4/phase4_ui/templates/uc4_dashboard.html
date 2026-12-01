@@ -73,59 +73,61 @@
     font-weight:600;font-size:.83rem;box-shadow:0 12px 26px rgba(0,0,0,.25);display:none;z-index:100;}
   .toast.show{display:block;}
   @media (max-width:980px){.kpis{grid-template-columns:repeat(2,1fr);}.grid2,.grid-info{grid-template-columns:1fr;}}
-  /* hamburger menu (UC1 standard) */
-  .hamburger{position:fixed;top:12px;left:14px;z-index:90;background:var(--navy);color:#fff;border:0;border-radius:10px;width:42px;height:42px;font-size:19px;cursor:pointer;box-shadow:0 6px 16px rgba(15,35,64,.25)}
-  .topbar .tb-inner{padding-left:56px}
-  .sidebar{position:fixed;left:0;top:0;bottom:0;width:252px;background:var(--navy);color:#fff;transform:translateX(-105%);transition:transform .22s ease;z-index:100;padding:16px;overflow:auto}
-  .sidebar.open{transform:none}
-  .sidebar .sb-brand{font-weight:800;margin:6px 10px 12px;color:#fff}
-  .sidebar .navlabel{font-size:10.5px;letter-spacing:1.2px;color:#8ea2bd;font-weight:700;margin:14px 10px 8px}
-  .sidebar a{display:flex;align-items:center;color:#cdd8e8;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600;font-size:14px;margin-bottom:3px}
-  .sidebar a:hover{background:rgba(255,255,255,.08);color:#fff}
-  .sidebar a.active{background:rgba(197,168,128,.2);color:#fff}
-  .sidebar a svg{width:18px;height:18px;stroke:#8796aa;flex:0 0 auto}
-  .sidebar a:hover svg{stroke:#fff}
-  .sidebar a.active svg{stroke:#C5A880}
-  .scrim{position:fixed;inset:0;background:rgba(15,35,64,.45);z-index:95;display:none}
-  .scrim.open{display:block}
+  /* header + sidebar (sama seperti hub) */
+  .ik-header{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#0F2340 0%,#16304f 100%);color:#fff;height:66px;display:flex;align-items:center;gap:14px;padding:0 20px;box-shadow:0 6px 22px rgba(15,35,64,.28)}
+  .ik-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#C5A880 0%,#e6dcc8 40%,#1d3c60 100%);opacity:.95}
+  .ik-header .ik-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#C5A880 0%,#b09563 100%);display:flex;align-items:center;justify-content:center;color:#0F2340;font-weight:800;font-size:15px}
+  .ik-header .ik-title{font-weight:800;font-size:15.5px;letter-spacing:.3px;white-space:nowrap}
+  .ik-header .ik-sub{font-size:11px;color:#b9c6d8;letter-spacing:.6px;text-transform:uppercase}
+  .ik-burger{display:none;background:transparent;border:0;color:#fff;cursor:pointer;padding:6px;font-size:20px;line-height:1}
+  .ik-layout{display:flex;min-height:calc(100vh - 66px);align-items:stretch}
+  .ik-sidebar{width:248px;flex:0 0 248px;background:#fff;border-right:1px solid #e4e9f0;padding:18px 14px;position:sticky;top:66px;height:calc(100vh - 66px);overflow:auto}
+  .ik-sidebar .navlabel{font-size:10.5px;letter-spacing:1.2px;color:#6b7a90;font-weight:700;margin:6px 10px 8px}
+  .ik-sidebar a.navitem{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;color:#3d4d61;font-weight:600;font-size:13.5px;margin-bottom:5px;transition:.16s;border:1px solid transparent;text-decoration:none}
+  .ik-sidebar a.navitem svg{width:18px;height:18px;stroke:#8796aa;transition:.16s;flex:0 0 auto}
+  .ik-sidebar a.navitem:hover{background:#F4F6F9;color:#0F2340}
+  .ik-sidebar a.navitem:hover svg{stroke:#0F2340}
+  .ik-sidebar a.navitem.active{background:linear-gradient(180deg,#0F2340 0%,#16304f 100%);color:#fff}
+  .ik-sidebar a.navitem.active svg{stroke:#C5A880}
+  .ik-main{flex:1;min-width:0;padding:24px 26px 44px}
+  .ik-scrim{position:fixed;inset:0;background:rgba(15,35,64,.45);z-index:95;display:none}
+  .ik-scrim.open{display:block}
+  @media(max-width:900px){
+    .ik-burger{display:block}
+    .ik-sidebar{position:fixed;left:0;top:66px;bottom:0;height:auto;z-index:100;transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+    .ik-sidebar.open{transform:none}
+  }
 </style>
 </head>
 <body>
 
-<button class="hamburger" id="hamburger" aria-label="Menu">&#9776;</button>
-<div class="scrim" id="scrim"></div>
-<aside class="sidebar" id="sidebar">
-  <div class="sb-brand">IRINGKAWAL BPK 2026</div>
-  <div class="navlabel">UTAMA</div>
-  <a href="/app"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></a>
-  <a href="/app#senarai"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Senarai Tahanan</span></a>
-  <a href="/app#laporan"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/></svg><span>Laporan PDF</span></a>
-  <a href="/app#reman"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 19V5M4 19h16"/><path d="M8 19v-6M12 19V9M16 19v-9"/></svg><span>Analitik Reman</span></a>
-  <div class="navlabel">REMAN 35</div>
-  <a href="/app#cetak"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg><span>Cetak Reman 35</span></a>
-  <a href="/app#ptu"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/></svg><span>Perintah Tahan Usir</span></a>
-  <div class="navlabel">PENTADBIRAN</div>
-  <a href="/app#pengguna"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M17 8a3 3 0 010 6"/></svg><span>Pengguna</span></a>
-  <div class="navlabel">MODUL AI</div>
-  <a href="/engine"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg><span>UC-2 &middot; Sokongan Keputusan</span></a>
-  <a href="/uc3"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-5 3 3 4-6"/></svg><span>UC-3 &middot; Unjuran Tahanan</span></a>
-  <a href="/uc4" class="active"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/></svg><span>UC-4 &middot; Laporan AI</span></a>
-</aside>
-
-<header class="topbar">
-  <div class="tb-inner">
-    <div class="crest">UC4</div>
-    <div>
-      <div class="brand-t">AI Insight &amp; Automated Report Generator</div>
-      <div class="brand-s">IKAWAL SmartDepot · Laporan Bulanan &amp; Infografik · BPK 2026</div>
-    </div>
-    <div class="tb-right">
-      <span class="badge b-ok" id="userBadge">{{ user.name }} ({{ user.role }})</span>
-      <a class="btn btn-ghost" href="/">← Dashboard Utama</a>
-      <a class="btn btn-ghost" href="/app">app.html</a>
-    </div>
+<header class="ik-header">
+  <button class="ik-burger" id="hamburger" aria-label="Menu">&#9776;</button>
+  <div style="display:flex;align-items:center;gap:12px;min-width:0">
+    <div class="ik-mark">IB</div>
+    <div><div class="ik-title">IRINGKAWAL BPK 2026</div><div class="ik-sub">AI Insight &amp; Laporan Bulanan</div></div>
   </div>
+  <div style="margin-left:auto"><span class="badge b-ok" id="userBadge">{{ user.name }} ({{ user.role }})</span></div>
 </header>
+<div class="ik-layout">
+<div class="ik-scrim" id="scrim"></div>
+<aside class="ik-sidebar" id="sidebar">
+  <div class="navlabel">UTAMA</div>
+  <a class="navitem" href="/app"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></a>
+  <a class="navitem" href="/app#senarai"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Senarai Tahanan</span></a>
+  <a class="navitem" href="/app#laporan"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/></svg><span>Laporan PDF</span></a>
+  <a class="navitem" href="/app#reman"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 19V5M4 19h16"/><path d="M8 19v-6M12 19V9M16 19v-9"/></svg><span>Analitik Reman</span></a>
+  <div class="navlabel">REMAN 35</div>
+  <a class="navitem" href="/app#cetak"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg><span>Cetak Reman 35</span></a>
+  <a class="navitem" href="/app#ptu"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/></svg><span>Perintah Tahan Usir</span></a>
+  <div class="navlabel">PENTADBIRAN</div>
+  <a class="navitem" href="/app#pengguna"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M17 8a3 3 0 010 6"/></svg><span>Pengguna</span></a>
+  <div class="navlabel">MODUL AI</div>
+  <a class="navitem" href="/engine"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg><span>UC-2 &middot; Sokongan Keputusan</span></a>
+  <a class="navitem" href="/uc3"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-5 3 3 4-6"/></svg><span>UC-3 &middot; Unjuran Tahanan</span></a>
+  <a class="navitem active" href="/uc4"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/></svg><span>UC-4 &middot; Laporan AI</span></a>
+</aside>
+<main class="ik-main">
 
 <div class="wrap">
   <!-- Controls -->
@@ -210,6 +212,8 @@
 </div>
 
 <div class="toast" id="toast"></div>
+</main>
+</div>
 
 <script>
 const CAN_EDIT = {{ 'true' if user.can.edit else 'false' }};

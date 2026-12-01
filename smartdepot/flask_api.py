@@ -128,30 +128,52 @@ def api_forecast_dashboard():
 
 
 _NAV_CSS = """
- .hamburger{position:fixed;top:14px;left:14px;z-index:90;background:var(--navy,#0F2340);color:#fff;border:0;border-radius:10px;width:44px;height:44px;font-size:20px;cursor:pointer;box-shadow:0 6px 16px rgba(15,35,64,.25)}
- .sidebar{position:fixed;left:0;top:0;bottom:0;width:252px;background:var(--navy,#0F2340);color:#fff;transform:translateX(-105%);transition:transform .22s ease;z-index:100;padding:16px;overflow:auto}
- .sidebar.open{transform:none}
- .sidebar .sb-brand{font-weight:800;margin:6px 10px 12px;color:#fff}
- .sidebar .navlabel{font-size:10.5px;letter-spacing:1.2px;color:#8ea2bd;font-weight:700;margin:14px 10px 8px}
- .sidebar a{display:flex;align-items:center;gap:11px;color:#cdd8e8;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600;font-size:14px;margin-bottom:3px}
- .sidebar a:hover{background:rgba(255,255,255,.08);color:#fff}
- .sidebar a.active{background:rgba(197,168,128,.2);color:#fff}
- .sidebar a svg{width:18px;height:18px;stroke:#8796aa;flex:0 0 auto}
- .sidebar a:hover svg{stroke:#fff}
- .sidebar a.active svg{stroke:#C5A880}
- .scrim{position:fixed;inset:0;background:rgba(15,35,64,.45);z-index:95;display:none}
- .scrim.open{display:block}
+ .ik-header{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#0F2340 0%,#16304f 100%);color:#fff;height:66px;display:flex;align-items:center;gap:14px;padding:0 20px;box-shadow:0 6px 22px rgba(15,35,64,.28)}
+ .ik-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#C5A880 0%,#e6dcc8 40%,#1d3c60 100%);opacity:.95}
+ .ik-header .ik-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#C5A880 0%,#b09563 100%);display:flex;align-items:center;justify-content:center;color:#0F2340;font-weight:800;font-size:15px;letter-spacing:-.5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+ .ik-header .ik-title{font-weight:800;font-size:15.5px;letter-spacing:.3px;white-space:nowrap}
+ .ik-header .ik-sub{font-size:11px;color:#b9c6d8;letter-spacing:.6px;text-transform:uppercase}
+ .ik-burger{display:none;background:transparent;border:0;color:#fff;cursor:pointer;padding:6px;font-size:20px;line-height:1}
+ .ik-layout{display:flex;min-height:calc(100vh - 66px);align-items:stretch}
+ .ik-sidebar{width:248px;flex:0 0 248px;background:#fff;border-right:1px solid #e4e9f0;padding:18px 14px;position:sticky;top:66px;height:calc(100vh - 66px);overflow:auto}
+ .ik-sidebar .navlabel{font-size:10.5px;letter-spacing:1.2px;color:#6b7a90;font-weight:700;margin:6px 10px 8px}
+ .ik-sidebar a.navitem{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;color:#3d4d61;font-weight:600;font-size:13.5px;margin-bottom:5px;transition:.16s;border:1px solid transparent;text-decoration:none}
+ .ik-sidebar a.navitem svg{width:18px;height:18px;stroke:#8796aa;transition:.16s;flex:0 0 auto}
+ .ik-sidebar a.navitem:hover{background:#F4F6F9;color:#0F2340}
+ .ik-sidebar a.navitem:hover svg{stroke:#0F2340}
+ .ik-sidebar a.navitem.active{background:linear-gradient(180deg,#0F2340 0%,#16304f 100%);color:#fff}
+ .ik-sidebar a.navitem.active svg{stroke:#C5A880}
+ .ik-main{flex:1;min-width:0;padding:24px 26px 44px}
+ .ik-scrim{position:fixed;inset:0;background:rgba(15,35,64,.45);z-index:95;display:none}
+ .ik-scrim.open{display:block}
+ @media(max-width:900px){
+   .ik-burger{display:block}
+   .ik-sidebar{position:fixed;left:0;top:66px;bottom:0;height:auto;z-index:100;transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+   .ik-sidebar.open{transform:none}
+ }
 """
 
 _NAV_JS = """<script>(function(){var b=document.getElementById('hamburger'),s=document.getElementById('sidebar'),sc=document.getElementById('scrim');
-function t(o){s.classList.toggle('open',o);sc.classList.toggle('open',o);}
+function t(o){if(s)s.classList.toggle('open',o);if(sc)sc.classList.toggle('open',o);}
 if(b){b.onclick=function(){t(!s.classList.contains('open'));};}
 if(sc){sc.onclick=function(){t(false);};}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){t(false);}});})();</script>"""
 
 
+def _hdr() -> str:
+    """Bar header — sama seperti hub (app.html)."""
+    return (
+        '<header class="ik-header">'
+        '<button class="ik-burger" id="hamburger" aria-label="Menu">\u2630</button>'
+        '<div style="display:flex;align-items:center;gap:12px;min-width:0">'
+        '<div class="ik-mark">IB</div>'
+        '<div><div class="ik-title">IRINGKAWAL BPK 2026</div>'
+        '<div class="ik-sub">Pengurusan Tahanan Imigresen</div></div></div></header>'
+    )
+
+
 def _nav(active: str = "") -> str:
-    """Hamburger + sidebar menu — sama seperti menu hub (app.html)."""
+    """Sidebar menu — sama seperti menu hub (app.html)."""
     ic = {
         "home": '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
         "list": '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
@@ -164,13 +186,11 @@ def _nav(active: str = "") -> str:
 
     def a(href, label, key, icon):
         cls = ' class="active"' if key == active else ""
-        return '<a href="%s"%s>%s<span>%s</span></a>' % (href, cls, icon, label)
+        return '<a class="navitem"%s href="%s">%s<span>%s</span></a>' % (cls, href, icon, label)
 
     return (
-        '<button class="hamburger" id="hamburger" aria-label="Menu">\u2630</button>'
-        '<div class="scrim" id="scrim"></div>'
-        '<aside class="sidebar" id="sidebar">'
-        '<div class="sb-brand">IRINGKAWAL BPK 2026</div>'
+        '<div class="ik-scrim" id="scrim"></div>'
+        '<aside class="ik-sidebar" id="sidebar">'
         '<div class="navlabel">UTAMA</div>'
         + a("/app", "Dashboard", "home", ic["home"])
         + a("/app#senarai", "Senarai Tahanan", "senarai", ic["list"])
@@ -236,8 +256,7 @@ def page():
         'a{color:var(--navy)}'
         + _NAV_CSS +
         '</style></head><body>'
-        + _nav("uc2") +
-        '<div class="wrap">'
+        + _hdr() + '<div class="ik-layout">' + _nav("uc2") + '<main class="ik-main">'
         '<div class="hero"><div class="eyebrow">UC-2 · E5–E7 · Sokongan Keputusan</div>'
         '<h1>Enjin SmartDepot</h1>'
         '<p>Reman + risiko + keputusan (UC-2) · ramalan (UC-3) · laporan (UC-4) — membaca pangkalan data '
@@ -251,7 +270,7 @@ def page():
         '<a href="/api/engine/worklist">worklist.json</a> · '
         '<a href="/api/engine/forecast">forecast.json</a> · '
         '<a href="/api/engine/report">report.json</a></p>'
-        '</div>' + _NAV_JS + '</body></html>'
+        '</main></div>' + _NAV_JS + '</body></html>'
     )
     return Response(html, mimetype="text/html")
 
@@ -346,7 +365,7 @@ def uc3_page():
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         '<title>DepotCast \u00b7 Unjuran Kemasukan Tahanan \u2014 SmartDepot</title>'
         '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>'
-        '<style>' + _UC3_CSS + _NAV_CSS + '</style></head><body>' + _nav("uc3") + '<div class="wrap-page">'
+        '<style>' + _UC3_CSS + _NAV_CSS + '</style></head><body>' + _hdr() + '<div class="ik-layout">' + _nav("uc3") + '<main class="ik-main"><div class="wrap-page">'
         '<header class="hero"><div class="brandrow">'
         '<div><p class="eyebrow">DepotCast · Use case 3 \u00b7 E8 \u00b7 UC-3</p>'
         '<h1>Unjuran Kemasukan Tahanan Di Depot</h1></div>'
@@ -371,7 +390,7 @@ def uc3_page():
         '</div>'
         '<script>var DATA = ' + payload + ';</script>'
         '<script>' + js + '</script>'
-        + _NAV_JS + '</body></html>'
+        + '</main></div>' + _NAV_JS + '</body></html>'
     )
     return Response(body, mimetype="text/html")
 
