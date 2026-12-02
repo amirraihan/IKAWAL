@@ -28,6 +28,17 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 _FORECAST_TTL = 600
 _FORECAST_CACHE: dict[Any, tuple[float, list]] = {}
 
+
+def clear_caches() -> None:
+    """Drop cached forecast/derived results.
+
+    Call this whenever the source ``records`` table changes (upload, add, edit,
+    delete) so the UC-2/3/4 pages reflect the new data immediately instead of
+    serving a snapshot up to ``_FORECAST_TTL`` seconds old.
+    """
+    _FORECAST_CACHE.clear()
+
+
 # Flask field -> engine canonical field
 FLASK_TO_ENGINE = {
     "nombor_reman": "no_reman",
@@ -149,7 +160,9 @@ def summary(db_path: str | Path | None = None, as_of: date | None = None) -> dic
     ov = kpis.overview_kpis(_frame(rows), as_of=as_of)
     risk = _counts(rows, "risk_label")
     status = _counts(rows, "status_reman")
-    return {"count": len(rows), "overview": ov, "by_risk": risk, "by_status": status}
+    invalid = sum(1 for r in rows if r.get("_issues"))
+    return {"count": len(rows), "overview": ov, "by_risk": risk,
+            "by_status": status, "invalid": invalid}
 
 
 def alerts(db_path: str | Path | None = None, as_of: date | None = None) -> list[dict[str, Any]]:

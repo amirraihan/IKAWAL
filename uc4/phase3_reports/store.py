@@ -72,6 +72,24 @@ def get_saved_report(month_ym: str, db_path: str | None = None) -> dict[str, Any
         conn.close()
 
 
+def clear_reports(db_path: str | None = None) -> int:
+    """Delete every saved UC-4 report (draft and released).
+
+    Called when the underlying dataset is replaced (e.g. a file upload), so the
+    Laporan AI page regenerates from the new records instead of returning a
+    saved draft from the previous dataset.
+    """
+    if not os.path.exists(db_path or DEFAULT_DB_PATH):
+        return 0
+    conn = _connect(db_path)
+    try:
+        cur = conn.execute("DELETE FROM uc4_reports")
+        conn.commit()
+        return cur.rowcount
+    finally:
+        conn.close()
+
+
 def list_saved_statuses(db_path: str | None = None) -> dict[str, dict[str, str]]:
     if not os.path.exists(db_path or DEFAULT_DB_PATH):
         return {}

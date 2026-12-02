@@ -155,20 +155,20 @@
 
     <h2>Kadar risiko hari ini</h2>
     <div class="kpis">
-      <div class="kpi"><b>Jumlah kes</b><span class="v">2,115</span></div>
-      <div class="kpi"><b>Kes terbuka</b><span class="v" style="color:var(--brand)">4</span></div>
-      <div class="kpi"><b>Tertunggak</b><span class="v" style="color:var(--high)">4</span></div>
-      <div class="kpi"><b>Rekod tidak sah</b><span class="v" style="color:var(--muted)">42</span></div>
+      <div class="kpi"><b>Jumlah kes</b><span class="v" id="kpiTotal">-</span></div>
+      <div class="kpi"><b>Kes terbuka</b><span class="v" id="kpiOpen" style="color:var(--brand)">-</span></div>
+      <div class="kpi"><b>Tertunggak</b><span class="v" id="kpiOverdue" style="color:var(--high)">-</span></div>
+      <div class="kpi"><b>Rekod tidak sah</b><span class="v" id="kpiInvalid" style="color:var(--muted)">-</span></div>
     </div>
 
     <h2>Taburan keutamaan</h2>
     <p class="lead">Majoriti kes sudah selesai (tindakan muktamad); hanya 30 kes kekal dalam jalur yang perlu perhatian.</p>
     <div class="bars">
-      <div class="bar"><span class="lab" style="color:var(--crit)">Kritikal</span><div class="track"><div class="fill c-crit" style="width:0.1%"></div></div><span class="cnt">0</span></div>
-      <div class="bar"><span class="lab" style="color:var(--high)">Tinggi</span><div class="track"><div class="fill c-high" style="width:2%"></div></div><span class="cnt">4</span></div>
-      <div class="bar"><span class="lab" style="color:var(--med)">Sederhana</span><div class="track"><div class="fill c-med" style="width:12%"></div></div><span class="cnt">26</span></div>
-      <div class="bar"><span class="lab" style="color:#5f6b80">Rendah</span><div class="track"><div class="fill c-low" style="width:100%"></div></div><span class="cnt">2,043</span></div>
-      <div class="bar"><span class="lab" style="color:#8a93a3">Tidak sah</span><div class="track"><div class="fill c-bad" style="width:6%"></div></div><span class="cnt">42</span></div>
+      <div class="bar"><span class="lab" style="color:var(--crit)">Kritikal</span><div class="track"><div class="fill c-crit" id="barCritFill" style="width:0.1%"></div></div><span class="cnt" id="barCritCnt">0</span></div>
+      <div class="bar"><span class="lab" style="color:var(--high)">Tinggi</span><div class="track"><div class="fill c-high" id="barTinggiFill" style="width:2%"></div></div><span class="cnt" id="barTinggiCnt">0</span></div>
+      <div class="bar"><span class="lab" style="color:var(--med)">Sederhana</span><div class="track"><div class="fill c-med" id="barSederhanaFill" style="width:12%"></div></div><span class="cnt" id="barSederhanaCnt">0</span></div>
+      <div class="bar"><span class="lab" style="color:#5f6b80">Rendah</span><div class="track"><div class="fill c-low" id="barRendahFill" style="width:100%"></div></div><span class="cnt" id="barRendahCnt">0</span></div>
+      <div class="bar"><span class="lab" style="color:#8a93a3">Tidak sah</span><div class="track"><div class="fill c-bad" id="barBadFill" style="width:6%"></div></div><span class="cnt" id="barBadCnt">0</span></div>
     </div>
 
     <h2>Rantaian tiga langkah</h2>
@@ -218,7 +218,7 @@
     <p class="lead" style="margin-top:8px">Skor dihadkan pada 100. Jantina, bangsa dan warganegara <b>tidak</b> menjadi faktor.</p>
 
     <div class="foot">
-      <span>Data setakat 2026-11-27</span>
+      <span id="dataAsOf">Data setakat -</span>
     </div>
   </div>
 </div>
@@ -251,6 +251,36 @@
   var ll=document.getElementById('wlLabel'); if(ll) ll.addEventListener('change',load);
   var ld=document.getElementById('wlDepot'); if(ld) ld.addEventListener('change',load);
   load();
+})();
+</script>
+<script>
+(function(){
+  function n(x){return (x==null?0:Number(x)).toLocaleString('en-MY');}
+  fetch('/api/engine/summary',{headers:{Accept:'application/json'}})
+    .then(function(r){ if(r.status===401){return null;} return r.json(); })
+    .then(function(s){
+      if(!s) return;
+      var ov=s.overview||{}, br=s.by_risk||{};
+      var set=function(id,v){var el=document.getElementById(id); if(el) el.textContent=n(v);};
+      set('kpiTotal',s.count);
+      set('kpiOpen',ov.reman_aktif);
+      set('kpiOverdue',ov.tertunggak);
+      set('kpiInvalid',s.invalid);
+      var rows=[['barCrit',br['Kritikal']],['barTinggi',br['Tinggi']],
+                ['barSederhana',br['Sederhana']],['barRendah',br['Rendah']],
+                ['barBad',s.invalid]];
+      var max=1;
+      rows.forEach(function(r){ max=Math.max(max, Number(r[1])||0); });
+      rows.forEach(function(r){
+        var v=Number(r[1])||0;
+        var f=document.getElementById(r[0]+'Fill'), c=document.getElementById(r[0]+'Cnt');
+        if(f) f.style.width=Math.round(100*v/max)+'%';
+        if(c) c.textContent=n(v);
+      });
+      var d=document.getElementById('dataAsOf');
+      if(d) d.textContent='Data setakat '+new Date().toLocaleDateString('en-MY');
+    })
+    .catch(function(){});
 })();
 </script>
 </body>

@@ -1186,6 +1186,7 @@ def api_create_record():
     rec["id"] = "r" + uuid.uuid4().hex[:10]
     _insert_record(get_db(), rec)
     get_db().commit()
+    _invalidate_derived_caches()
     audit("Tambah rekod", rec["nama"])
     return jsonify({"ok": True, "id": rec["id"]})
 
@@ -1211,6 +1212,7 @@ def api_update_record(rid):
     values = [rec[f] for f in REC_FIELDS] + [now_ts(), rid]
     db.execute(f"UPDATE records SET {sets}, updated_at=? WHERE id=?", values)
     db.commit()
+    _invalidate_derived_caches()
     audit("Edit rekod", rec["nama"])
     return jsonify({"ok": True})
 
@@ -1226,6 +1228,7 @@ def api_delete_record(rid):
         return jsonify({"error": "Rekod tidak dijumpai."}), 404
     db.execute("DELETE FROM records WHERE id=?", (rid,))
     db.commit()
+    _invalidate_derived_caches()
     audit("Padam rekod", row["nama"])
     return jsonify({"ok": True})
 
@@ -1238,6 +1241,7 @@ def api_clear_records():
     db = get_db()
     db.execute("DELETE FROM records")
     db.commit()
+    _invalidate_derived_caches()
     audit("Padam semua data", "")
     return jsonify({"ok": True})
 
@@ -1295,6 +1299,28 @@ def parse_csv_bytes(data: bytes):
     return [row for row in csv.reader(io.StringIO(text), delimiter=delim)]
 
 
+def _invalidate_derived_caches() -> None:
+    """Reset UC-2/3/4 derived state after the ``records`` table changes.
+
+    The Dashboard/Senarai/Analitik read the DB directly, but the AI pages cache
+    forecasts in memory and persist saved UC-4 reports. Without this the
+    Sokongan Keputusan / Unjuran Tahanan / Laporan AI pages keep showing a
+    snapshot of the pre-change data.
+    """
+    try:
+        from ikawal.bridge import clear_caches
+
+        clear_caches()
+    except Exception:  # noqa: BLE001  (engines are optional)
+        pass
+    try:
+        from uc4.phase3_reports.store import clear_reports
+
+        clear_reports(DB_PATH)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 @app.route("/api/import", methods=["POST"])
 @login_required
 def api_import():
@@ -1327,6 +1353,7 @@ def api_import():
         rec["id"] = "r" + uuid.uuid4().hex[:10]
         _insert_record(db, rec)
     db.commit()
+    _invalidate_derived_caches()
     audit("Muat naik fail", f"{up.filename} \u00b7 {len(records)} rekod")
     return jsonify({"ok": True, "count": len(records), "report": report})
 
