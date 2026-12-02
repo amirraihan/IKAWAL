@@ -225,62 +225,45 @@
 </main>
 </div>
 <script>(function(){var b=document.getElementById('hamburger'),s=document.getElementById('sidebar'),sc=document.getElementById('scrim');function t(o){if(s)s.classList.toggle('open',o);if(sc)sc.classList.toggle('open',o);}if(b){b.onclick=function(){t(!s.classList.contains('open'));};}if(sc){sc.onclick=function(){t(false);};}document.addEventListener('keydown',function(e){if(e.key==='Escape'){t(false);}});})();</script>
+<script src="/static/ai_engine.js"></script>
 <script>
 (function(){
   var tb=document.querySelector('#wlTable tbody'); if(!tb) return;
   function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
   function pill(l){return l?'<span class="pill '+esc(l)+'">'+esc(l)+'</span>':'-';}
-  var depPopulated=false;
-  function load(){
-    tb.innerHTML='<tr><td colspan="5">Memuatkan&hellip;</td></tr>';
-    fetch('/api/engine/worklist',{headers:{Accept:'application/json'}})
-      .then(function(r){ if(r.status===401){location.href='/login';throw 0;} return r.json(); })
-      .then(function(items){
-        if(!Array.isArray(items)) items=items.items||items.worklist||[];
-        if(!depPopulated){ var dep=document.getElementById('wlDepot'), seen={};
-          if(dep){ items.forEach(function(x){ if(x.depot&&!seen[x.depot]){seen[x.depot]=1;var o=document.createElement('option');o.value=x.depot;o.textContent=x.depot;dep.appendChild(o);} }); }
-          depPopulated=true; }
-        var le=document.getElementById('wlLabel'), de=document.getElementById('wlDepot');
-        var lab=le?le.value:'', dp=de?de.value:'';
-        var rows=items.filter(function(x){return (!lab||x.risk_label===lab)&&(!dp||x.depot===dp);});
-        tb.innerHTML=rows.map(function(x){return '<tr><td>'+esc(x.no_reman||'-')+'</td><td>'+esc(x.depot||'-')+'</td><td>'+pill(x.risk_label)+'</td><td>'+esc(x.risk_score==null?'-':x.risk_score)+'</td><td>'+esc(x.recommended_action||'-')+'</td></tr>';}).join('')||'<tr><td colspan="5">Tiada kes.</td></tr>';
-      })
-      .catch(function(){ tb.innerHTML='<tr><td colspan="5">Ralat memuatkan senarai.</td></tr>'; });
-  }
-  var rb=document.getElementById('wlRefresh'); if(rb) rb.addEventListener('click',load);
-  var ll=document.getElementById('wlLabel'); if(ll) ll.addEventListener('change',load);
-  var ld=document.getElementById('wlDepot'); if(ld) ld.addEventListener('change',load);
-  load();
-})();
-</script>
-<script>
-(function(){
   function n(x){return (x==null?0:Number(x)).toLocaleString('en-MY');}
-  fetch('/api/engine/summary',{headers:{Accept:'application/json'}})
-    .then(function(r){ if(r.status===401){return null;} return r.json(); })
-    .then(function(s){
-      if(!s) return;
-      var ov=s.overview||{}, br=s.by_risk||{};
-      var set=function(id,v){var el=document.getElementById(id); if(el) el.textContent=n(v);};
-      set('kpiTotal',s.count);
-      set('kpiOpen',ov.reman_aktif);
-      set('kpiOverdue',ov.tertunggak);
-      set('kpiInvalid',s.invalid);
-      var rows=[['barCrit',br['Kritikal']],['barTinggi',br['Tinggi']],
-                ['barSederhana',br['Sederhana']],['barRendah',br['Rendah']],
-                ['barBad',s.invalid]];
-      var max=1;
-      rows.forEach(function(r){ max=Math.max(max, Number(r[1])||0); });
-      rows.forEach(function(r){
-        var v=Number(r[1])||0;
-        var f=document.getElementById(r[0]+'Fill'), c=document.getElementById(r[0]+'Cnt');
-        if(f) f.style.width=Math.round(100*v/max)+'%';
-        if(c) c.textContent=n(v);
-      });
-      var d=document.getElementById('dataAsOf');
-      if(d) d.textContent='Data setakat '+new Date().toLocaleDateString('en-MY');
-    })
-    .catch(function(){});
+
+  var recs = (window.IKAWAL_AI && window.IKAWAL_AI.readRecords()) || null;
+  if(!recs || !recs.length){
+    tb.innerHTML='<tr><td colspan="5">Tiada data. Buka <a href="/app">Dashboard</a> dan muat naik fail dahulu (data dibaca dari browser).</td></tr>';
+    var dz=document.getElementById('dataAsOf'); if(dz) dz.textContent='Tiada data browser';
+    return;
+  }
+
+  // --- KPI tiles + taburan keutamaan (kira dalam browser) ---
+  var s = window.IKAWAL_AI.summary(recs);
+  var ov = s.overview || {}, br = s.by_risk || {};
+  var set=function(id,v){var el=document.getElementById(id); if(el) el.textContent=n(v);};
+  set('kpiTotal', s.count); set('kpiOpen', ov.reman_aktif); set('kpiOverdue', ov.tertunggak); set('kpiInvalid', s.invalid);
+  var rows=[['barCrit',br['Kritikal']],['barTinggi',br['Tinggi']],['barSederhana',br['Sederhana']],['barRendah',br['Rendah']],['barBad',s.invalid]];
+  var max=1; rows.forEach(function(r){ max=Math.max(max, Number(r[1])||0); });
+  rows.forEach(function(r){ var v=Number(r[1])||0; var f=document.getElementById(r[0]+'Fill'), c=document.getElementById(r[0]+'Cnt'); if(f) f.style.width=Math.round(100*v/max)+'%'; if(c) c.textContent=n(v); });
+  var dAsOf=document.getElementById('dataAsOf'); if(dAsOf) dAsOf.textContent='Data setakat '+new Date().toLocaleDateString('en-MY');
+
+  // --- Senarai keutamaan (worklist) ---
+  var items = window.IKAWAL_AI.worklist(recs, 100);
+  var dep=document.getElementById('wlDepot'), seen={};
+  if(dep){ items.forEach(function(x){ if(x.depot && !seen[x.depot]){seen[x.depot]=1;var o=document.createElement('option');o.value=x.depot;o.textContent=x.depot;dep.appendChild(o);} }); }
+  function render(){
+    var le=document.getElementById('wlLabel'), de=document.getElementById('wlDepot');
+    var lab=le?le.value:'', dp=de?de.value:'';
+    var list=items.filter(function(x){return (!lab||x.risk_label===lab)&&(!dp||x.depot===dp);});
+    tb.innerHTML=list.map(function(x){return '<tr><td>'+esc(x.no_reman||'-')+'</td><td>'+esc(x.depot||'-')+'</td><td>'+pill(x.risk_label)+'</td><td>'+esc(x.risk_score==null?'-':x.risk_score)+'</td><td>'+esc(x.recommended_action||'-')+'</td></tr>';}).join('')||'<tr><td colspan="5">Tiada kes.</td></tr>';
+  }
+  var rb=document.getElementById('wlRefresh'); if(rb) rb.addEventListener('click',render);
+  var ll=document.getElementById('wlLabel'); if(ll) ll.addEventListener('change',render);
+  var ld=document.getElementById('wlDepot'); if(ld) ld.addEventListener('change',render);
+  render();
 })();
 </script>
 </body>

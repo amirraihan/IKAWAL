@@ -325,7 +325,7 @@ _UC3_CSS = """
 
 _UC3_JS = """(function(){
   var PAL=["#C5A880","#C5A880","#b09563","#C5A880","#b8860b","#C5A880"];
-  var state={horizon:__H__,depot:"ALL",band:true,from:"",to:"",data:DATA,charts:{}};
+  var state={horizon:__H__,depot:"ALL",band:true,from:"",to:"",data:{depots:[],capacity:[],warnings:[],total_headcount:0},charts:{}};
   function $(id){return document.getElementById(id);}
   function esc(s){return String(s==null?"":s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
   function num(n){return (n==null||n==="")?"-":Number(n).toLocaleString("en-MY");}
@@ -343,33 +343,31 @@ _UC3_JS = """(function(){
   function cycleDepot(){var k=depotKeys();var i=k.indexOf(state.depot);state.depot=k[(i+1)%k.length];var s=$("fDepot");if(s)s.value=state.depot;renderAll();}
   function ftab(d){var rows=(d.forecast||[]).map(function(f){return '<tr><td>'+esc(f.week)+'</td><td class="n">'+num0(f.yhat)+' <span class="unit">orang</span></td></tr>';}).join("");return '<table class="ftab"><thead><tr><th>Minggu</th><th class="n">Unjuran</th></tr></thead><tbody>'+(rows||'<tr><td colspan="2">-</td></tr>')+'</tbody></table>';}
   function buildMonthlyChart(el,d,i){var MN=["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogo","Sep","Okt","Nov","Dis"];var yr=((d.monthly&&d.monthly.length)?d.monthly[d.monthly.length-1].month.slice(0,4):((d.forecast&&d.forecast.length)?d.forecast[0].week.slice(0,4):"2026"));var labels=MN.map(function(m){return m;});var act=new Array(12).fill(null);(d.monthly||[]).forEach(function(x){var mi=parseInt(x.month.slice(5,7),10)-1;if(mi>=0&&mi<12)act[mi]=x.n;});var bym={};(d.forecast||[]).forEach(function(f){var k=f.week.slice(0,7);bym[k]=(bym[k]||0)+f.yhat;});var fc=new Array(12).fill(null);Object.keys(bym).forEach(function(k){var mi=parseInt(k.slice(5,7),10)-1;if(mi>=0&&mi<12)fc[mi]=Math.round(bym[k]);});return new Chart(el.getContext("2d"),{type:"line",data:{labels:labels,datasets:[{label:"Sebenar",data:act,borderColor:"#1b2a3d",backgroundColor:"transparent",tension:.3,borderWidth:2,pointRadius:2,spanGaps:true},{label:"Unjuran",data:fc,borderColor:PAL[i%PAL.length],backgroundColor:"transparent",borderDash:[6,4],tension:.3,borderWidth:2.5,pointRadius:3,spanGaps:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{boxWidth:12}},tooltip:{callbacks:{label:function(c){return c.dataset.label+": "+(c.parsed.y==null?"-":c.parsed.y+" orang");}}}},scales:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:"#EEF3FA"}},x:{grid:{display:false}}}}});}
-  function fetchData(){var st=$("status");if(st)st.textContent="memuat\\u2026";fetch("/api/engine/forecast/dashboard?horizon="+state.horizon+(state.from?("&from="+encodeURIComponent(state.from)):"")+(state.to?("&to="+encodeURIComponent(state.to)):""),{headers:{Accept:"application/json"}}).then(function(r){if(r.status===401){location.href="/login";throw new Error("auth");}return r.json();}).then(function(j){state.data=j;if(st)st.textContent="dikemas kini "+new Date().toLocaleTimeString("en-MY");depotOptions();renderAll();}).catch(function(){if(st)st.textContent="ralat memuat";});}
+  function fetchData(){var st=$("status");var recs=(window.IKAWAL_AI&&window.IKAWAL_AI.readRecords())||null;if(!recs||!recs.length){state.data={depots:[],capacity:[],warnings:[],total_headcount:0};depotOptions();renderAll();if(st)st.textContent="Tiada data browser \\u2014 buka Dashboard & muat naik fail";return;}state.data=window.IKAWAL_AI.forecastDashboard(recs);if(st)st.textContent="dikemas kini "+new Date().toLocaleTimeString("en-MY");depotOptions();renderAll();}
   // exportCsv() removed var rows=[["depot","week","yhat","yhat_lo","yhat_hi"]];(state.data.depots||[]).forEach(function(d){(d.forecast||[]).forEach(function(f){rows.push([d.depot,f.week,f.yhat,f.lo,f.hi]);});});var csv=rows.map(function(r){return r.join(",");}).join("\\n");var blob=new Blob([csv],{type:"text/csv;charset=utf-8"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="uc3-unjuran"+(state.from?("-"+state.from):"")+(state.to?("_"+state.to):"")+".csv";document.body.appendChild(a);a.click();a.remove();}
   $("fDepot").addEventListener("change",function(e){state.depot=e.target.value;renderAll();});
   $("fFrom").addEventListener("change",function(e){state.from=e.target.value||"";fetchData();});
   $("fTo").addEventListener("change",function(e){state.to=e.target.value||"";fetchData();});
   $("btnReload").addEventListener("click",fetchData);
   $("btnReset").addEventListener("click",function(){state.depot="ALL";state.from="";state.to="";state.band=true;$("fDepot").value="ALL";$("fFrom").value="";$("fTo").value="";renderAll();fetchData();});
-  depotOptions();renderAll();
+  depotOptions();fetchData();
 })();"""
 
 
 @engine_bp.get("/uc3")
 def uc3_page():
-    """UC-3 dashboard: interactive depot population / intake forecasting."""
-    import json as _json
+    """UC-3 dashboard: depot forecasting.
 
-    data = bridge.forecast_dashboard(_db_path())
-    depots = data.get("depots", [])
-    payload = _json.dumps(data, ensure_ascii=False)
-    init_h = len(depots[0]["forecast"]) if depots and depots[0].get("forecast") else 8
-
-    js = _UC3_JS.replace("__H__", str(init_h))
+    The engines run in the browser from the data loaded by the Dashboard
+    (localStorage), so this page no longer reads SQLite or embeds server data.
+    """
+    js = _UC3_JS.replace("__H__", "4")
     body = (
         '<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         '<title>DepotCast \u00b7 Unjuran Kemasukan Tahanan \u2014 IKAWAL</title>'
         '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>'
+        '<script src="/static/ai_engine.js"></script>'
         '<style>' + _UC3_CSS + _NAV_CSS + '</style></head><body>' + _hdr() + '<div class="ik-layout">' + _nav("uc3") + '<main class="ik-main"><div class="wrap-page">'
         '<div class="controls">'
         '<label>Depot <select id="fDepot"></select></label>'
@@ -383,7 +381,6 @@ def uc3_page():
         '<th>Penggunaan</th><th class="n">%</th></tr></thead><tbody id="capBody"></tbody></table></section>'
         '<div id="cards"></div>'
         '</div>'
-        '<script>var DATA = ' + payload + ';</script>'
         '<script>' + js + '</script>'
         + '</main></div>' + _NAV_JS + '</body></html>'
     )

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>UC-4 · AI Insight &amp; Laporan Bulanan — IKAWAL BPK 2026</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="/static/ai_engine.js"></script>
 <style>
   :root{
     --navy:#0F2340; --navy2:#16304f; --teal:#C5A880; --teal2:#b09563;
@@ -217,12 +218,7 @@ function toast(msg){
   clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 3200);
 }
 
-async function api(url, opts = {}){
-  const res = await fetch(url, opts);
-  const data = await res.json();
-  if(!res.ok) throw new Error(data.error || "Ralat pelayan");
-  return data;
-}
+function hasData(){ return !!(window.IKAWAL_AI && window.IKAWAL_AI.readRecords()); }
 
 function renderReport(rep){
   CURRENT_REPORT = rep;
@@ -339,67 +335,62 @@ function renderAdapters(payload){
     </table>`;
 }
 
-async function loadMonthsAndInit(){
-  const info = await api("/api/uc4/months");
+function loadMonthsAndInit(){
+  const recs = window.IKAWAL_AI ? window.IKAWAL_AI.readRecords() : null;
   const sel = $("monthSel");
-  sel.innerHTML = (info.months || []).slice().reverse().map(m => {
-    const st = (info.saved || {})[m];
-    const tag = st ? (st.status === "released" ? " [DISAHKAN]" : " [DRAF]") : "";
-    return `<option value="${esc(m)}">${esc(m + tag)}</option>`;
-  }).join("");
-  if(info.default_month) sel.value = info.default_month;
-  await loadMonthReport();
+  if(!recs || !recs.length){
+    sel.innerHTML = "";
+    $("metaLine").textContent = "Tiada data browser. Buka Dashboard dan muat naik fail dahulu (data dibaca dari browser).";
+    $("narrText").value = "";
+    toast("Tiada data browser — buka Dashboard & muat naik fail.");
+    return;
+  }
+  const months = window.IKAWAL_AI.availableMonths(recs);
+  sel.innerHTML = months.slice().reverse().map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+  if(months.length) sel.value = months[months.length - 1];
+  loadMonthReport();
 }
 
-async function loadMonthReport(){
+function loadMonthReport(){
   const m = $("monthSel").value;
-  const data = await api("/api/uc4/report?month=" + encodeURIComponent(m));
-  renderReport(data.report);
+  const recs = window.IKAWAL_AI ? window.IKAWAL_AI.readRecords() : null;
+  if(!recs || !recs.length){ toast("Tiada data browser."); return; }
+  try{ renderReport(window.IKAWAL_AI.monthly(recs, m)); }
+  catch(e){ toast(e.message); }
 }
 
 $("monthSel").onchange = loadMonthReport;
 
-$("btnGen").onclick = async () => {
-  try{
-    const data = await api("/api/uc4/generate", {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ month: $("monthSel").value, mode: $("modeSel").value }),
-    });
-    renderReport(data.report);
-    toast("KPI & AI Insight dijana semula untuk " + data.report.month_label);
-  }catch(e){ toast(e.message); }
+$("btnGen").onclick = () => { loadMonthReport(); toast("KPI & naratif dikira semula dalam browser."); };
+
+$("btnSaveNarr").onclick = () => {
+  if(CURRENT_REPORT){ CURRENT_REPORT.narrative_text = $("narrText").value; }
+  toast("Suntingan naratif disimpan (sesi browser sahaja).");
 };
 
-$("btnSaveNarr").onclick = async () => {
-  try{
-    const data = await api("/api/uc4/narrative", {
-      method:"PUT", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ month: $("monthSel").value, narrative_text: $("narrText").value }),
-    });
-    renderReport(data.report);
-    toast("Suntingan naratif disimpan sebagai draf.");
-  }catch(e){ toast(e.message); }
+$("btnRelease").onclick = () => {
+  if(CURRENT_REPORT){
+    CURRENT_REPORT.status = "released";
+    CURRENT_REPORT.reviewed_by = "(browser)";
+    CURRENT_REPORT.reviewed_at = new Date().toLocaleString("en-MY");
+    renderReport(CURRENT_REPORT);
+  }
+  toast("Laporan ditanda disahkan (sesi browser sahaja).");
 };
 
-$("btnRelease").onclick = async () => {
-  try{
-    const data = await api("/api/uc4/release", {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ month: $("monthSel").value }),
-    });
-    renderReport(data.report);
-    toast("Laporan berjaya disahkan (Released)!");
-  }catch(e){ toast(e.message); }
-};
-
-$("btnPdf").onclick = () => {
-  window.location = "/api/uc4/export/pdf?month=" + encodeURIComponent($("monthSel").value);
-};
+$("btnPdf").onclick = () => window.print();
 $("btnXlsx").onclick = () => {
-  window.location = "/api/uc4/export/xlsx?month=" + encodeURIComponent($("monthSel").value);
+  if(!CURRENT_REPORT) return;
+  const k = CURRENT_REPORT.kpi_payload.kpis;
+  const rows = [["Metrik","Nilai"],["Bulan",CURRENT_REPORT.month_label],["Jumlah Reman",k.total_reman],["Aktif",k.aktif],["Bebas",k.bebas],["Mendesak<=3h/Tertunggak",k.urgent_atau_tertunggak],["Tempoh>14 hari",k.tempoh_lebih_14_hari],["Pegawai aktif",k.pegawai.jumlah_pegawai_aktif]];
+  const csv = rows.map(r => r.join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+  a.download = "IKAWAL_UC4_" + CURRENT_REPORT.month + ".csv";
+  document.body.appendChild(a); a.click(); a.remove();
 };
 
-loadMonthsAndInit().catch(e => toast(e.message));
+loadMonthsAndInit();
 </script>
 <script>(function(){var b=document.getElementById('hamburger'),s=document.getElementById('sidebar'),sc=document.getElementById('scrim');function t(o){s.classList.toggle('open',o);sc.classList.toggle('open',o);}if(b){b.onclick=function(){t(!s.classList.contains('open'));};}if(sc){sc.onclick=function(){t(false);};}document.addEventListener('keydown',function(e){if(e.key==='Escape')t(false);});})();</script>
 </body>

@@ -1284,6 +1284,7 @@ function logout(){
 function startApp(){
   document.getElementById('loginScreen').style.display='none';
   document.getElementById('appShell').style.display='block';
+  saveData(); // sentiasa simpan data semasa supaya Modul AI (halaman lain) boleh baca localStorage
   // set semula penapis laporan bagi setiap sesi baru (elak bocor antara peranan)
   Object.keys(laporanFilter).forEach(k=> laporanFilter[k]='');
   // header
