@@ -62,65 +62,10 @@ def ask(label, default='', validator=None):
 
 
 def key(label, existing=''):
-    print('Type or paste the value; characters will appear as * marks.')
-    while True:
-        prompt = label + (' (Enter keeps the saved key)' if existing else '')
-        value = masked_input(prompt).strip()
-        if not value and existing:
-            print('Saved key kept; the key remains hidden.')
-            return existing
-        if not value:
-            print('No key was received. Paste your LiteLLM key and press Enter.')
-            continue
-        if any(c.isspace() for c in value):
-            print("The pasted value contains spaces. Paste only the secret, without a 'Bearer ' prefix, then press Enter.")
-            continue
-        print(f'Secret received ({len(value)} characters, hidden).')
-        return value
-
-
-def masked_input(prompt):
-    if not sys.stdin.isatty() or os.name != 'nt':
-        # getpass reads from the console and falls back to stdin when piped.
-        return getpass.getpass(prompt + ': ')
-    import msvcrt
-
-    print(prompt + ': ', end='', flush=True)
-    characters = []
-    while True:
-        character = msvcrt.getwch()
-        if character in ('\r', '\n'):
-            print()
-            return ''.join(characters)
-        if character == '\x03':
-            raise KeyboardInterrupt
-        if character in ('\x00', '\xe0'):
-            msvcrt.getwch()
-            continue
-        if character in ('\b', '\x7f'):
-            if characters:
-                characters.pop()
-                print('\b \b', end='', flush=True)
-            continue
-        if character.isprintable():
-            characters.append(character)
-            print('*', end='', flush=True)
-
-
-def choose_chat_model(existing=''):
-    default = existing if existing in MODELS else MODELS[0]
-    default_number = MODELS.index(default) + 1
-    print('Choose the chat model by number:')
-    for index, model in enumerate(MODELS, 1):
-        marker = ' (default)' if index == default_number else ''
-        print(f'  {index}. {model}{marker}')
-    while True:
-        choice = input(f'Model number [{default_number}]: ').strip()
-        if not choice:
-            return default
-        if choice.isdecimal() and 1 <= int(choice) <= len(MODELS):
-            return MODELS[int(choice) - 1]
-        print(f'Enter a number from 1 to {len(MODELS)}, or press Enter for the default.')
+    value = getpass.getpass(label + (' (Enter keeps the saved value)' if existing else '') + ': ').strip() or existing
+    if not value or any(c.isspace() for c in value):
+        raise ValueError('Enter the credential without spaces or a Bearer prefix.')
+    return value
 
 
 def https_url(value):
@@ -138,11 +83,13 @@ def dns_name(value):
 
 def setup():
     old = read_private('app.json')
-    print('Connect to PCAI VPN. In LiteLLM, create your virtual key without selecting a team, or make sure the key allows your chosen model.')
-    model = choose_chat_model(old.get('model', MODELS[0]))
+    print('Connect to PCAI VPN. The key prompt stays hidden; paste your own LiteLLM key.')
+    model = old.get('model', MODELS[0])
+    print('Chat models: ' + ', '.join(MODELS))
+    model = ask('Model', model, lambda value: value in MODELS)
     values = {'base_url': VPN, 'api_key': key('LiteLLM virtual key', old.get('api_key', '')), 'model': model, 'auth_mode': 'local'}
     save_private(PRIVATE / 'app.json', values)
-    print('SETUP COMPLETE. Your key is saved privately on this computer. Next, run Run App.cmd.')
+    print('SETUP COMPLETE. Run Run App.cmd. No API key was added to the sharing pack.')
 
 
 def configure():
@@ -154,36 +101,65 @@ def configure():
     repository = ask('Full image repository, without tag (registry/team/app)', values['image']['repository'], lambda value: bool(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.:-]*/[A-Za-z0-9_./-]+', value)) and '@' not in value)
     tag = ask('Image tag', values['image']['tag'], lambda value: bool(re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}', value)))
     endpoint = ask('App hostname supplied by IT', values['ezua']['virtualService']['endpoint'], hostname)
-    issuer = ask('Keycloak realm issuer URL (https://.../realms/...)', values['auth']['issuerURL'], https_url).rstrip('/')
-    client = ask('Keycloak client ID supplied by IT', values['auth']['clientID'])
-    group = ask('Allowed Keycloak group claim (for example /pcai-workshop)', (values['auth']['allowedGroups'] or [''])[0])
-    mode = ask('Routing mode: istio or ingress', values['routing']['mode'], lambda value: value in ('istio', 'ingress'))
+    auth = values['auth']
+    auth.setdefault('mode', 'platform')
+    values['ezua'].setdefault('authorizationPolicy', {'namespace': 'istio-system', 'providerName': 'oauth2-proxy', 'matchLabels': {'istio': 'ingressgateway'}})
+    auth_mode = ask('Authentication: platform (PCAI SSO, no Keycloak client) or app (own Keycloak client)', auth['mode'], lambda value: value in ('platform', 'app'))
+    auth['mode'] = auth_mode
+    if auth_mode == 'app':
+        issuer = ask('Keycloak realm issuer URL (https://.../realms/...)', auth['issuerURL'], https_url).rstrip('/')
+        client = ask('Keycloak client ID supplied by IT', auth['clientID'])
+        group = ask('Allowed Keycloak group claim (for example /pcai-workshop)', (auth['allowedGroups'] or [''])[0])
+        auth.update(issuerURL=issuer, clientID=client, allowedGroups=[group], existingSecret=release + '-oidc')
+        mode = ask('Routing mode: istio or ingress', values['routing']['mode'], lambda value: value in ('istio', 'ingress'))
+    else:
+        mode = 'istio'
     values['routing']['mode'] = mode
     if mode == 'istio':
         values['ezua']['virtualService']['istioGateway'] = ask('PCAI Istio gateway', values['ezua']['virtualService']['istioGateway'])
         values['networkPolicy']['gatewayNamespace'] = ask('Gateway namespace', 'istio-system', dns_name)
+        if auth_mode == 'platform':
+            policy = values['ezua']['authorizationPolicy']
+            policy['providerName'] = ask('PCAI SSO ext_authz provider name', policy['providerName'])
     else:
         values['ingress']['className'] = ask('Ingress class', values['ingress']['className'] or 'nginx')
         values['ingress']['tlsSecretName'] = ask('Existing TLS Secret', values['ingress']['tlsSecretName'], dns_name)
         values['networkPolicy']['gatewayNamespace'] = ask('Ingress controller namespace', 'ingress-nginx', dns_name)
+    data = values.setdefault('data', {'claimName': '', 'subPath': 'taxi-data'})
+    claim = input(f"AIE Data Volume PVC for extra CSV datasets, e.g. user-pvc (Enter keeps '{data['claimName'] or 'none'}', '-' for none): ").strip()
+    if claim == '-':
+        data['claimName'] = ''
+    elif claim:
+        if not dns_name(claim):
+            raise ValueError('Enter a valid PVC name.')
+        data['claimName'] = claim
+    if data['claimName']:
+        folder = input(f"Folder inside that volume [{data['subPath']}]: ").strip() or data['subPath']
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,62}', folder):
+            raise ValueError('Enter a single folder name without slashes.')
+        data['subPath'] = folder
     pull_secret = input('Existing image-pull Secret name (Enter for none): ').strip()
     values['imagePullSecrets'] = [{'name': pull_secret}] if pull_secret else []
     values['image'].update(repository=repository, tag=tag)
     values['ezua']['virtualService']['endpoint'] = endpoint
-    values['auth'].update(issuerURL=issuer, clientID=client, allowedGroups=[group], existingSecret=release + '-oidc')
     values['litellm']['existingSecret'] = release + '-litellm'
     values['litellm']['baseURL'] = ask('Cluster LiteLLM base URL', values['litellm']['baseURL'] or INTERNAL, lambda value: value == INTERNAL or https_url(value))
     values['litellm']['model'] = ask('Deployment model', values['litellm']['model'], lambda value: value in MODELS)
     saved = read_private('secrets.json')
     local_key = read_private('app.json').get('api_key', '')
     saved['api-key'] = key('Deployment LiteLLM key', saved.get('api-key', local_key))
-    saved['client-secret'] = key('Keycloak client secret', saved.get('client-secret', ''))
-    saved.setdefault('cookie-secret', base64.b64encode(secrets.token_bytes(32)).decode())
+    if auth_mode == 'app':
+        saved['client-secret'] = key('Keycloak client secret', saved.get('client-secret', ''))
+        saved.setdefault('cookie-secret', base64.b64encode(secrets.token_bytes(32)).decode())
     save_private(PRIVATE / 'values.json', values)
     save_private(PRIVATE / 'deployment.json', {'release': release, 'namespace': namespace, 'context': context})
     save_private(PRIVATE / 'secrets.json', saved)
-    print('CONFIGURATION SAVED. Callback URL: https://' + endpoint + '/oauth2/callback')
-    print('IT must register this exact callback and the audience/groups mappers in Keycloak.')
+    if auth_mode == 'app':
+        print('CONFIGURATION SAVED. Callback URL: https://' + endpoint + '/oauth2/callback')
+        print('IT must register this exact callback and the audience/groups mappers in Keycloak.')
+    else:
+        print('CONFIGURATION SAVED. Authentication: PCAI platform SSO at the Istio gateway.')
+        print('No Keycloak client is needed. Only the LiteLLM Secret is created by Prepare PCAI Secrets.cmd.')
 
 
 def deployment():
@@ -212,16 +188,52 @@ def render():
     print('Rendered .local/rendered.yaml. It contains Secret references, never credential values.')
 
 
+def to_yaml(value, indent=0):
+    """Plain block YAML for chart values. JSON-quoted strings are valid YAML scalars."""
+    pad = '  ' * indent
+    lines = []
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if isinstance(item, (dict, list)) and item:
+                lines.append(f'{pad}{key}:')
+                lines.append(to_yaml(item, indent + 1))
+            else:
+                lines.append(f'{pad}{key}: {to_yaml_scalar(item)}')
+    else:
+        for item in value:
+            if isinstance(item, dict) and item:
+                first, *rest = to_yaml(item, indent + 1).split('\n')
+                lines.append(f'{pad}- {first.strip()}')
+                lines.extend(rest)
+            else:
+                lines.append(f'{pad}- {to_yaml_scalar(item)}')
+    return '\n'.join(lines)
+
+
+def to_yaml_scalar(value):
+    if isinstance(value, dict):
+        return '{}'
+    if isinstance(value, list):
+        return '[]'
+    return json.dumps(value)
+
+
 def prepare_import():
     values, _ = deployment()
     render()
-    archive = PRIVATE / 'pcai-app-0.1.0.tgz'
+    meta = (ROOT / 'deploy/chart/Chart.yaml').read_text()
+    version = re.search(r'^version:\s*([^\s]+)', meta, re.M).group(1)
+    # AIE rejects an upload whose chart name it already stores, so the archive follows Chart.yaml's name.
+    name = re.search(r'^name:\s*([^\s]+)', meta, re.M).group(1)
+    archive = PRIVATE / f'{name}-{version}.tgz'
     with tempfile.TemporaryDirectory(dir=PRIVATE) as directory:
-        chart = Path(directory) / 'pcai-app'
+        chart = Path(directory) / name
         shutil.copytree(ROOT / 'deploy/chart', chart)
-        (chart / 'values.yaml').write_text(json.dumps(values, indent=2), encoding='utf-8')
+        # The AIE Edit Chart screen expects HPE-style charts: block-YAML values and no JSON schema.
+        (chart / 'values.yaml').write_text(to_yaml(values) + '\n', encoding='utf-8')
+        (chart / 'values.schema.json').unlink(missing_ok=True)
         with tarfile.open(archive, 'w:gz') as package:
-            package.add(chart, arcname='pcai-app')
+            package.add(chart, arcname=name)
     print('IMPORT CHART READY: ' + str(archive))
     print('Run Prepare PCAI Secrets.cmd before importing. Select assets/app-icon.png in the PCAI wizard.')
 
@@ -235,10 +247,13 @@ def prepare_secrets():
     saved = read_private('secrets.json')
     if not saved:
         raise ValueError('Run Configure PCAI.cmd first.')
-    print(f"Target: {target['context']} / {target['namespace']}. This updates the app's two Secrets.")
+    wanted = [(values['litellm']['existingSecret'], {'api-key': saved['api-key']})]
+    if values['auth'].get('mode', 'app') == 'app':
+        wanted.append((values['auth']['existingSecret'], {k: saved[k] for k in ('client-secret', 'cookie-secret')}))
+    print(f"Target: {target['context']} / {target['namespace']}. This updates the app's {len(wanted)} Secret(s).")
     if input('Type the namespace to apply: ').strip() != target['namespace']:
         raise ValueError('Secret update cancelled.')
-    for name, data in [(values['litellm']['existingSecret'], {'api-key': saved['api-key']}), (values['auth']['existingSecret'], {k: saved[k] for k in ('client-secret', 'cookie-secret')})]:
+    for name, data in wanted:
         resource = {'apiVersion': 'v1', 'kind': 'Secret', 'metadata': {'name': name, 'namespace': target['namespace']}, 'type': 'Opaque', 'data': {field: base64.b64encode(value.encode()).decode() for field, value in data.items()}}
         completed = subprocess.run([*kube(target), 'apply', '--server-side', '--field-manager=pcai-app-pack', '-f', '-'], input=json.dumps(resource), text=True, capture_output=True)
         if completed.returncode:
@@ -301,16 +316,15 @@ def main():
     parser.add_argument('command', choices=['setup', 'run', 'configure', 'render', 'prepare-import', 'secrets', 'build', 'deploy', 'doctor', 'tools'])
     args = parser.parse_args()
     if args.command == 'run':
-        os.environ.setdefault('APP_AUTH_MODE', 'local')
-        print('Open http://127.0.0.1:5000 . Press Ctrl+C to stop.')
-        from app import main as app_main
-
-        app_main.init_db()
-        app_main.app.run(
-            host='127.0.0.1',
-            port=int(os.environ.get('IKAWAL_PORT', '5000')),
-            debug=False,
-        )
+        if not read_private('app.json').get('api_key'):
+            setup()
+        env = dict(os.environ,
+                   APP_AUTH_MODE=os.environ.get('APP_AUTH_MODE', 'local'),
+                   IKAWAL_HOST=os.environ.get('IKAWAL_HOST', '127.0.0.1'),
+                   IKAWAL_PORT=os.environ.get('IKAWAL_PORT', '5000'))
+        host, port = env['IKAWAL_HOST'], env['IKAWAL_PORT']
+        print('Open http://' + host + ':' + port + ' . Press Ctrl+C to stop.')
+        subprocess.run([sys.executable, '-m', 'app.main'], check=False, env=env)
     else:
         {'setup': setup, 'configure': configure, 'render': render, 'prepare-import': prepare_import, 'secrets': prepare_secrets, 'build': build, 'deploy': deploy, 'doctor': doctor, 'tools': tools}[args.command]()
 
