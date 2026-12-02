@@ -9,8 +9,21 @@ env/
 Thumbs.db
 desktop.ini
 
+# SmartDepot engine (UC-2/3/4) local outputs & scratch
+outputs/
+.local-backup/
+data/*dummy*.xlsx
+
 # build intermediates (diagram/peta cache)
 docs/_diagrams/
 
 # Streamlit runtime DB
 ikawal_app.db
+
+# PCAI private working state and build output
+.local/
+/dist/
+.pytest_cache/
+*.log
+.env*
+

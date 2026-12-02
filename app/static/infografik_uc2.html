@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Infografik UC-2 — Sokongan Keputusan Kes (IKAWAL)</title>
+<style>
+  :root{
+    --ink:#1b2a3d; --muted:#6b7a90; --line:#e4e9f0; --bg:#F4F6F9; --card:#fff;
+    --brand:#0F2340; --brand2:#C5A880; --done:#0d7a5f; --part:#b7791f; --defer:#b5322f;
+    --crit:#b5322f; --high:#d9822b; --med:#C5A880; --low:#7f8ca3;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:#e9eef5;color:var(--ink);
+    font:14px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;}
+  .page{width:auto;max-width:100%;margin:0 0 24px;background:var(--card);border-radius:18px;overflow:hidden;
+    box-shadow:0 18px 50px rgba(18,32,58,.22);}
+  .hero{background:linear-gradient(135deg,#0F2340 0%,#0F2340 55%,#C5A880 100%);color:#fff;padding:30px 34px 26px;}
+  .hero .eyebrow{text-transform:uppercase;letter-spacing:.18em;font-size:11px;font-weight:700;opacity:.85;margin:0 0 8px;}
+  .hero h1{margin:0 0 8px;font-size:30px;line-height:1.14;letter-spacing:-.01em;}
+  .hero p{margin:0;max-width:70ch;opacity:.95;}
+  .hero .chips{margin-top:16px;}
+  .chip{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);
+    border-radius:999px;padding:5px 13px;font-size:12px;font-weight:600;margin:4px 8px 0 0;}
+  .body{padding:26px 34px 30px;}
+  h2{font-size:18px;margin:30px 0 12px;color:var(--brand);padding-bottom:8px;border-bottom:2px solid var(--line);}
+  h2 .n{display:inline-flex;width:24px;height:24px;border-radius:7px;background:var(--brand2);color:#fff;
+    font-size:13px;font-weight:800;align-items:center;justify-content:center;}
+  .lead{color:var(--muted);margin:0 0 6px;font-size:13.5px;}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .kpi{background:#f7f9fd;border:1px solid var(--line);border-radius:12px;padding:14px 15px;}
+  .kpi b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px;}
+  .kpi .v{font-size:27px;font-weight:800;line-height:1;}
+  .kpi .u{font-size:12px;color:var(--muted);margin-top:4px;}
+  .chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:center;}
+  .step{background:#eef6f2;border:1.5px solid var(--done);border-radius:12px;padding:14px;text-align:center;}
+  .step .t{font-weight:800;color:var(--done);font-size:14px;}
+  .step .d{font-size:12px;color:#2c3e5e;margin-top:5px;}
+  .arrow{font-size:22px;color:var(--muted);font-weight:800;}
+  .bars{display:flex;flex-direction:column;gap:9px;margin-top:4px;}
+  .bar{display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:12px;font-size:12.5px;}
+  .bar .lab{font-weight:700;}
+  .bar .track{background:#F4F6F9;border-radius:8px;height:20px;overflow:hidden;}
+  .bar .fill{height:100%;border-radius:8px;}
+  .bar .cnt{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .c-crit{background:var(--crit);} .c-high{background:var(--high);} .c-med{background:var(--med);}
+  .c-low{background:var(--low);} .c-bad{background:#c9ced8;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top;}
+  th{background:#F4F6F9;color:#243a5e;font-weight:700;}
+  td.pts{text-align:right;font-weight:800;white-space:nowrap;color:var(--brand);}
+  .two{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;}
+  .card{background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:15px 16px;}
+  .card h3{margin:0 0 10px;font-size:13.5px;color:#0F2340;}
+  .rule{display:flex;align-items:center;gap:10px;margin:7px 0;}
+  .tag{border-radius:999px;color:#fff;font-weight:800;font-size:11.5px;padding:3px 11px;min-width:82px;text-align:center;}
+  .rule .sc{font-weight:800;min-width:52px;font-variant-numeric:tabular-nums;}
+  .rule .ac{font-size:12px;color:#2c3e5e;}
+  .case{background:#fff7ea;border:1px solid #f0d9a8;border-left:5px solid var(--high);border-radius:10px;padding:14px 16px;}
+  .case .id{font-weight:800;font-size:15px;}
+  .case .meta{color:#6b4e14;font-size:12.5px;margin:4px 0 8px;}
+  .case ul{margin:6px 0 0;padding-left:18px;} .case li{font-size:12.5px;margin:3px 0;}
+  .pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:6px;}
+  .pstep{border-radius:10px;padding:10px 9px;text-align:center;font-size:11.5px;font-weight:700;line-height:1.3;}
+  .p1,.p2,.p3{background:#F4F6F9;border:1.4px solid var(--brand2);color:#0F2340;}
+  .p4{background:#e7f6ef;border:1.4px solid var(--done);color:var(--done);}
+  .p5{background:#eef6f2;border:1.4px solid #7fae9c;color:#2c6b57;}
+  .p6{background:#fdf6ec;border:1.4px solid var(--part);color:#6b4e14;}
+  .facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .fact{display:flex;gap:10px;align-items:flex-start;background:#f7f9fd;border:1px solid var(--line);border-radius:10px;padding:11px 13px;}
+  .fact .ic{font-size:16px;line-height:1.2;}
+  .fact b{display:block;font-size:12.5px;color:#0F2340;}
+  .fact span{font-size:12px;color:var(--muted);}
+  .foot{display:flex;justify-content:space-between;gap:16px;color:var(--muted);font-size:11.5px;
+    border-top:1px solid var(--line);margin-top:26px;padding-top:14px;}
+  @media print{body{background:#fff;} .page{box-shadow:none;margin:0;width:100%;border-radius:0;}}
+  /* worklist UC-2 */
+  .wl-card{margin-bottom:16px}
+  .wl-card .chead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .wl-card .chead h3{margin:0;font-size:17px;color:var(--brand)}
+  .wl-controls{display:flex;gap:8px;flex-wrap:wrap}
+  .wl-controls select,.wl-controls button{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}
+  .wl-controls button{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:700;cursor:pointer}
+  .wl-wrap{overflow-x:auto}
+  #wlTable{width:100%;border-collapse:collapse;font-size:13px}
+  #wlTable th,#wlTable td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+  #wlTable th{background:#F4F6F9;color:#243a5e}
+  #wlTable td:last-child{color:#2c3e5e}
+  .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:700;color:#fff}
+  .pill.Kritikal{background:var(--crit)} .pill.Tinggi{background:var(--high)}
+  .pill.Sederhana{background:var(--med)} .pill.Rendah{background:var(--low)}
+  /* header + sidebar (sama seperti hub) */
+  .ik-header{position:sticky;top:0;z-index:60;background:linear-gradient(180deg,#0F2340 0%,#16304f 100%);color:#fff;height:66px;display:flex;align-items:center;gap:14px;padding:0 20px;box-shadow:0 6px 22px rgba(15,35,64,.28)}
+  .ik-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#C5A880 0%,#e6dcc8 40%,#1d3c60 100%);opacity:.95}
+  .ik-header .ik-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#C5A880 0%,#b09563 100%);display:flex;align-items:center;justify-content:center;color:#0F2340;font-weight:800;font-size:15px}
+  .ik-header .ik-title{font-weight:800;font-size:15.5px;letter-spacing:.3px;white-space:nowrap}
+  .ik-header .ik-sub{font-size:11px;color:#b9c6d8;letter-spacing:.6px;text-transform:uppercase}
+  .ik-burger{display:none;background:transparent;border:0;color:#fff;cursor:pointer;padding:6px;font-size:20px;line-height:1}
+  .ik-layout{display:flex;min-height:calc(100vh - 66px);align-items:stretch}
+  .ik-sidebar{width:248px;flex:0 0 248px;background:#fff;border-right:1px solid #e4e9f0;padding:18px 14px;position:sticky;top:66px;height:calc(100vh - 66px);overflow:auto}
+  .ik-sidebar .navlabel{font-size:10.5px;letter-spacing:1.2px;color:#6b7a90;font-weight:700;margin:6px 10px 8px}
+  .ik-sidebar a.navitem{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;color:#3d4d61;font-weight:600;font-size:13.5px;margin-bottom:5px;transition:.16s;border:1px solid transparent;text-decoration:none}
+  .ik-sidebar a.navitem svg{width:18px;height:18px;stroke:#8796aa;transition:.16s;flex:0 0 auto}
+  .ik-sidebar a.navitem:hover{background:#F4F6F9;color:#0F2340}
+  .ik-sidebar a.navitem.active{background:linear-gradient(180deg,#0F2340 0%,#16304f 100%);color:#fff}
+  .ik-sidebar a.navitem.active svg{stroke:#C5A880}
+  .ik-main{flex:1;min-width:0;padding:24px 26px 44px}
+  .ik-scrim{position:fixed;inset:0;background:rgba(15,35,64,.45);z-index:95;display:none}
+  .ik-scrim.open{display:block}
+  @media(max-width:900px){.ik-burger{display:block}.ik-sidebar{position:fixed;left:0;top:66px;bottom:0;height:auto;z-index:100;transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 20px 40px rgba(0,0,0,.25)}.ik-sidebar.open{transform:none}}
+
+  /* polish */
+  .wl-card{box-shadow:0 8px 22px -16px rgba(15,35,64,.18);}
+  .body{padding-top:6px;}
+</style>
+</head>
+<body>
+<header class="ik-header">
+  <button class="ik-burger" id="hamburger" aria-label="Menu">&#9776;</button>
+  <div style="display:flex;align-items:center;gap:12px;min-width:0">
+    <div class="ik-mark">IB</div>
+    <div><div class="ik-title">IRINGKAWAL BPK 2026</div><div class="ik-sub">Sokongan Keputusan Kes</div></div>
+  </div>
+</header>
+<div class="ik-layout">
+<div class="ik-scrim" id="scrim"></div>
+<aside class="ik-sidebar" id="sidebar">
+  <div class="navlabel">UTAMA</div>
+  <a class="navitem" href="/app"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></a>
+  <a class="navitem" href="/app#senarai"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Senarai Tahanan</span></a>
+  <a class="navitem" href="/app#laporan"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/></svg><span>Laporan PDF</span></a>
+  <a class="navitem" href="/app#reman"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 19V5M4 19h16"/><path d="M8 19v-6M12 19V9M16 19v-9"/></svg><span>Analitik Reman</span></a>
+  <div class="navlabel">REMAN 35</div>
+  <a class="navitem" href="/app#cetak"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg><span>Cetak Reman 35</span></a>
+  <a class="navitem" href="/app#ptu"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/></svg><span>Perintah Tahan Usir</span></a>
+  <div class="navlabel">PENTADBIRAN</div>
+  <a class="navitem" href="/app#pengguna"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M17 8a3 3 0 010 6"/></svg><span>Pengguna</span></a>
+  <div class="navlabel">MODUL AI</div>
+  <a class="navitem active" href="/uc2"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg><span>Sokongan Keputusan</span></a>
+  <a class="navitem" href="/uc3"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-5 3 3 4-6"/></svg><span>Unjuran Tahanan</span></a>
+  <a class="navitem" href="/uc4"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/></svg><span>Laporan AI</span></a>
+</aside>
+<main class="ik-main">
+<section class="card wl-card">
+  <div class="wl-wrap">
+    <table id="wlTable">
+      <thead><tr><th>NO.REMAN</th><th>Depot</th><th>Keutamaan</th><th>Skor</th><th>Tindakan disyorkan</th></tr></thead>
+      <tbody><tr><td colspan="5">Memuatkan&hellip;</td></tr></tbody>
+    </table>
+  </div>
+</section>
+<div class="page">
+
+  <div class="body">
+
+    <h2>Kadar risiko hari ini</h2>
+    <div class="kpis">
+      <div class="kpi"><b>Jumlah kes</b><span class="v">2,115</span></div>
+      <div class="kpi"><b>Kes terbuka</b><span class="v" style="color:var(--brand)">4</span></div>
+      <div class="kpi"><b>Tertunggak</b><span class="v" style="color:var(--high)">4</span></div>
+      <div class="kpi"><b>Rekod tidak sah</b><span class="v" style="color:var(--muted)">42</span></div>
+    </div>
+
+    <h2>Taburan keutamaan</h2>
+    <p class="lead">Majoriti kes sudah selesai (tindakan muktamad); hanya 30 kes kekal dalam jalur yang perlu perhatian.</p>
+    <div class="bars">
+      <div class="bar"><span class="lab" style="color:var(--crit)">Kritikal</span><div class="track"><div class="fill c-crit" style="width:0.1%"></div></div><span class="cnt">0</span></div>
+      <div class="bar"><span class="lab" style="color:var(--high)">Tinggi</span><div class="track"><div class="fill c-high" style="width:2%"></div></div><span class="cnt">4</span></div>
+      <div class="bar"><span class="lab" style="color:var(--med)">Sederhana</span><div class="track"><div class="fill c-med" style="width:12%"></div></div><span class="cnt">26</span></div>
+      <div class="bar"><span class="lab" style="color:#5f6b80">Rendah</span><div class="track"><div class="fill c-low" style="width:100%"></div></div><span class="cnt">2,043</span></div>
+      <div class="bar"><span class="lab" style="color:#8a93a3">Tidak sah</span><div class="track"><div class="fill c-bad" style="width:6%"></div></div><span class="cnt">42</span></div>
+    </div>
+
+    <h2>Rantaian tiga langkah</h2>
+    <div class="chain">
+      <div class="step"><div class="t">E5 · Kiraan detik reman</div><div class="d">Hari berbaki ke tarikh tamat; amaran 3 hari / 1 hari / hari ini / tertunggak</div></div>
+      <div class="arrow">&rarr;</div>
+      <div class="step"><div class="t">E6 · Skor risiko</div><div class="d">Skor 0–100 daripada pemberat tetap, dengan sebab yang boleh disemak</div></div>
+      <div class="arrow">&rarr;</div>
+      <div class="step"><div class="t">E7 · Tindakan disyorkan</div><div class="d">Satu tindakan seterusnya; pegawai terima atau ubah (diack)</div></div>
+    </div>
+
+    <h2>Label dan tindakan</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Jalur keutamaan (skor)</h3>
+        <div class="rule"><span class="tag" style="background:var(--crit)">Kritikal</span><span class="sc">&ge;&nbsp;60</span><span class="ac">Bertindak hari ini: rakam tindakan atau mohon lanjutan; naikkan kepada ketua depot.</span></div>
+        <div class="rule"><span class="tag" style="background:var(--high)">Tinggi</span><span class="sc">35–59</span><span class="ac">Dalam 48 jam: siapkan draf lanjutan atau selesaikan ujian DNA / rayuan.</span></div>
+        <div class="rule"><span class="tag" style="background:var(--med)">Sederhana</span><span class="sc">15–34</span><span class="ac">Minggu ini: betulkan jurang pentadbiran; sahkan urusan usir.</span></div>
+        <div class="rule"><span class="tag" style="background:var(--low)">Rendah</span><span class="sc">&lt;&nbsp;15</span><span class="ac">Pantau.</span></div>
+      </div>
+      <div class="case">
+        <div class="id">Contoh: 26(703)BD</div>
+        <div class="meta">DIKK · tarikh tamat 2026-05-03 · hari berbaki −208 · <b>Tinggi · 55</b></div>
+        <div style="font-size:12.5px"><b>Sebab skor:</b></div>
+        <ul>
+          <li>Reman tamat/tertunggak &amp; tindakan belum muktamad (+40)</li>
+          <li>Tindakan belum muktamad (kosong/DNA/rayuan) (+15)</li>
+        </ul>
+        <div style="font-size:12.5px;margin-top:8px"><b>Tindakan disyorkan:</b> dalam 48 jam, siapkan draf lanjutan reman atau selesaikan langkah ujian DNA / rayuan.</div>
+      </div>
+    </div>
+
+    <h2>Pemberat skor risiko (v1)</h2>
+    <table>
+      <thead><tr><th>Faktor risiko</th><th style="text-align:right">Mata</th></tr></thead>
+      <tbody>
+        <tr><td>Reman tamat hari ini / tertunggak, tindakan belum muktamad</td><td class="pts">+40</td></tr>
+        <tr><td>Reman tamat dalam 1–3 hari, tindakan belum muktamad</td><td class="pts">+25</td></tr>
+        <tr><td>Tindakan belum muktamad (ujian DNA, rayuan, kosong)</td><td class="pts">+15</td></tr>
+        <tr><td>Tempoh reman melebihi 14 hari (lanjutan)</td><td class="pts">+10</td></tr>
+        <tr><td>Kes ulangan (TANGKAP / TAHAN SEMULA)</td><td class="pts">+10</td></tr>
+        <tr><td>Umur 60 tahun ke atas</td><td class="pts">+10</td></tr>
+        <tr><td>Jurang pentadbiran: NO.REMAN atau FAIL kosong</td><td class="pts">+10</td></tr>
+        <tr><td>Depot melebihi 90% kapasiti (perlu jadual kapasiti)</td><td class="pts">+5</td></tr>
+      </tbody>
+    </table>
+    <p class="lead" style="margin-top:8px">Skor dihadkan pada 100. Jantina, bangsa dan warganegara <b>tidak</b> menjadi faktor.</p>
+
+    <div class="foot">
+      <span>Data setakat 2026-11-27</span>
+    </div>
+  </div>
+</div>
+</main>
+</div>
+<script>(function(){var b=document.getElementById('hamburger'),s=document.getElementById('sidebar'),sc=document.getElementById('scrim');function t(o){if(s)s.classList.toggle('open',o);if(sc)sc.classList.toggle('open',o);}if(b){b.onclick=function(){t(!s.classList.contains('open'));};}if(sc){sc.onclick=function(){t(false);};}document.addEventListener('keydown',function(e){if(e.key==='Escape'){t(false);}});})();</script>
+<script>
+(function(){
+  var tb=document.querySelector('#wlTable tbody'); if(!tb) return;
+  function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  function pill(l){return l?'<span class="pill '+esc(l)+'">'+esc(l)+'</span>':'-';}
+  var depPopulated=false;
+  function load(){
+    tb.innerHTML='<tr><td colspan="5">Memuatkan&hellip;</td></tr>';
+    fetch('/api/engine/worklist',{headers:{Accept:'application/json'}})
+      .then(function(r){ if(r.status===401){location.href='/login';throw 0;} return r.json(); })
+      .then(function(items){
+        if(!Array.isArray(items)) items=items.items||items.worklist||[];
+        if(!depPopulated){ var dep=document.getElementById('wlDepot'), seen={};
+          if(dep){ items.forEach(function(x){ if(x.depot&&!seen[x.depot]){seen[x.depot]=1;var o=document.createElement('option');o.value=x.depot;o.textContent=x.depot;dep.appendChild(o);} }); }
+          depPopulated=true; }
+        var le=document.getElementById('wlLabel'), de=document.getElementById('wlDepot');
+        var lab=le?le.value:'', dp=de?de.value:'';
+        var rows=items.filter(function(x){return (!lab||x.risk_label===lab)&&(!dp||x.depot===dp);});
+        tb.innerHTML=rows.map(function(x){return '<tr><td>'+esc(x.no_reman||'-')+'</td><td>'+esc(x.depot||'-')+'</td><td>'+pill(x.risk_label)+'</td><td>'+esc(x.risk_score==null?'-':x.risk_score)+'</td><td>'+esc(x.recommended_action||'-')+'</td></tr>';}).join('')||'<tr><td colspan="5">Tiada kes.</td></tr>';
+      })
+      .catch(function(){ tb.innerHTML='<tr><td colspan="5">Ralat memuatkan senarai.</td></tr>'; });
+  }
+  var rb=document.getElementById('wlRefresh'); if(rb) rb.addEventListener('click',load);
+  var ll=document.getElementById('wlLabel'); if(ll) ll.addEventListener('change',load);
+  var ld=document.getElementById('wlDepot'); if(ld) ld.addEventListener('change',load);
+  load();
+})();
+</script>
+</body>
+</html>

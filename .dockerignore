@@ -1,0 +1,19 @@
+.git
+.git*
+.local
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+node_modules
+*.log
+.env*
+
+# Not needed inside the deployed image
+tests
+docs
+tools
+_archive
+web
+outputs
+ikawal.db
