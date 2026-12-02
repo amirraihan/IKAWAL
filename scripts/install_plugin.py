@@ -28,7 +28,7 @@ def install(destination):
             target = stage / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
-        (stage / '.pcai-plugin-installed.json').write_text(json.dumps({'name': 'opencode-pcai', 'version': '0.1.2'}))
+        (stage / '.pcai-plugin-installed.json').write_text(json.dumps({'name': 'opencode-pcai', 'version': '0.1.0'}))
         if destination.exists():
             backup = Path(tempfile.mkdtemp(prefix='.pcai-backup-', dir=destination.parent.parent))
             backup.rmdir()

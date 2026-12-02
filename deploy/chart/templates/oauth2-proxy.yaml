@@ -1,3 +1,4 @@
+{{- if eq .Values.auth.mode "app" }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -51,7 +52,6 @@ spec:
             - --cookie-expire=8h
             - --cookie-refresh=10m
             - --pass-user-headers=true
-            - --set-xauthrequest=true
             - --pass-access-token=false
             - --email-domain=*
             - --proxy-websockets=false
@@ -114,3 +114,4 @@ spec:
   selector:
     {{- include "pcai.selector" . | nindent 4 }}
     app.kubernetes.io/component: auth
+{{- end }}

@@ -1,0 +1,25 @@
+{{- if eq .Values.auth.mode "platform" }}
+{{- /* PCAI shared SSO: the Istio ingress gateway sends every request for this host to the
+       platform oauth2-proxy (ext_authz) before routing it. Pattern from HPE "SSO Support for
+       Imported Frameworks". The policy lives in the gateway namespace, not the app namespace. */}}
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: {{ include "pcai.name" . }}-auth-policy
+  namespace: {{ .Values.ezua.authorizationPolicy.namespace | quote }}
+  labels:
+    {{- include "pcai.labels" . | nindent 4 }}
+spec:
+  action: CUSTOM
+  provider:
+    name: {{ .Values.ezua.authorizationPolicy.providerName | quote }}
+  rules:
+    - to:
+        - operation:
+            hosts:
+              - {{ .Values.ezua.virtualService.endpoint | quote }}
+              - {{ printf "%s:*" .Values.ezua.virtualService.endpoint | quote }}
+  selector:
+    matchLabels:
+      {{- toYaml .Values.ezua.authorizationPolicy.matchLabels | nindent 6 }}
+{{- end }}

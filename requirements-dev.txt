@@ -1,6 +1,4 @@
-# Development and validation dependencies.
-#   python -m pip install -r requirements-dev.txt
 -r requirements.txt
-pytest>=8.0
-PyYAML>=6.0
-jsonschema>=4.20
+pytest==9.0.2
+PyYAML==6.0.3
+jsonschema==4.26.0

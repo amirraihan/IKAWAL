@@ -48,7 +48,7 @@ def write_manifest():
         data = path.read_bytes()
         scan(data, relative)
         files[relative.as_posix()] = hashlib.sha256(data).hexdigest()
-    (ROOT / 'bundle-manifest.json').write_text(json.dumps({'plugin': 'pcai', 'version': '0.1.2', 'files': files}, indent=2) + '\n', encoding='utf-8')
+    (ROOT / 'bundle-manifest.json').write_text(json.dumps({'plugin': 'pcai', 'version': '0.1.0', 'files': files}, indent=2) + '\n', encoding='utf-8')
 
 
 def build(output=None):

@@ -116,10 +116,37 @@
             "endpoint",
             "istioGateway"
           ]
+        },
+        "authorizationPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "namespace": {
+              "type": "string",
+              "minLength": 1
+            },
+            "providerName": {
+              "type": "string",
+              "minLength": 1
+            },
+            "matchLabels": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "namespace",
+            "providerName",
+            "matchLabels"
+          ]
         }
       },
       "required": [
-        "virtualService"
+        "virtualService",
+        "authorizationPolicy"
       ]
     },
     "ingress": {
@@ -185,6 +212,13 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "platform",
+            "app"
+          ]
+        },
         "image": {
           "type": "object",
           "additionalProperties": false,
@@ -263,6 +297,7 @@
         }
       },
       "required": [
+        "mode",
         "image",
         "issuerURL",
         "clientID",
@@ -286,6 +321,24 @@
       "required": [
         "enabled",
         "gatewayNamespace"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "claimName": {
+          "type": "string",
+          "pattern": "^$|^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$"
+        },
+        "subPath": {
+          "type": "string",
+          "pattern": "^$|^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$"
+        }
+      },
+      "required": [
+        "claimName",
+        "subPath"
       ]
     }
   },

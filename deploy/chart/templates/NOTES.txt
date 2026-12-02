@@ -1,9 +1,21 @@
-Open https://{{ .Values.ezua.virtualService.endpoint }} after DNS, gateway TLS and Keycloak setup are complete.
+Open https://{{ .Values.ezua.virtualService.endpoint }} after DNS and gateway TLS are in place.
+{{- if eq .Values.auth.mode "platform" }}
+
+Authentication: PCAI platform SSO. The Istio gateway checks every request with the shared
+"{{ .Values.ezua.authorizationPolicy.providerName }}" provider (AuthorizationPolicy {{ include "pcai.name" . }}-auth-policy in {{ .Values.ezua.authorizationPolicy.namespace }}).
+No app Keycloak client is needed. Any user who can sign in to PCAI can open this app.
+
+Required existing Secret in {{ .Release.Namespace }}:
+- {{ .Values.litellm.existingSecret }}: api-key
+{{- else }}
+
+Authentication: app-owned oauth2-proxy.
 Keycloak callback: https://{{ .Values.ezua.virtualService.endpoint }}/oauth2/callback
-Only the auth service is routed publicly. Do not expose the app service or forward port 8000 for shared use.
 
 Required existing Secrets in {{ .Release.Namespace }}:
 - {{ .Values.litellm.existingSecret }}: api-key
 - {{ .Values.auth.existingSecret }}: client-secret, cookie-secret
+{{- end }}
 
+Do not expose the app service or forward port 8000 for shared use.
 Ready pods do not prove login or model access. Run docs/acceptance.md before accepting the deployment.

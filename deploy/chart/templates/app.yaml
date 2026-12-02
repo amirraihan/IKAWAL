@@ -42,7 +42,7 @@ spec:
             - configMapRef:
                 name: {{ include "pcai.name" . }}-app
           env:
-            - name: IKAWAL_LLM_API_KEY
+            - name: APP_API_KEY
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.litellm.existingSecret | quote }}
@@ -67,9 +67,24 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            {{- if .Values.data.claimName }}
+            # Extra CSV datasets from the project's AIE Data Volume. Read-only: the app never writes there.
+            - name: datasets
+              mountPath: /data
+              readOnly: true
+              {{- with .Values.data.subPath }}
+              subPath: {{ . | quote }}
+              {{- end }}
+            {{- end }}
       volumes:
         - name: tmp
-          emptyDir: {sizeLimit: 256Mi}
+          emptyDir: {sizeLimit: 64Mi}
+        {{- if .Values.data.claimName }}
+        - name: datasets
+          persistentVolumeClaim:
+            claimName: {{ .Values.data.claimName | quote }}
+            readOnly: true
+        {{- end }}
 ---
 apiVersion: v1
 kind: Service

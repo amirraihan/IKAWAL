@@ -24,8 +24,9 @@ def chart(helm):
     path = ROOT / 'deploy/chart'
     example = json.loads((ROOT / 'deploy/values.validation.json').read_text())
     command([helm, 'lint', str(path), '--strict', '-f', str(ROOT / 'deploy/values.validation.json')])
-    for mode in ('istio', 'ingress'):
+    for auth_mode, mode in (('app', 'istio'), ('app', 'ingress'), ('platform', 'istio')):
         values = copy.deepcopy(example)
+        values['auth']['mode'] = auth_mode
         values['routing']['mode'] = mode
         if mode == 'ingress':
             values['ingress']['tlsSecretName'] = 'workshop-tls'
@@ -37,7 +38,7 @@ def chart(helm):
             resources = [item for item in yaml.safe_load_all(output) if item]
             assert not any(item['kind'] in ('Secret', 'ClusterRole', 'ClusterRoleBinding', 'ClusterPolicy') for item in resources)
             deployments = [item for item in resources if item['kind'] == 'Deployment']
-            assert len(deployments) == 2
+            assert len(deployments) == (2 if auth_mode == 'app' else 1)
             for item in deployments:
                 spec = item['spec']['template']['spec']
                 assert spec['automountServiceAccountToken'] is False
@@ -45,29 +46,54 @@ def chart(helm):
                 container = spec['containers'][0]
                 assert container['securityContext']['readOnlyRootFilesystem'] is True
                 assert container['securityContext']['allowPrivilegeEscalation'] is False
-            proxy = next(item for item in deployments if item['metadata']['name'].endswith('-auth'))
-            args = proxy['spec']['template']['spec']['containers'][0]['args']
-            assert '--provider=keycloak-oidc' in args
-            assert '--cookie-secure=true' in args
-            assert '--code-challenge-method=S256' in args
-            assert '--allowed-group=/pcai-workshop' in args
-            assert '--use-system-trust-store=true' in args
-            assert not any('insecure' in arg or 'skip-jwt' in arg for arg in args)
-            if mode == 'istio':
-                route = next(item for item in resources if item['kind'] == 'VirtualService')
-                assert route['spec']['http'][0]['route'][0]['destination']['host'] == 'test-app-auth.project-workshop.svc.cluster.local'
-                assert not any(item['kind'] == 'Ingress' for item in resources)
-            else:
-                route = next(item for item in resources if item['kind'] == 'Ingress')
-                assert route['spec']['rules'][0]['http']['paths'][0]['backend']['service']['name'] == 'test-app-auth'
-                assert route['spec']['tls'][0]['secretName'] == 'workshop-tls'
-                assert not any(item['kind'] == 'VirtualService' for item in resources)
             policies = [item for item in resources if item['kind'] == 'NetworkPolicy']
             app_policy = next(item for item in policies if item['metadata']['name'].endswith('-app'))
             sources = app_policy['spec']['ingress'][0]['from']
-            assert len(sources) == 1 and sources[0]['podSelector']['matchLabels']['app.kubernetes.io/component'] == 'auth'
-            assert sources[0]['podSelector']['matchLabels']['app.kubernetes.io/instance'] == 'test-app'
-            print('Rendered ' + mode + ' route, auth and network invariants: PASS')
+            assert len(sources) == 1
+            if auth_mode == 'app':
+                proxy = next(item for item in deployments if item['metadata']['name'].endswith('-auth'))
+                args = proxy['spec']['template']['spec']['containers'][0]['args']
+                assert '--provider=keycloak-oidc' in args
+                assert '--cookie-secure=true' in args
+                assert '--code-challenge-method=S256' in args
+                assert '--allowed-group=/pcai-workshop' in args
+                assert '--use-system-trust-store=true' in args
+                assert not any('insecure' in arg or 'skip-jwt' in arg for arg in args)
+                assert sources[0]['podSelector']['matchLabels']['app.kubernetes.io/component'] == 'auth'
+                assert sources[0]['podSelector']['matchLabels']['app.kubernetes.io/instance'] == 'test-app'
+                assert not any(item['kind'] == 'AuthorizationPolicy' for item in resources)
+                backend = ('test-app-auth', 4180)
+            else:
+                assert not any(item['metadata']['name'].endswith('-auth') for item in resources)
+                assert sources[0]['namespaceSelector']['matchLabels']['kubernetes.io/metadata.name'] == 'istio-system'
+                policy = next(item for item in resources if item['kind'] == 'AuthorizationPolicy')
+                assert policy['metadata']['namespace'] == 'istio-system'
+                assert policy['spec']['action'] == 'CUSTOM' and policy['spec']['provider']['name'] == 'oauth2-proxy'
+                assert policy['spec']['rules'][0]['to'][0]['operation']['hosts'] == ['workshop.pcai.example.invalid', 'workshop.pcai.example.invalid:*']
+                assert policy['spec']['selector']['matchLabels'] == {'istio': 'ingressgateway'}
+                backend = ('test-app-app', 8000)
+            if mode == 'istio':
+                route = next(item for item in resources if item['kind'] == 'VirtualService')
+                destination = route['spec']['http'][0]['route'][0]['destination']
+                assert destination['host'] == backend[0] + '.project-workshop.svc.cluster.local'
+                assert destination['port']['number'] == backend[1]
+                assert not any(item['kind'] == 'Ingress' for item in resources)
+            else:
+                route = next(item for item in resources if item['kind'] == 'Ingress')
+                assert route['spec']['rules'][0]['http']['paths'][0]['backend']['service']['name'] == backend[0]
+                assert route['spec']['tls'][0]['secretName'] == 'workshop-tls'
+                assert not any(item['kind'] == 'VirtualService' for item in resources)
+            print(f'Rendered {auth_mode}-auth {mode} route, auth and network invariants: PASS')
+    wrong = copy.deepcopy(example)
+    wrong['auth']['mode'] = 'platform'
+    wrong['routing']['mode'] = 'ingress'
+    wrong['ingress']['tlsSecretName'] = 'workshop-tls'
+    with tempfile.TemporaryDirectory() as directory:
+        file = Path(directory) / 'values.json'
+        file.write_text(json.dumps(wrong))
+        result = subprocess.run([helm, 'template', 'test-app', str(path), '-f', str(file)], cwd=ROOT, capture_output=True, text=True)
+        assert result.returncode != 0 and 'routing.mode=istio' in result.stderr
+    print('Chart refuses platform SSO without the Istio gateway: PASS')
     schema = json.loads((path / 'values.schema.json').read_text())
     forbidden = copy.deepcopy(example)
     forbidden['litellm']['apiKey'] = 'not-a-real-credential'
@@ -78,6 +104,7 @@ def chart(helm):
     else:
         raise AssertionError('Chart values accepted inline API keys')
     missing_group = copy.deepcopy(example)
+    missing_group['auth']['mode'] = 'app'
     missing_group['auth']['allowedGroups'] = []
     with tempfile.TemporaryDirectory() as directory:
         file = Path(directory) / 'values.json'
