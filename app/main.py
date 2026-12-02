@@ -161,17 +161,29 @@ def _role_from_groups(groups: str) -> str:
     return fallback if fallback in ROLES else "staff"
 
 
+_PUBLIC_PATHS = ("/health/live", "/health/ready", "/login", "/logout", "/login/sso")
+
+
 @app.before_request
 def _apply_proxy_identity():
-    if AUTH_MODE != "proxy" or request.path in ("/health/live", "/health/ready"):
+    # Only proxy / both modes consume proxy (SSO) identity; local mode ignores it.
+    if AUTH_MODE not in ("proxy", "both"):
         return None
+    public = (
+        request.path in _PUBLIC_PATHS
+        or request.path.startswith("/static/")
+        or request.path.startswith("/oauth2/")
+    )
     user, preferred, groups = _proxy_identity()
-    if not user:
-        return jsonify({"error": "Daftar masuk melalui URL aplikasi."}), 401
-    session["role"] = _role_from_groups(groups)
-    session["name"] = preferred or user
-    session["username"] = user
-    return None
+    if user:
+        session["role"] = _role_from_groups(groups)
+        session["name"] = preferred or user
+        session["username"] = user
+        return None
+    if public or AUTH_MODE == "both":
+        # Show the login page (form and/or SSO button) instead of blocking.
+        return None
+    return jsonify({"error": "Daftar masuk melalui URL aplikasi."}), 401
 
 
 @app.after_request
@@ -1049,7 +1061,17 @@ def login():
             audit("Log masuk", acc["name"])
             return redirect(url_for("app_shell"))
         error = "Nama pengguna atau kata laluan salah."
-    return render_template("login.html", error=error)
+    sso = AUTH_MODE == "both" or bool(os.environ.get("SSO_LOGIN_URL"))
+    return render_template(
+        "login.html", error=error, sso=sso,
+        sso_url=os.environ.get("SSO_LOGIN_URL", "/oauth2/start?rd=%2Fapp"),
+    )
+
+
+@app.route("/login/sso")
+def login_sso():
+    """Start the SSO/OIDC flow (via oauth2-proxy or an app-level IdP gateway)."""
+    return redirect(os.environ.get("SSO_LOGIN_URL", "/oauth2/start?rd=%2Fapp"))
 
 
 @app.route("/logout")
