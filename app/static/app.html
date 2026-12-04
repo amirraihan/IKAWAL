@@ -1334,7 +1334,7 @@ async function doLogin(){
   startApp();
 }
 function logout(){
-  auditLog('LOG KELUAR','Sesi ditutup');
+  if(!hasBackend) auditLog('LOG KELUAR','Sesi ditutup');
   try{ sessionStorage.removeItem('auditLoginLogged'); }catch(e){}
   if(hasBackend){ window.location.href='/logout'; return; }
   try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
@@ -1357,8 +1357,8 @@ function startApp(){
   document.getElementById('userName').textContent = currentUser.name;
   document.getElementById('userRole').textContent = currentUser.role;
   document.getElementById('userAvatar').textContent = (currentUser.name[0]||'U');
-  // audit: rekod log masuk (sekali per sesi tab)
-  try{ if(!sessionStorage.getItem('auditLoginLogged')){ auditLog('LOG MASUK','Sesi dibuka ('+currentUser.role+')'); sessionStorage.setItem('auditLoginLogged','1'); } }catch(e){}
+  // audit: log masuk (pelayan rekod sendiri bila ada backend)
+  if(!hasBackend){ try{ if(!sessionStorage.getItem('auditLoginLogged')){ auditLog('LOG MASUK','Sesi dibuka ('+currentUser.role+')'); sessionStorage.setItem('auditLoginLogged','1'); } }catch(e){} }
   // role-based UI
   applyRoleUI();
   renderAll();
@@ -1393,7 +1393,7 @@ function goView(v){
   if(v==='cetak'){ renderBulk(); loadSettingsIntoForm(); }
   if(v==='ptu') renderPtu();
   if(v==='pengguna') renderUsers();
-  if(v==='audit') renderAudit();
+  if(v==='audit') renderAudit(true);
 }
 
 /* =======================================================================
@@ -3998,52 +3998,69 @@ function loadAudit(){ try{ const raw=localStorage.getItem(AUDIT_KEY); if(raw){ c
 function saveAudit(a){ try{ localStorage.setItem(AUDIT_KEY, JSON.stringify(a.slice(0,3000))); }catch(e){} }
 function auditLog(action, detail){
   try{
-    const who = currentUser || {};
-    const a = loadAudit();
-    a.unshift({ t: stamp(), ts: Date.now(), user: who.username||'-', name: who.name||'-', role: who.role||'-', action: action, detail: detail||'' });
-    saveAudit(a);
+    if(hasBackend){
+      fetch('/api/audit', { method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify({ action: action, detail: detail||'' }) }).catch(function(){});
+    } else {
+      const who = currentUser || {};
+      const a = loadAudit();
+      a.unshift({ t: stamp(), ts: Date.now(), user: who.username||'-', name: who.name||'-', role: who.role||'-', action: action, detail: detail||'' });
+      saveAudit(a);
+    }
   }catch(e){}
 }
 function auditActions(){ const s=new Set(); loadAudit().forEach(x=>{ if(x.action) s.add(x.action); }); return Array.from(s).sort(); }
 function auditUsers(){ const s=new Set(); loadAudit().forEach(x=>{ if(x.user) s.add(x.user+'\u0001'+(x.name||'')+'\u0001'+(x.role||'')); }); return Array.from(s); }
-function renderAudit(){
+let auditServerCache = null;
+function auditSource(){ return hasBackend ? (auditServerCache||[]) : loadAudit(); }
+function auditUserList(src){ const s=new Set(); (src||[]).forEach(function(x){ if(x.user) s.add(x.user); }); return Array.from(s).sort(); }
+function auditActionList(src){ const s=new Set(); (src||[]).forEach(function(x){ if(x.action) s.add(x.action); }); return Array.from(s).sort(); }
+function renderAudit(force){
   if(!can('audit')) return;
   const body = document.getElementById('auditBody'); if(!body) return;
-  const all = loadAudit();
+  if(hasBackend && (force || !auditServerCache)){
+    body.innerHTML = '<tr><td colspan="5" style="padding:16px;color:#6b7a90">Memuatkan log audit dari pelayan...</td></tr>';
+    fetch('/api/audit', { headers:{'Accept':'application/json'} })
+      .then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(rows){ auditServerCache = Array.isArray(rows) ? rows : []; renderAuditRows(); })
+      .catch(function(){ auditServerCache = []; renderAuditRows(); });
+    return;
+  }
+  renderAuditRows();
+}
+function renderAuditRows(){
+  const body = document.getElementById('auditBody'); if(!body) return;
+  const all = auditSource();
   const uSel = document.getElementById('auditUser');
-  if(uSel){
-    uSel.innerHTML = '<option value="">Semua Pengguna</option>'+auditUsers().map(function(x){ const p=x.split('\u0001'); return '<option value="'+esc(p[0])+'" '+(p[0]===auditFilter.user?'selected':'')+'>'+esc(p[0])+(p[1]?' ('+esc(p[1])+')':'')+'</option>'; }).join('');
-  }
+  if(uSel){ const cur = auditFilter.user; uSel.innerHTML = '<option value="">Semua Pengguna</option>'+auditUserList(all).map(function(u){ return '<option value="'+esc(u)+'" '+(u===cur?'selected':'')+'>'+esc(u)+'</option>'; }).join(''); }
   const aSel = document.getElementById('auditAction');
-  if(aSel){
-    aSel.innerHTML = '<option value="">Semua Tindakan</option>'+auditActions().map(function(x){ return '<option value="'+esc(x)+'" '+(x===auditFilter.action?'selected':'')+'>'+esc(x)+'</option>'; }).join('');
-  }
+  if(aSel){ const cur = auditFilter.action; aSel.innerHTML = '<option value="">Semua Tindakan</option>'+auditActionList(all).map(function(x){ return '<option value="'+esc(x)+'" '+(x===cur?'selected':'')+'>'+esc(x)+'</option>'; }).join(''); }
   let list = all.slice();
   if(auditFilter.user) list = list.filter(function(x){ return normText(x.user)===normText(auditFilter.user); });
   if(auditFilter.action) list = list.filter(function(x){ return x.action===auditFilter.action; });
   const q = normText(auditFilter.q);
   if(q) list = list.filter(function(x){ return (normText(x.name)+' '+normText(x.user)+' '+normText(x.role)+' '+normText(x.action)+' '+normText(x.detail)).indexOf(q)>=0; });
-  const logins = all.filter(function(x){ return x.action==='LOG MASUK'; }).length;
-  const users = auditUsers().length;
+  const logins = all.filter(function(x){ return normText(x.action)==='LOG MASUK'; }).length;
   const cEl = document.getElementById('auditCount');
-  if(cEl) cEl.innerHTML = '<b>'+list.length.toLocaleString('en-MY')+'</b> rekod dipaparkan &middot; Jumlah log: <b>'+all.length.toLocaleString('en-MY')+'</b> &middot; Log masuk: <b>'+logins.toLocaleString('en-MY')+'</b> &middot; Pengguna unik: <b>'+users+'</b>';
+  if(cEl) cEl.innerHTML = '<b>'+list.length.toLocaleString('en-MY')+'</b> rekod dipaparkan &middot; Jumlah log: <b>'+all.length.toLocaleString('en-MY')+'</b> &middot; Log masuk: <b>'+logins.toLocaleString('en-MY')+'</b> &middot; Pengguna unik: <b>'+auditUserList(all).length+'</b> &middot; Sumber: <b>'+(hasBackend?'Pelayan (berpusat)':'Pelayar')+'</b>';
   body.innerHTML = list.slice(0,1000).map(function(x){
-    const danger = /PADAM|KOSONG/.test(x.action||'');
-    const pill = x.role==='ADMIN' ? 'pill-usir' : (x.role==='PENYELIA' ? 'pill-bebas' : 'pill-other');
+    const danger = /PADAM|KOSONG/i.test(x.action||'');
+    const rl = x.role || '-';
+    const rt = normText(rl);
+    const pill = rt==='ADMIN' ? 'pill-usir' : (rt==='PENYELIA' ? 'pill-bebas' : 'pill-other');
     return '<tr>'
-      +'<td class="nowrap">'+esc(x.t||'-')+'</td>'
+      +'<td class="nowrap">'+esc(x.t||x.ts||'-')+'</td>'
       +'<td class="nowrap txt-navy">'+esc(x.user||'-')+'</td>'
-      +'<td><span class="pill '+pill+'">'+esc(roleLabel(x.role))+'</span></td>'
+      +'<td><span class="pill '+pill+'">'+esc(rl)+'</span></td>'
       +'<td class="nowrap"><b style="color:'+(danger?'#a63a3a':'#0F2340')+'">'+esc(x.action||'-')+'</b></td>'
       +'<td>'+esc(x.detail||'')+'</td>'
       +'</tr>';
   }).join('') || '<tr><td colspan="5"><div class="empty-state"><div class="big">Tiada rekod audit</div>Belum ada aktiviti direkodkan.</div></td></tr>';
 }
 function auditCsv(){
-  const all = loadAudit();
+  const all = auditSource();
   const nl = String.fromCharCode(13)+String.fromCharCode(10);
   const lines = [ ['Masa','Pengguna','Nama','Peranan','Tindakan','Butiran'].map(csvCell).join(',') ];
-  all.forEach(function(x){ lines.push([x.t,x.user,x.name,x.role,x.action,x.detail].map(csvCell).join(',')); });
+  all.forEach(function(x){ lines.push([(x.t||x.ts),x.user,(x.name||x.user),x.role,x.action,x.detail].map(csvCell).join(',')); });
   try{
     const blob = new Blob([String.fromCharCode(65279)+lines.join(nl)], {type:'text/csv;charset=utf-8;'});
     const url = URL.createObjectURL(blob); const a=document.createElement('a');
@@ -4059,7 +4076,17 @@ function initAudit(){
   on('auditSearch','input',function(e){ auditFilter.q=e.target.value; renderAudit(); });
   on('auditReset','click',function(){ auditFilter.user=''; auditFilter.action=''; auditFilter.q=''; const u=document.getElementById('auditUser'); if(u)u.value=''; const a=document.getElementById('auditAction'); if(a)a.value=''; const q=document.getElementById('auditSearch'); if(q)q.value=''; renderAudit(); });
   on('auditCsv','click',auditCsv);
-  on('auditClear','click',function(){ if(window.confirm('Kosongkan semua log audit? Tindakan ini tidak boleh dibatalkan.')){ saveAudit([]); auditLog('KOSONGKAN AUDIT','Log audit dikosongkan'); renderAudit(); } });
+  on('auditClear','click',function(){
+    if(!window.confirm('Kosongkan semua log audit? Tindakan ini tidak boleh dibatalkan.')) return;
+    if(hasBackend){
+      fetch('/api/audit', { method:'DELETE', headers:{'Accept':'application/json'} })
+        .then(function(r){ return r.json().catch(function(){ return {}; }); })
+        .then(function(j){ auditServerCache = []; renderAuditRows(); toast((j && j.error) ? ('Gagal: '+j.error) : 'Log audit pelayan dikosongkan', (j && j.error) ? 'error' : 'info'); })
+        .catch(function(){ toast('Gagal kosongkan log pelayan','error'); });
+    } else {
+      saveAudit([]); auditLog('KOSONGKAN AUDIT','Log audit dikosongkan'); renderAuditRows();
+    }
+  });
 }
 (async function init(){
   loadData();

@@ -337,20 +337,24 @@ def row_to_dict(row: sqlite3.Row) -> dict:
 # Audit
 # ============================================================================
 def audit(action: str, detail: str = "") -> None:
-    if "db" not in g:
+    if not action:
+        return
+    try:
+        db = get_db()
+    except Exception:  # noqa: BLE001 - outside an app/request context
         return
     user = session.get("name", "-")
     role = ROLES.get(session.get("role"), {}).get("label", "-")
-    g.db.execute(
+    db.execute(
         "INSERT INTO audit (ts, user, role, action, detail) VALUES (?,?,?,?,?)",
         (now_ts(), user, role, action, detail or ""),
     )
     # keep only the most recent 400 entries
-    g.db.execute(
+    db.execute(
         "DELETE FROM audit WHERE id NOT IN "
         "(SELECT id FROM audit ORDER BY id DESC LIMIT 400)"
     )
-    g.db.commit()
+    db.commit()
 
 
 # ============================================================================
