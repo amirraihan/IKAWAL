@@ -773,18 +773,33 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
           <label class="chk on"><input type="checkbox" id="optKpi" checked> Ringkasan KPI</label>
           <label class="chk on"><input type="checkbox" id="optCarta" checked> Carta</label>
           <label class="chk on"><input type="checkbox" id="optSenarai" checked> Senarai Tahanan (ikut penapis)</label>
-          <label class="chk on"><input type="checkbox" id="optTindakan" checked> Tindakan</label>
         </div>
 
         <div id="cartaOptions">
-          <div class="subhead">Jenis Carta &amp; Diagram Untuk Dicetak</div>
-          <div class="chk-grid" id="chartTypeGrid"></div>
+          <div class="subhead">Gaya Carta &amp; Diagram</div>
           <div class="filter-grid" style="margin-top:10px">
             <label class="fld">Gaya Carta / Diagram
               <select class="sel" id="optChartStyle">
-                <option value="bar" selected>Carta Bar</option>
-                <option value="donut">Carta Donut (Pai)</option>
-                <option value="table">Jadual</option>
+                <option value="bar" selected>Bar Chart</option>
+                <option value="column">Column Chart</option>
+                <option value="line">Line Chart</option>
+                <option value="area">Area Chart</option>
+                <option value="pie">Pie Chart</option>
+                <option value="donut">Donut Chart</option>
+                <option value="scatter">Scatter Plot</option>
+                <option value="bubble">Bubble Chart</option>
+                <option value="groupedBar">Grouped Bar Chart</option>
+                <option value="stackedBar">Stacked Bar Chart</option>
+                <option value="stackedColumn">Stacked Column Chart</option>
+                <option value="pctStackedBar">100% Stacked Bar Chart</option>
+                <option value="pctStackedColumn">100% Stacked Column Chart</option>
+                <option value="multiLine">Multi-Series Line Chart</option>
+                <option value="histogram">Histogram</option>
+                <option value="box">Box Plot</option>
+                <option value="violin">Violin Plot</option>
+                <option value="density">Density Plot</option>
+                <option value="heatmap">Heatmap</option>
+                <option value="correlation">Correlation Matrix Chart</option>
               </select>
             </label>
           </div>
@@ -1346,7 +1361,6 @@ function goView(v){
 function renderAll(){
   renderDashboard();
   buildFilters();
-  buildChartTypes();
   renderSenarai();
   updateFoundNote();
   const rv=document.getElementById('view-reman');
@@ -2240,9 +2254,10 @@ const FILTERS = [
   {k:'jantina', label:'Jantina', field:'jantina'},
   {k:'bangsa', label:'Bangsa', field:'bangsa'},
   {k:'pegawai', label:'Nama Pegawai', field:'pegawai'},
+  {k:'tindakan', label:'Tindakan', field:'tindakan'},
 ];
 const MONTHS = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
-const laporanFilter = { depot:'', warganegara:'', kesalahan:'', jantina:'', bangsa:'', pegawai:'', bulanDari:'', bulanHingga:'', status:'' };
+const laporanFilter = { depot:'', warganegara:'', kesalahan:'', jantina:'', bangsa:'', pegawai:'', tindakan:'', bulanDari:'', bulanHingga:'', status:'' };
 const laporanSelect = {};
 const laporanOther = {};
 const OTHER = '__OTHER__';
@@ -2305,7 +2320,7 @@ function buildFilters(){
 }
 function getFilteredTahanan(){
   let rows = roleScopedData();
-  ['depot','warganegara','kesalahan','jantina','bangsa','pegawai'].forEach(k=>{
+  ['depot','warganegara','kesalahan','jantina','bangsa','pegawai','tindakan'].forEach(k=>{
     const v = laporanFilter[k];
     if(!v) return;
     const other = (laporanSelect[k] === OTHER);
@@ -2344,10 +2359,9 @@ function resetFilters(){
 }
 function checked(id){ return document.getElementById(id).checked; }
 function currentOptions(){
-  const types = CHART_DEFS.filter(d=>chartSel[d.k]).map(d=>d.k);
   const styleEl = document.getElementById('optChartStyle');
-  return { kpi:checked('optKpi'), carta:checked('optCarta'), senarai:checked('optSenarai'), tindakan:checked('optTindakan'), aiSummary:aiSummaryEnabled,
-    chartTypes: types, chartStyle: (styleEl? styleEl.value : 'bar') };
+  return { kpi:checked('optKpi'), carta:checked('optCarta'), senarai:checked('optSenarai'), aiSummary:aiSummaryEnabled,
+    chartStyle: (styleEl? styleEl.value : 'bar') };
 }
 function filterSummary(){
   const parts = [];
@@ -2419,10 +2433,9 @@ function buildReportHTML(rows, opts){
   if(opts.aiSummary) inner += aiSummarySection(rows);
   if(opts.kpi) inner += kpiSection(rows);
   if(opts.carta) inner += chartSection(rows, opts);
-  if(opts.tindakan) inner += tindakanSection(rows);
   if(opts.senarai) inner += senaraiSection(rows);
 
-  if(!opts.kpi && !opts.carta && !opts.tindakan && !opts.senarai && !opts.aiSummary){
+  if(!opts.kpi && !opts.carta && !opts.senarai && !opts.aiSummary){
     inner += `<div class="empty-state" style="padding:40px"><div class="big">Tiada bahagian dipilih untuk dicetak.</div>Sila tanda sekurang-kurangnya satu pilihan.</div>`;
   }
   inner += `<div style="margin-top:30px;padding-top:14px;border-top:1px solid #e4e9f0;font-size:10.5px;color:#98a2b3;text-align:center">
@@ -2504,8 +2517,8 @@ const CHART_DEFS = [
   {k:'pegawai', label:'Tahanan ikut Nama Pegawai (beban kerja)', color:'#7a5c3e', get:r=>normText(r.pegawai)||'(TIADA)'},
   {k:'statusReman', label:'Status Reman (hari berbaki)', color:'#a63a3a', get:r=>remanBucket(r)},
 ];
-const chartSel = { depot:true, warganegara:true, tindakan:true, jantina:false, bangsa:false, kesalahan:false, pegawai:false, statusReman:false };
-const CHART_STYLE_LABEL = {bar:'Carta Bar', donut:'Carta Donut (Pai)', table:'Jadual'};
+const CHART_PALETTE = ['#0F2340','#21486f','#C5A880','#0FB5A6','#7a5c3e','#356180','#8b93a1','#5d7690'];
+const CHART_STYLE_LABEL = {bar:'Bar Chart', column:'Column Chart', line:'Line Chart', area:'Area Chart', pie:'Pie Chart', donut:'Donut Chart', scatter:'Scatter Plot', bubble:'Bubble Chart', groupedBar:'Grouped Bar Chart', stackedBar:'Stacked Bar Chart', stackedColumn:'Stacked Column Chart', pctStackedBar:'100% Stacked Bar Chart', pctStackedColumn:'100% Stacked Column Chart', multiLine:'Multi-Series Line Chart', histogram:'Histogram', box:'Box Plot', violin:'Violin Plot', density:'Density Plot', heatmap:'Heatmap', correlation:'Correlation Matrix Chart'};
 function remanBucket(r){
   const d = daysTo(r.tarikhTamat);
   if(d===null) return '(TIADA TARIKH)';
@@ -2514,62 +2527,296 @@ function remanBucket(r){
   if(d<=7) return '3-7 Hari';
   return '> 7 Hari';
 }
-function buildChartTypes(){
-  const g = document.getElementById('chartTypeGrid');
-  if(!g) return;
-  g.innerHTML = CHART_DEFS.map(d=>`<label class="chk ${chartSel[d.k]?'on':''}"><input type="checkbox" data-chart="${d.k}" ${chartSel[d.k]?'checked':''}> ${esc(d.label)}</label>`).join('');
-  g.querySelectorAll('[data-chart]').forEach(el=>el.addEventListener('change', ()=>{
-    chartSel[el.dataset.chart] = el.checked;
-    el.parentElement.classList.toggle('on', el.checked);
-  }));
+function emptyNote(){ return '<div style="color:#98a2b3;font-size:12px">Tiada data.</div>'; }
+function shortLabel(s){ s=String(s===null||s===undefined?'':s); return s.length>14? s.slice(0,13)+'\u2026' : s; }
+function gridLines(W,H,padL,padB,padT,padR,max){
+  let g = '';
+  for(let k=0;k<=4;k++){
+    const v = Math.round(max*k/4);
+    const y = H-padB - (k/4)*(H-padB-padT);
+    g += '<line x1="'+padL+'" y1="'+y.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y.toFixed(1)+'" stroke="#eef1f6" stroke-width="1"/><text x="'+(padL-6)+'" y="'+(y+3).toFixed(1)+'" font-size="9" fill="#98a2b3" text-anchor="end">'+v+'</text>';
+  }
+  return g;
 }
 function chartSection(rows, opts){
   const total = rows.length;
-  const chosen = CHART_DEFS.filter(d=> !opts || !opts.chartTypes || opts.chartTypes.indexOf(d.k) >= 0);
-  if(!chosen.length) return '';
   const style = (opts && opts.chartStyle) || 'bar';
-  let h = blockTitle('Carta & Diagram' + (style!=='bar' ? ' \u2014 ' + (CHART_STYLE_LABEL[style]||'') : ''));
-  chosen.forEach(d=>{
+  let h = blockTitle('Carta & Diagram \u2014 ' + (CHART_STYLE_LABEL[style]||'Bar Chart'));
+  if(!rows.length) return h + emptyNote();
+  if(style==='heatmap') return h + chartHeatmap(rows);
+  if(style==='correlation') return h + chartCorrelation(rows);
+  if(style==='histogram' || style==='box' || style==='violin' || style==='density'){
+    return h + '<div style="margin-top:8px"><div style="font-size:12.5px;font-weight:700;color:#0F2340;margin-bottom:10px">Taburan Umur Tahanan (Tahun)</div>'+chartDistribution(rows, style)+'</div>';
+  }
+  if(['groupedBar','stackedBar','stackedColumn','pctStackedBar','pctStackedColumn','multiLine'].indexOf(style)>=0){
+    CHART_DEFS.forEach(d=>{
+      h += '<div style="margin-top:22px"><div style="font-size:12.5px;font-weight:700;color:#0F2340;margin-bottom:10px">'+esc(d.label)+'</div>'+chartGrouped(rows, d, style)+'</div>';
+    });
+    return h;
+  }
+  CHART_DEFS.forEach(d=>{
     const items = countBy(rows, d.get);
-    h += `<div style="margin-top:20px"><div style="font-size:12.5px;font-weight:700;color:#0F2340;margin-bottom:10px">${esc(d.label)}</div>`;
-    if(style==='donut') h += printDonut(items, total);
-    else if(style==='table') h += printTable(items, total, d.label);
+    h += '<div style="margin-top:20px"><div style="font-size:12.5px;font-weight:700;color:#0F2340;margin-bottom:10px">'+esc(d.label)+'</div>';
+    if(style==='pie') h += chartPie(items, total, false);
+    else if(style==='donut') h += chartPie(items, total, true);
+    else if(style==='column') h += chartColumn(items, d.color);
+    else if(style==='line') h += chartLine(items, d.color, false);
+    else if(style==='area') h += chartLine(items, d.color, true);
+    else if(style==='scatter') h += chartScatter(items);
+    else if(style==='bubble') h += chartBubble(items);
     else h += printBars(items, d.color, total);
-    h += `</div>`;
+    h += '</div>';
   });
   return h;
 }
-function printTable(items, total, label){
-  if(!items.length) return '<div style="color:#98a2b3;font-size:12px">Tiada data.</div>';
-  return `<table style="width:100%;border-collapse:collapse;font-size:12px;border:1px solid #e4e9f0">
-    <thead><tr style="background:#F4F6F9"><th style="text-align:left;padding:8px 10px;color:#0F2340">${esc(label)}</th><th style="text-align:right;padding:8px 10px;color:#0F2340;width:110px">Bilangan</th><th style="text-align:right;padding:8px 10px;color:#0F2340;width:80px">Peratus</th></tr></thead>
-    <tbody>${items.map(d=>`<tr><td style="padding:7px 10px;border-bottom:1px solid #eef1f6;color:#3d4d61;font-weight:600">${esc(d.label)}</td><td style="padding:7px 10px;border-bottom:1px solid #eef1f6;text-align:right;font-weight:700;color:#0F2340">${d.value.toLocaleString('en-MY')}</td><td style="padding:7px 10px;border-bottom:1px solid #eef1f6;text-align:right;color:#6b7a90">${pct(d.value,total)}</td></tr>`).join('')}</tbody></table>`;
-}
-function printDonut(items, total){
-  if(!items.length) return '<div style="color:#98a2b3;font-size:12px">Tiada data.</div>';
-  const colors=['#0F2340','#21486f','#C5A880','#0FB5A6','#7a5c3e','#356180','#8b93a1','#5d7690'];
-  const sum = items.reduce((a,b)=>a+b.value,0) || 1;
-  const R=70, r=42, cx=90, cy=90;
-  const pt=(rad,deg)=>{ const t=deg*Math.PI/180; return [(cx+rad*Math.cos(t)).toFixed(2), (cy+rad*Math.sin(t)).toFixed(2)]; };
-  let ang=-90, paths='';
-  items.forEach((it,i)=>{
-    const a2 = ang + (it.value/sum)*360;
-    const large = (a2-ang) > 180 ? 1 : 0;
-    const p1=pt(R,ang), p2=pt(R,a2), p3=pt(r,a2), p4=pt(r,ang);
-    paths += `<path d="M${p1[0]} ${p1[1]} A${R} ${R} 0 ${large} 1 ${p2[0]} ${p2[1]} L${p3[0]} ${p3[1]} A${r} ${r} 0 ${large} 0 ${p4[0]} ${p4[1]} Z" fill="${colors[i%colors.length]}"/>`;
-    ang = a2;
-  });
-  const legend = items.map((it,i)=>`<div style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:5px"><span style="width:11px;height:11px;border-radius:3px;background:${colors[i%colors.length]};display:inline-block"></span><span style="flex:1;color:#3d4d61">${esc(it.label)}</span><b style="color:#0F2340">${it.value}</b><span style="color:#6b7a90;width:54px;text-align:right">${pct(it.value,total)}</span></div>`).join('');
-  return `<div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap"><svg width="180" height="180" viewBox="0 0 180 180">${paths}</svg><div style="flex:1;min-width:220px">${legend}</div></div>`;
-}
 function printBars(items, color, total){
-  if(!items.length) return '<div style="color:#98a2b3;font-size:12px">Tiada data.</div>';
+  if(!items.length) return emptyNote();
   const max=Math.max(1,...items.map(i=>i.value));
   return items.map(i=>`<div style="display:grid;grid-template-columns:150px 1fr 130px;gap:10px;align-items:center;margin-bottom:8px;font-size:12px">
     <div style="font-weight:600;color:#3d4d61;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(i.label)}</div>
     <div style="height:14px;background:#eef1f6;border-radius:7px;overflow:hidden"><div style="height:100%;width:${(i.value/max*100).toFixed(1)}%;background:${color};border-radius:7px"></div></div>
     <div style="text-align:right;font-weight:700;color:#0F2340">${i.value} <span style="color:#6b7a90;font-weight:500">(${pct(i.value,total)})</span></div>
   </div>`).join('');
+}
+function chartColumn(items, color){
+  if(!items.length) return emptyNote();
+  const max=Math.max(1,...items.map(i=>i.value));
+  return '<div style="display:flex;align-items:flex-end;gap:8px;height:180px;padding:6px 4px;border-bottom:2px solid #e4e9f0;overflow:hidden">'+
+    items.map(i=>'<div style="flex:1;min-width:24px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end">'+
+      '<div style="font-size:10px;color:#0F2340;font-weight:700;margin-bottom:2px">'+i.value+'</div>'+
+      '<div style="width:70%;max-width:64px;height:'+(i.value/max*100).toFixed(1)+'%;background:'+color+';border-radius:5px 5px 0 0"></div>'+
+    '</div>').join('')+'</div>'+
+    '<div style="display:flex;gap:8px;margin-top:6px">'+items.map(i=>'<div style="flex:1;min-width:24px;font-size:10px;color:#6b7a90;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(i.label)+'">'+esc(shortLabel(i.label))+'</div>').join('')+'</div>';
+}
+function chartPie(items, total, donut){
+  if(!items.length) return emptyNote();
+  const data=items.slice(0,8);
+  const sum=data.reduce((a,b)=>a+b.value,0)||1;
+  const R=80, r=donut?46:0, cx=95, cy=95;
+  const pt=(rad,deg)=>{ const t=(deg-90)*Math.PI/180; return [(cx+rad*Math.cos(t)).toFixed(2),(cy+rad*Math.sin(t)).toFixed(2)]; };
+  let ang=0, paths='';
+  data.forEach((it,i)=>{
+    const a2=ang+it.value/sum*360;
+    const large=(a2-ang)>180?1:0;
+    const p1=pt(R,ang), p2=pt(R,a2);
+    if(donut){ const p3=pt(r,a2), p4=pt(r,ang); paths+='<path d="M'+p1[0]+' '+p1[1]+' A'+R+' '+R+' 0 '+large+' 1 '+p2[0]+' '+p2[1]+' L'+p3[0]+' '+p3[1]+' A'+r+' '+r+' 0 '+large+' 0 '+p4[0]+' '+p4[1]+' Z" fill="'+CHART_PALETTE[i%CHART_PALETTE.length]+'"/>'; }
+    else { paths+='<path d="M'+cx+' '+cy+' L'+p1[0]+' '+p1[1]+' A'+R+' '+R+' 0 '+large+' 1 '+p2[0]+' '+p2[1]+' Z" fill="'+CHART_PALETTE[i%CHART_PALETTE.length]+'"/>'; }
+    ang=a2;
+  });
+  const legend=data.map((it,i)=>'<div style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:5px"><span style="width:11px;height:11px;border-radius:3px;background:'+CHART_PALETTE[i%CHART_PALETTE.length]+';display:inline-block"></span><span style="flex:1;color:#3d4d61">'+esc(it.label)+'</span><b style="color:#0F2340">'+it.value+'</b><span style="color:#6b7a90;width:52px;text-align:right">'+pct(it.value,total)+'</span></div>').join('');
+  return '<div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap"><svg width="190" height="190" viewBox="0 0 190 190">'+paths+'</svg><div style="flex:1;min-width:220px">'+legend+'</div></div>';
+}
+function chartLine(items, color, filled){
+  if(!items.length) return emptyNote();
+  const data=items.slice(0,12);
+  const W=720,H=200,padL=36,padB=28,padT=14,padR=12;
+  const n=data.length, max=Math.max(1,...data.map(i=>i.value));
+  const x=i=> padL + (n===1?0.5:i/(n-1))*(W-padL-padR);
+  const y=v=> H-padB - v/max*(H-padB-padT);
+  const pts=data.map((it,i)=>x(i).toFixed(1)+','+y(it.value).toFixed(1)).join(' ');
+  const area=filled? '<polygon points="'+padL+','+(H-padB)+' '+pts+' '+(W-padR)+','+(H-padB)+'" fill="'+color+'" opacity="0.18"/>':'';
+  const dots=data.map((it,i)=>'<circle cx="'+x(i).toFixed(1)+'" cy="'+y(it.value).toFixed(1)+'" r="3.2" fill="'+color+'"/>').join('');
+  const labels=data.map((it,i)=>'<text x="'+x(i).toFixed(1)+'" y="'+(H-8)+'" font-size="9" fill="#6b7a90" text-anchor="middle">'+esc(shortLabel(it.label))+'</text>').join('');
+  return '<svg width="100%" viewBox="0 0 '+W+' '+H+'" style="max-width:'+W+'px">'+gridLines(W,H,padL,padB,padT,padR,max)+area+'<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2.2"/>'+dots+labels+'</svg>';
+}
+function chartScatter(items){
+  if(!items.length) return emptyNote();
+  const data=items.slice(0,30);
+  const W=720,H=210,padL=36,padB=28,padT=16,padR=12;
+  const n=data.length, max=Math.max(1,...data.map(i=>i.value));
+  const x=i=> padL + (n===1?0.5:i/(n-1))*(W-padL-padR);
+  const y=v=> H-padB - v/max*(H-padB-padT);
+  const dots=data.map((it,i)=>'<circle cx="'+x(i).toFixed(1)+'" cy="'+y(it.value).toFixed(1)+'" r="4" fill="#21486f" opacity="0.8"/>').join('');
+  return '<svg width="100%" viewBox="0 0 '+W+' '+H+'" style="max-width:'+W+'px">'+gridLines(W,H,padL,padB,padT,padR,max)+dots+'</svg>';
+}
+function chartBubble(items){
+  if(!items.length) return emptyNote();
+  const data=items.slice(0,24);
+  const W=720,H=220,padL=36,padB=28,padT=18,padR=14;
+  const n=data.length, max=Math.max(1,...data.map(i=>i.value));
+  const x=i=> padL + (n===1?0.5:i/(n-1))*(W-padL-padR);
+  const y=v=> H-padB - v/max*(H-padB-padT);
+  const dots=data.map((it,i)=>'<circle cx="'+x(i).toFixed(1)+'" cy="'+y(it.value).toFixed(1)+'" r="'+(5+18*it.value/max).toFixed(1)+'" fill="'+CHART_PALETTE[i%CHART_PALETTE.length]+'" opacity="0.5" stroke="'+CHART_PALETTE[i%CHART_PALETTE.length]+'"/>').join('');
+  return '<svg width="100%" viewBox="0 0 '+W+' '+H+'" style="max-width:'+W+'px">'+gridLines(W,H,padL,padB,padT,padR,max)+dots+'</svg>';
+}
+function legendSeries(seriesSet){
+  return '<div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px">'+seriesSet.map((s,i)=>'<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#3d4d61"><span style="width:11px;height:11px;border-radius:3px;background:'+CHART_PALETTE[i%CHART_PALETTE.length]+';display:inline-block"></span>'+esc(s)+'</div>').join('')+'</div>';
+}
+function seriesOf(r){ return normText(r.jantina)||'(TIADA)'; }
+function chartGrouped(rows, d, style){
+  const cats = countBy(rows, d.get).map(x=>x.label);
+  if(!cats.length) return emptyNote();
+  const seriesSet = Array.from(new Set(rows.map(seriesOf))).slice(0,4);
+  const data = cats.map(c=>({cat:c, vals: seriesSet.map(s=> rows.filter(r=> d.get(r)===c && seriesOf(r)===s).length)}));
+  const flat = data.reduce((a,x)=>a.concat(x.vals),[]);
+  const maxAll = Math.max(1, ...data.map(x=>x.vals.reduce((a,b)=>a+b,0)));
+  const mx = Math.max(1, ...flat);
+  if(style==='groupedBar'){
+    return data.map(row=>'<div style="margin-bottom:10px"><div style="font-size:11px;font-weight:600;color:#3d4d61;margin-bottom:4px">'+esc(row.cat)+'</div>'+
+      row.vals.map((v,i)=>'<div style="display:flex;align-items:center;gap:8px;margin-bottom:3px"><span style="width:70px;font-size:10px;color:#6b7a90;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(seriesSet[i])+'</span><div style="flex:1;height:12px;background:#eef1f6;border-radius:6px;overflow:hidden"><div style="height:100%;width:'+(v/mx*100).toFixed(1)+'%;background:'+CHART_PALETTE[i%CHART_PALETTE.length]+'"></div></div><b style="font-size:11px;color:#0F2340;width:34px;text-align:right">'+v+'</b></div>').join('')+
+      '</div>').join('') + legendSeries(seriesSet);
+  }
+  if(style==='stackedBar' || style==='pctStackedBar'){
+    const pctMode = style==='pctStackedBar';
+    const denom = pctMode? 1 : maxAll;
+    return data.map(row=>{
+      const tot=row.vals.reduce((a,b)=>a+b,0)||1;
+      return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:11px"><span style="width:120px;color:#3d4d61;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(row.cat)+'</span><div style="flex:1;height:16px;display:flex;border-radius:6px;overflow:hidden;background:#eef1f6">'+row.vals.map((v,i)=>'<div style="width:'+(v/denom*100).toFixed(1)+'%;background:'+CHART_PALETTE[i%CHART_PALETTE.length]+'"></div>').join('')+'</div><b style="color:#0F2340;width:54px;text-align:right">'+(pctMode?'100%':tot)+'</b></div>';
+    }).join('') + legendSeries(seriesSet);
+  }
+  if(style==='stackedColumn' || style==='pctStackedColumn'){
+    const pctMode = style==='pctStackedColumn';
+    const denom = pctMode? 1 : maxAll;
+    return '<div style="display:flex;align-items:flex-end;gap:10px;height:190px;border-bottom:2px solid #e4e9f0;padding:6px 4px">'+
+      data.map(row=>{
+        const tot=row.vals.reduce((a,b)=>a+b,0)||1;
+        return '<div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end">'+
+          '<div style="display:flex;flex-direction:column-reverse;height:'+((pctMode?1:tot)/denom*100).toFixed(1)+'%;width:70%;max-width:64px;margin:0 auto;border-radius:5px 5px 0 0;overflow:hidden;background:#eef1f6">'+
+            row.vals.map((v,i)=>'<div style="height:'+(v/tot*100).toFixed(1)+'%;background:'+CHART_PALETTE[i%CHART_PALETTE.length]+'"></div>').join('')+
+          '</div></div>';
+      }).join('')+'</div>'+
+      '<div style="display:flex;gap:10px;margin-top:6px">'+data.map(row=>'<div style="flex:1;font-size:10px;color:#6b7a90;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(shortLabel(row.cat))+'</div>').join('')+'</div>'+
+      legendSeries(seriesSet);
+  }
+  if(style==='multiLine'){
+    const W=720,H=210,padL=36,padB=28,padT=14,padR=12;
+    const n=cats.length;
+    const x=i=> padL + (n===1?0.5:i/(n-1))*(W-padL-padR);
+    const y=v=> H-padB - v/mx*(H-padB-padT);
+    let lines='';
+    seriesSet.forEach((s,si)=>{
+      const pts=data.map((row,i)=>x(i).toFixed(1)+','+y(row.vals[si]).toFixed(1)).join(' ');
+      lines+='<polyline points="'+pts+'" fill="none" stroke="'+CHART_PALETTE[si%CHART_PALETTE.length]+'" stroke-width="2.2"/>';
+      lines+=data.map((row,i)=>'<circle cx="'+x(i).toFixed(1)+'" cy="'+y(row.vals[si]).toFixed(1)+'" r="3" fill="'+CHART_PALETTE[si%CHART_PALETTE.length]+'"/>').join('');
+    });
+    const labels=data.map((row,i)=>'<text x="'+x(i).toFixed(1)+'" y="'+(H-8)+'" font-size="9" fill="#6b7a90" text-anchor="middle">'+esc(shortLabel(row.cat))+'</text>').join('');
+    return '<svg width="100%" viewBox="0 0 '+W+' '+H+'" style="max-width:'+W+'px">'+gridLines(W,H,padL,padB,padT,padR,mx)+lines+labels+'</svg>'+legendSeries(seriesSet);
+  }
+  return emptyNote();
+}
+function stddev(arr){
+  if(!arr.length) return 0;
+  const m=arr.reduce((a,b)=>a+b,0)/arr.length;
+  return Math.sqrt(arr.reduce((a,b)=>a+(b-m)*(b-m),0)/arr.length);
+}
+function kde(values, points, lo, hi){
+  const sd = stddev(values)||1;
+  const h = 1.06*sd*Math.pow(values.length, -0.2) || 1;
+  const out=[];
+  const step=(hi-lo)/((points-1)||1);
+  for(let i=0;i<points;i++){
+    const x=lo+i*step;
+    let s=0;
+    values.forEach(v=>{ const z=(x-v)/h; s+=Math.exp(-0.5*z*z); });
+    out.push({x:x, y: s/(values.length*h*Math.sqrt(2*Math.PI))});
+  }
+  return out;
+}
+function quartiles(arr){
+  const a=arr.slice().sort((x,y)=>x-y); const n=a.length;
+  const q=p=>{ const idx=(n-1)*p; const lo=Math.floor(idx), hi=Math.ceil(idx); return a[lo]+(a[hi]-a[lo])*(idx-lo); };
+  return {min:a[0], q1:q(0.25), med:q(0.5), q3:q(0.75), max:a[n-1]};
+}
+function chartDistribution(rows, style){
+  const ages = rows.map(r=>parseFloat(normText(r.umur))).filter(v=>isFinite(v)&&v>0);
+  if(!ages.length) return emptyNote();
+  const min=Math.min.apply(null,ages), max=Math.max.apply(null,ages);
+  const lo=Math.floor(min/5)*5, hi=Math.ceil(max/5)*5 || (lo+5);
+  const W=720,H=220,padL=36,padB=28,padT=14,padR=14;
+  const bins=Math.max(1, Math.min(14, Math.round((hi-lo)/5)||1));
+  const counts=new Array(bins).fill(0);
+  ages.forEach(a=>{ let idx=Math.floor((a-lo)/((hi-lo)/bins)); if(idx<0) idx=0; if(idx>=bins) idx=bins-1; counts[idx]++; });
+  if(style==='histogram'){
+    const mxc=Math.max(1,...counts);
+    const bw=(W-padL-padR)/bins;
+    let bars='';
+    counts.forEach((c,i)=>{ const bh=(c/mxc)*(H-padB-padT); bars+='<rect x="'+(padL+i*bw+1).toFixed(1)+'" y="'+(H-padB-bh).toFixed(1)+'" width="'+(bw-2).toFixed(1)+'" height="'+bh.toFixed(1)+'" fill="#21486f" opacity="0.85" rx="2"/>'; });
+    let labels='';
+    const stepL=Math.max(1, Math.ceil(bins/6));
+    for(let i=0;i<=bins;i++){ if(i%stepL!==0 && i!==bins) continue; const xv=padL+i*(W-padL-padR)/bins; labels+='<text x="'+xv.toFixed(1)+'" y="'+(H-8)+'" font-size="9" fill="#6b7a90" text-anchor="middle">'+Math.round(lo+i*((hi-lo)/bins))+'</text>'; }
+    return '<svg width="100%" viewBox="0 0 '+W+' '+H+'" style="max-width:'+W+'px">'+gridLines(W,H,padL,padB,padT,padR,mxc)+bars+labels+'</svg>';
+  }
+  if(style==='box') return boxPlot(ages, lo, hi, W,H,padL,padB,padT,padR);
+  if(style==='violin') return violinPlot(ages, lo, hi, W,H,padL,padB,padT,padR);
+  if(style==='density') return densityPlot(ages, lo, hi, W,H,padL,padB,padT,padR);
+  return emptyNote();
+}
+function boxPlot(ages, lo, hi, W,H,padL,padB,padT,padR){
+  const q=quartiles(ages);
+  const xv=v=> padL + (v-lo)/((hi-lo)||1)*(W-padL-padR);
+  const cy=H/2+6, bh=64;
+  return '<svg width="100%" viewBox="0 0 '+W+' '+H+'" style="max-width:'+W+'px">'+
+    '<line x1="'+xv(q.min).toFixed(1)+'" y1="'+cy+'" x2="'+xv(q.q1).toFixed(1)+'" y2="'+cy+'" stroke="#21486f" stroke-width="1.5"/>'+
+    '<line x1="'+xv(q.q3).toFixed(1)+'" y1="'+cy+'" x2="'+xv(q.max).toFixed(1)+'" y2="'+cy+'" stroke="#21486f" stroke-width="1.5"/>'+
+    '<line x1="'+xv(q.min).toFixed(1)+'" y1="'+(cy-bh/2)+'" x2="'+xv(q.min).toFixed(1)+'" y2="'+(cy+bh/2)+'" stroke="#21486f" stroke-width="1.5"/>'+
+    '<line x1="'+xv(q.max).toFixed(1)+'" y1="'+(cy-bh/2)+'" x2="'+xv(q.max).toFixed(1)+'" y2="'+(cy+bh/2)+'" stroke="#21486f" stroke-width="1.5"/>'+
+    '<rect x="'+xv(q.q1).toFixed(1)+'" y="'+(cy-bh/2)+'" width="'+Math.max(1,(xv(q.q3)-xv(q.q1))).toFixed(1)+'" height="'+bh+'" fill="#C5A880" opacity="0.35" stroke="#21486f"/>'+
+    '<line x1="'+xv(q.med).toFixed(1)+'" y1="'+(cy-bh/2)+'" x2="'+xv(q.med).toFixed(1)+'" y2="'+(cy+bh/2)+'" stroke="#a63a3a" stroke-width="2.5"/>'+
+    '<text x="'+padL+'" y="18" font-size="10" fill="#3d4d61">Min '+q.min+' | Q1 '+q.q1.toFixed(0)+' | Median '+q.med.toFixed(0)+' | Q3 '+q.q3.toFixed(0)+' | Max '+q.max+'</text>'+
+    [lo,(lo+hi)/2,hi].map(v=>'<text x="'+xv(v).toFixed(1)+'" y="'+(H-8)+'" font-size="9" fill="#6b7a90" text-anchor="middle">'+Math.round(v)+'</text>').join('')+
+  '</svg>';
+}
+function densityPlot(ages, lo, hi, W,H,padL,padB,padT,padR){
+  const ser=kde(ages, 80, lo, hi);
+  const mxs=Math.max.apply(null, ser.map(p=>p.y))||1;
+  const xv=x=> padL + (x-lo)/((hi-lo)||1)*(W-padL-padR);
+  const yv=y=> H-padB - y/mxs*(H-padB-padT);
+  const pts=ser.map(p=>xv(p.x).toFixed(1)+','+yv(p.y).toFixed(1)).join(' ');
+  const area=padL+','+(H-padB)+' '+pts+' '+(W-padR)+','+(H-padB);
+  return '<svg width="100%" viewBox="0 0 '+W+' '+H+'" style="max-width:'+W+'px"><polygon points="'+area+'" fill="#0FB5A6" opacity="0.22"/><polyline points="'+pts+'" fill="none" stroke="#0FB5A6" stroke-width="2.2"/>'+[lo,(lo+hi)/2,hi].map(v=>'<text x="'+xv(v).toFixed(1)+'" y="'+(H-8)+'" font-size="9" fill="#6b7a90" text-anchor="middle">'+Math.round(v)+'</text>').join('')+'</svg>';
+}
+function violinPlot(ages, lo, hi, W,H,padL,padB,padT,padR){
+  const ser=kde(ages, 70, lo, hi);
+  const mxs=Math.max.apply(null, ser.map(p=>p.y))||1;
+  const xv=x=> padL + (x-lo)/((hi-lo)||1)*(W-padL-padR);
+  const cy=H/2+6, half=(H-padT-padB)/2;
+  const top=ser.map(p=>xv(p.x).toFixed(1)+','+(cy - p.y/mxs*half).toFixed(1)).join(' ');
+  const bot=ser.slice().reverse().map(p=>xv(p.x).toFixed(1)+','+(cy + p.y/mxs*half).toFixed(1)).join(' ');
+  return '<svg width="100%" viewBox="0 0 '+W+' '+H+'" style="max-width:'+W+'px"><polygon points="'+top+' '+bot+'" fill="#356180" opacity="0.35" stroke="#21486f"/><line x1="'+padL+'" y1="'+cy+'" x2="'+(W-padR)+'" y2="'+cy+'" stroke="#c9d3e0" stroke-dasharray="4 3"/>'+[lo,(lo+hi)/2,hi].map(v=>'<text x="'+xv(v).toFixed(1)+'" y="'+(H-8)+'" font-size="9" fill="#6b7a90" text-anchor="middle">'+Math.round(v)+'</text>').join('')+'</svg>';
+}
+function chartHeatmap(rows){
+  const catsA = Array.from(new Set(rows.map(r=>normText(r.depot)||'(TIADA)'))).sort().slice(0,8);
+  const catsB = Array.from(new Set(rows.map(r=>tindakanPenuh(r)))).sort().slice(0,8);
+  if(!catsA.length || !catsB.length) return emptyNote();
+  const matrix = catsB.map(b=>catsA.map(a=> rows.filter(r=>(normText(r.depot)||'(TIADA)')===a && tindakanPenuh(r)===b).length));
+  const mx=Math.max(1,...matrix.reduce((a,x)=>a.concat(x),[]));
+  const cw=Math.max(52, Math.floor(560/catsA.length)), ch=26;
+  let cells='';
+  catsB.forEach((b,bi)=>{ catsA.forEach((a,ai)=>{ const v=matrix[bi][ai]; const op=(0.08+0.92*(v/mx)).toFixed(2); cells+='<rect x="'+(ai*cw)+'" y="'+(bi*ch)+'" width="'+(cw-3)+'" height="'+(ch-3)+'" fill="#21486f" opacity="'+op+'" rx="3"/><text x="'+(ai*cw+(cw-3)/2)+'" y="'+(bi*ch+(ch-3)/2+4)+'" font-size="10" fill="'+(v/mx>0.55?'#fff':'#0F2340')+'" text-anchor="middle">'+v+'</text>'; }); });
+  let left='', top='';
+  catsB.forEach((b,bi)=>{ left+='<text x="-6" y="'+(bi*ch+(ch-3)/2+4)+'" font-size="10" fill="#3d4d61" text-anchor="end">'+esc(shortLabel(b))+'</text>'; });
+  catsA.forEach((a,ai)=>{ top+='<text x="'+(ai*cw+(cw-3)/2)+'" y="-6" font-size="10" fill="#3d4d61" text-anchor="middle">'+esc(shortLabel(a))+'</text>'; });
+  const w=catsA.length*cw, hgt=catsB.length*ch;
+  return '<div style="font-size:11px;color:#6b7a90;margin-bottom:6px">Baris: Tindakan (penuh) &middot; Lajur: Depot &middot; Warna lebih gelap = bilangan lebih tinggi</div><svg width="100%" viewBox="-90 -24 '+(w+100)+' '+(hgt+40)+'" style="max-width:'+(w+100)+'px">'+cells+left+top+'</svg>';
+}
+function pearson(a,b){
+  const n=a.length; if(!n) return 0;
+  const ma=a.reduce((x,y)=>x+y,0)/n, mb=b.reduce((x,y)=>x+y,0)/n;
+  let num=0, da=0, db=0;
+  for(let i=0;i<n;i++){ const u=a[i]-ma, v=b[i]-mb; num+=u*v; da+=u*u; db+=v*v; }
+  return (da&&db)? num/Math.sqrt(da*db) : 0;
+}
+function chartCorrelation(rows){
+  const vars=[
+    {k:'Umur', get:r=>{ const v=parseFloat(normText(r.umur)); return isFinite(v)?v:null; }},
+    {k:'Tempoh Reman (hari)', get:r=>{ const a=toDate(r.tarikhMasuk), b=toDate(r.tarikhTamat); if(!a||!b) return null; return Math.round((b-a)/86400000); }},
+    {k:'Baki Hari', get:r=>daysTo(r.tarikhTamat)},
+  ];
+  const cols=vars.map(v=>rows.map(v.get));
+  const n=vars.length, m=[];
+  for(let i=0;i<n;i++){ m.push([]); for(let j=0;j<n;j++){
+    if(i===j){ m[i][j]=1; continue; }
+    const xa=[], ya=[];
+    for(let t=0;t<rows.length;t++){ const x=cols[i][t], y=cols[j][t]; if(x!==null && y!==null && isFinite(x) && isFinite(y)){ xa.push(x); ya.push(y); } }
+    m[i][j]=pearson(xa,ya);
+  }}
+  const cell=76;
+  let cells='';
+  for(let i=0;i<n;i++){ for(let j=0;j<n;j++){ const v=m[i][j]; const op=(0.08+0.92*Math.abs(v)).toFixed(2); const col=v>=0?'33,72,111':'166,58,58'; cells+='<rect x="'+(j*cell)+'" y="'+(i*cell)+'" width="'+(cell-3)+'" height="'+(cell-3)+'" rx="4" fill="rgb('+col+')" opacity="'+op+'"/><text x="'+(j*cell+(cell-3)/2)+'" y="'+(i*cell+(cell-3)/2+4)+'" font-size="11" fill="'+(Math.abs(v)>0.6?'#fff':'#0F2340')+'" text-anchor="middle">'+v.toFixed(2)+'</text>'; }}
+  let left='', top='';
+  for(let i=0;i<n;i++){ left+='<text x="-6" y="'+(i*cell+(cell-3)/2+4)+'" font-size="10" fill="#3d4d61" text-anchor="end">'+esc(vars[i].k)+'</text>'; top+='<text x="'+(i*cell+(cell-3)/2)+'" y="-6" font-size="10" fill="#3d4d61" text-anchor="middle">'+esc(vars[i].k)+'</text>'; }
+  const w=n*cell;
+  return '<div style="font-size:11px;color:#6b7a90;margin-bottom:6px">Pekali korelasi Pearson (&minus;1 hingga +1). Biru = positif, merah = negatif.</div><svg width="100%" viewBox="-150 -22 '+(w+160)+' '+(w+40)+'" style="max-width:'+(w+160)+'px">'+cells+left+top+'</svg>';
 }
 function tindakanSection(rows){
   const total = rows.length;
