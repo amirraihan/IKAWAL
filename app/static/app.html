@@ -776,6 +776,20 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
           <label class="chk on"><input type="checkbox" id="optTindakan" checked> Tindakan</label>
         </div>
 
+        <div id="cartaOptions">
+          <div class="subhead">Jenis Carta &amp; Diagram Untuk Dicetak</div>
+          <div class="chk-grid" id="chartTypeGrid"></div>
+          <div class="filter-grid" style="margin-top:10px">
+            <label class="fld">Gaya Carta / Diagram
+              <select class="sel" id="optChartStyle">
+                <option value="bar" selected>Carta Bar</option>
+                <option value="donut">Carta Donut (Pai)</option>
+                <option value="table">Jadual</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
         <div class="laporan-actions">
           <button class="btn btn-ghost" id="btnPreview">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -1332,6 +1346,7 @@ function goView(v){
 function renderAll(){
   renderDashboard();
   buildFilters();
+  buildChartTypes();
   renderSenarai();
   updateFoundNote();
   const rv=document.getElementById('view-reman');
@@ -2228,6 +2243,9 @@ const FILTERS = [
 ];
 const MONTHS = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
 const laporanFilter = { depot:'', warganegara:'', kesalahan:'', jantina:'', bangsa:'', pegawai:'', bulanDari:'', bulanHingga:'', status:'' };
+const laporanSelect = {};
+const laporanOther = {};
+const OTHER = '__OTHER__';
 
 function buildFilters(){
   const grid = document.getElementById('filterGrid');
@@ -2235,16 +2253,19 @@ function buildFilters(){
   FILTERS.forEach(f=>{
     const opts = uniqSorted(f.field);
     const locked = (f.k==='pegawai' && isPegawai());
-    const val = locked ? normText(currentUser.name) : laporanFilter[f.k];
+    const otherMode = (laporanSelect[f.k] === OTHER);
+    const val = locked ? normText(currentUser.name) : (otherMode ? '' : laporanFilter[f.k]);
     if(locked) laporanFilter.pegawai = normText(currentUser.name);
     html += `<label class="fld">${f.label}
       <select class="sel" data-filter="${f.k}" ${locked?'disabled':''}>
         <option value="">Semua ${f.label}</option>
         ${opts.map(o=>`<option value="${esc(o)}" ${o===val?'selected':''}>${esc(o)}</option>`).join('')}
         ${locked && opts.indexOf(val)===-1 ? `<option value="${esc(val)}" selected>${esc(val)}</option>` : ''}
-      </select></label>`;
+        <option value="${OTHER}" ${otherMode?'selected':''}>Lain-lain… (taip sendiri)</option>
+      </select>
+      <input class="sel" data-other="${f.k}" placeholder="Taip ${f.label}…" value="${esc(laporanOther[f.k]||'')}" style="margin-top:6px;display:${otherMode?'block':'none'}">
+    </label>`;
   });
-  // bulan dari / hingga
   const monthOpts = (sel, allLabel)=>`<option value="">${allLabel}</option>`+MONTHS.map((m,i)=>`<option value="${i+1}" ${String(sel)===String(i+1)?'selected':''}>${m}</option>`).join('');
   html += `<label class="fld">Tarikh Masuk Dari Bulan
     <select class="sel" data-filter="bulanDari">${monthOpts(laporanFilter.bulanDari,'Semua (Jan)')}</select></label>`;
@@ -2259,14 +2280,40 @@ function buildFilters(){
     </select></label>`;
   grid.innerHTML = html;
   grid.querySelectorAll('[data-filter]').forEach(el=>{
-    el.addEventListener('change', ()=>{ laporanFilter[el.dataset.filter] = el.value; updateFoundNote(); if(aiSummaryEnabled) renderAiSummaryPanel(); });
+    el.addEventListener('change', ()=>{
+      const k = el.dataset.filter;
+      laporanSelect[k] = el.value;
+      const inp = grid.querySelector(`[data-other="${k}"]`);
+      if(el.value === OTHER){
+        if(inp) inp.style.display='block';
+        laporanFilter[k] = (laporanOther[k]||'').trim();
+      } else {
+        if(inp) inp.style.display='none';
+        laporanFilter[k] = el.value;
+      }
+      updateFoundNote(); if(aiSummaryEnabled) renderAiSummaryPanel();
+    });
+  });
+  grid.querySelectorAll('[data-other]').forEach(el=>{
+    el.addEventListener('input', ()=>{
+      const k = el.dataset.other;
+      laporanOther[k] = el.value;
+      laporanFilter[k] = el.value.trim();
+      updateFoundNote(); if(aiSummaryEnabled) renderAiSummaryPanel();
+    });
   });
 }
 function getFilteredTahanan(){
   let rows = roleScopedData();
   ['depot','warganegara','kesalahan','jantina','bangsa','pegawai'].forEach(k=>{
     const v = laporanFilter[k];
-    if(v) rows = rows.filter(r=>normText(r[k])===normText(v));
+    if(!v) return;
+    const other = (laporanSelect[k] === OTHER);
+    const nv = normText(v);
+    rows = rows.filter(r=>{
+      const rv = normText(r[k]);
+      return other ? (rv.indexOf(nv) >= 0) : (rv === nv);
+    });
   });
   const a = laporanFilter.bulanDari ? parseInt(laporanFilter.bulanDari,10) : null;
   const b = laporanFilter.bulanHingga ? parseInt(laporanFilter.bulanHingga,10) : null;
@@ -2288,6 +2335,8 @@ function updateFoundNote(){
 }
 function resetFilters(){
   Object.keys(laporanFilter).forEach(k=> laporanFilter[k]='');
+  Object.keys(laporanSelect).forEach(k=> laporanSelect[k]='');
+  Object.keys(laporanOther).forEach(k=> laporanOther[k]='');
   buildFilters();
   updateFoundNote();
   if(aiSummaryEnabled) renderAiSummaryPanel();
@@ -2295,7 +2344,10 @@ function resetFilters(){
 }
 function checked(id){ return document.getElementById(id).checked; }
 function currentOptions(){
-  return { kpi:checked('optKpi'), carta:checked('optCarta'), senarai:checked('optSenarai'), tindakan:checked('optTindakan'), aiSummary:aiSummaryEnabled };
+  const types = CHART_DEFS.filter(d=>chartSel[d.k]).map(d=>d.k);
+  const styleEl = document.getElementById('optChartStyle');
+  return { kpi:checked('optKpi'), carta:checked('optCarta'), senarai:checked('optSenarai'), tindakan:checked('optTindakan'), aiSummary:aiSummaryEnabled,
+    chartTypes: types, chartStyle: (styleEl? styleEl.value : 'bar') };
 }
 function filterSummary(){
   const parts = [];
@@ -2366,7 +2418,7 @@ function buildReportHTML(rows, opts){
 
   if(opts.aiSummary) inner += aiSummarySection(rows);
   if(opts.kpi) inner += kpiSection(rows);
-  if(opts.carta) inner += chartSection(rows);
+  if(opts.carta) inner += chartSection(rows, opts);
   if(opts.tindakan) inner += tindakanSection(rows);
   if(opts.senarai) inner += senaraiSection(rows);
 
@@ -2442,20 +2494,73 @@ function crossTable(rows){
   h += `</tbody></table>`;
   return h;
 }
-function chartSection(rows){
+const CHART_DEFS = [
+  {k:'depot', label:'Tahanan ikut Depot', color:'#0F2340', get:r=>normText(r.depot)||'(TIADA)'},
+  {k:'warganegara', label:'Tahanan ikut Warganegara', color:'#C5A880', get:r=>normText(r.warganegara)||'(TIADA)'},
+  {k:'tindakan', label:'Tahanan ikut Tindakan', color:'#21486f', get:r=>normText(r.tindakan)||'(TIADA)'},
+  {k:'jantina', label:'Tahanan ikut Jantina', color:'#0FB5A6', get:r=>normText(r.jantina)||'(TIADA)'},
+  {k:'bangsa', label:'Tahanan ikut Bangsa', color:'#356180', get:r=>normText(r.bangsa)||'(TIADA)'},
+  {k:'kesalahan', label:'Tahanan ikut Jenis Kesalahan', color:'#8b93a1', get:r=>normText(r.kesalahan)||'(TIADA)'},
+  {k:'pegawai', label:'Tahanan ikut Nama Pegawai (beban kerja)', color:'#7a5c3e', get:r=>normText(r.pegawai)||'(TIADA)'},
+  {k:'statusReman', label:'Status Reman (hari berbaki)', color:'#a63a3a', get:r=>remanBucket(r)},
+];
+const chartSel = { depot:true, warganegara:true, tindakan:true, jantina:false, bangsa:false, kesalahan:false, pegawai:false, statusReman:false };
+const CHART_STYLE_LABEL = {bar:'Carta Bar', donut:'Carta Donut (Pai)', table:'Jadual'};
+function remanBucket(r){
+  const d = daysTo(r.tarikhTamat);
+  if(d===null) return '(TIADA TARIKH)';
+  if(d<0) return 'Sudah Tamat';
+  if(d<3) return '< 3 Hari';
+  if(d<=7) return '3-7 Hari';
+  return '> 7 Hari';
+}
+function buildChartTypes(){
+  const g = document.getElementById('chartTypeGrid');
+  if(!g) return;
+  g.innerHTML = CHART_DEFS.map(d=>`<label class="chk ${chartSel[d.k]?'on':''}"><input type="checkbox" data-chart="${d.k}" ${chartSel[d.k]?'checked':''}> ${esc(d.label)}</label>`).join('');
+  g.querySelectorAll('[data-chart]').forEach(el=>el.addEventListener('change', ()=>{
+    chartSel[el.dataset.chart] = el.checked;
+    el.parentElement.classList.toggle('on', el.checked);
+  }));
+}
+function chartSection(rows, opts){
   const total = rows.length;
-  let h = blockTitle('Carta');
-  const depots = countBy(rows, r=>normText(r.depot)||'(TIADA)');
-  const warga = countBy(rows, r=>normText(r.warganegara)||'(TIADA)');
-  const tind = countBy(rows, r=>normText(r.tindakan)||'(TIADA)');
-  h += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:26px">
-    <div><div style="font-size:12.5px;font-weight:700;color:#0F2340;margin-bottom:10px">Tahanan ikut Depot</div>${printBars(depots,'#0F2340',total)}</div>
-    <div><div style="font-size:12.5px;font-weight:700;color:#0F2340;margin-bottom:10px">Tahanan ikut Warganegara</div>${printBars(warga,'#C5A880',total)}</div>
-  </div>
-  <div style="margin-top:24px">
-    <div style="font-size:12.5px;font-weight:700;color:#0F2340;margin-bottom:10px">Tahanan ikut Tindakan</div>${printBars(tind,'#21486f',total)}
-  </div>`;
+  const chosen = CHART_DEFS.filter(d=> !opts || !opts.chartTypes || opts.chartTypes.indexOf(d.k) >= 0);
+  if(!chosen.length) return '';
+  const style = (opts && opts.chartStyle) || 'bar';
+  let h = blockTitle('Carta & Diagram' + (style!=='bar' ? ' \u2014 ' + (CHART_STYLE_LABEL[style]||'') : ''));
+  chosen.forEach(d=>{
+    const items = countBy(rows, d.get);
+    h += `<div style="margin-top:20px"><div style="font-size:12.5px;font-weight:700;color:#0F2340;margin-bottom:10px">${esc(d.label)}</div>`;
+    if(style==='donut') h += printDonut(items, total);
+    else if(style==='table') h += printTable(items, total, d.label);
+    else h += printBars(items, d.color, total);
+    h += `</div>`;
+  });
   return h;
+}
+function printTable(items, total, label){
+  if(!items.length) return '<div style="color:#98a2b3;font-size:12px">Tiada data.</div>';
+  return `<table style="width:100%;border-collapse:collapse;font-size:12px;border:1px solid #e4e9f0">
+    <thead><tr style="background:#F4F6F9"><th style="text-align:left;padding:8px 10px;color:#0F2340">${esc(label)}</th><th style="text-align:right;padding:8px 10px;color:#0F2340;width:110px">Bilangan</th><th style="text-align:right;padding:8px 10px;color:#0F2340;width:80px">Peratus</th></tr></thead>
+    <tbody>${items.map(d=>`<tr><td style="padding:7px 10px;border-bottom:1px solid #eef1f6;color:#3d4d61;font-weight:600">${esc(d.label)}</td><td style="padding:7px 10px;border-bottom:1px solid #eef1f6;text-align:right;font-weight:700;color:#0F2340">${d.value.toLocaleString('en-MY')}</td><td style="padding:7px 10px;border-bottom:1px solid #eef1f6;text-align:right;color:#6b7a90">${pct(d.value,total)}</td></tr>`).join('')}</tbody></table>`;
+}
+function printDonut(items, total){
+  if(!items.length) return '<div style="color:#98a2b3;font-size:12px">Tiada data.</div>';
+  const colors=['#0F2340','#21486f','#C5A880','#0FB5A6','#7a5c3e','#356180','#8b93a1','#5d7690'];
+  const sum = items.reduce((a,b)=>a+b.value,0) || 1;
+  const R=70, r=42, cx=90, cy=90;
+  const pt=(rad,deg)=>{ const t=deg*Math.PI/180; return [(cx+rad*Math.cos(t)).toFixed(2), (cy+rad*Math.sin(t)).toFixed(2)]; };
+  let ang=-90, paths='';
+  items.forEach((it,i)=>{
+    const a2 = ang + (it.value/sum)*360;
+    const large = (a2-ang) > 180 ? 1 : 0;
+    const p1=pt(R,ang), p2=pt(R,a2), p3=pt(r,a2), p4=pt(r,ang);
+    paths += `<path d="M${p1[0]} ${p1[1]} A${R} ${R} 0 ${large} 1 ${p2[0]} ${p2[1]} L${p3[0]} ${p3[1]} A${r} ${r} 0 ${large} 0 ${p4[0]} ${p4[1]} Z" fill="${colors[i%colors.length]}"/>`;
+    ang = a2;
+  });
+  const legend = items.map((it,i)=>`<div style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:5px"><span style="width:11px;height:11px;border-radius:3px;background:${colors[i%colors.length]};display:inline-block"></span><span style="flex:1;color:#3d4d61">${esc(it.label)}</span><b style="color:#0F2340">${it.value}</b><span style="color:#6b7a90;width:54px;text-align:right">${pct(it.value,total)}</span></div>`).join('');
+  return `<div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap"><svg width="180" height="180" viewBox="0 0 180 180">${paths}</svg><div style="flex:1;min-width:220px">${legend}</div></div>`;
 }
 function printBars(items, color, total){
   if(!items.length) return '<div style="color:#98a2b3;font-size:12px">Tiada data.</div>';
@@ -2989,6 +3094,11 @@ function initLaporanControls(){
     const cb=l.querySelector('input');
     cb.addEventListener('change', ()=>l.classList.toggle('on', cb.checked));
   });
+  const optCarta = document.getElementById('optCarta');
+  const cartaOpts = document.getElementById('cartaOptions');
+  const syncCarta = ()=>{ if(cartaOpts) cartaOpts.style.display = (optCarta && optCarta.checked) ? '' : 'none'; };
+  if(optCarta) optCarta.addEventListener('change', syncCarta);
+  syncCarta();
   const ov=document.getElementById('previewOverlay');
   ov.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click', ()=>ov.classList.remove('open')));
   ov.addEventListener('click', e=>{ if(e.target===ov) ov.classList.remove('open'); });
