@@ -1,5 +1,5 @@
 """
-Iringkawal Analyzer + Supervisor Dashboard - BPK 2026
+Sistem Pengurusan Tahanan Banduan Asing - Unit Iringkawal Bahagian Penguatkuasa, JIM Negeri Sabah
 =====================================================
 Full-functional Flask + SQLite web application that mirrors the single-file
 `app.html` dashboard. Runnable directly in Visual Studio Code.
@@ -1397,7 +1397,7 @@ class _NumberedCanvas(pdf_canvas.Canvas):
         w = self._pagesize[0]
         self.setFont("Helvetica", 7.5)
         self.setFillColorRGB(0.51, 0.57, 0.65)
-        self.drawString(34, 18, "Iringkawal Analyzer + Supervisor Dashboard \u00b7 BPK 2026")
+        self.drawString(34, 18, "Sistem Pengurusan Tahanan Banduan Asing \u00b7 BPK 2026")
         self.drawRightString(w - 34, 18, f"Halaman {self._pageNumber} / {total}")
 
 
@@ -1407,7 +1407,7 @@ def build_pdf(records: list[dict], label: str) -> bytes:
     doc = SimpleDocTemplate(
         buf, pagesize=page, leftMargin=34, rightMargin=34,
         topMargin=74, bottomMargin=30,
-        title="Iringkawal Analyzer - Laporan",
+        title="Sistem Pengurusan Tahanan Banduan Asing - Laporan",
     )
     W = page[0]
     story = []
@@ -1421,7 +1421,7 @@ def build_pdf(records: list[dict], label: str) -> bytes:
         canv.rect(0, page[1] - 59, W, 3, stroke=0, fill=1)
         canv.setFillColorRGB(1, 1, 1)
         canv.setFont("Helvetica-Bold", 15)
-        canv.drawString(34, page[1] - 28, "IRINGKAWAL ANALYZER \u2014 LAPORAN PEMANTAUAN FAIL")
+        canv.drawString(34, page[1] - 28, "SISTEM PENGURUSAN TAHANAN BANDUAN ASING \u2014 LAPORAN PEMANTAUAN FAIL")
         canv.setFont("Helvetica", 8.5)
         canv.setFillColorRGB(195 / 255, 212 / 255, 235 / 255)
         canv.drawString(34, page[1] - 45, f"Bahagian Pengurusan Kesalahan (BPK) \u00b7 2026  \u2014  {label}")
@@ -1535,7 +1535,7 @@ def build_custom_pdf(subset: list[dict], filters_label: str) -> bytes:
     doc = SimpleDocTemplate(
         buf, pagesize=page, leftMargin=34, rightMargin=34,
         topMargin=74, bottomMargin=30,
-        title="Iringkawal Analyzer - Laporan Ikut Pilihan",
+        title="Sistem Pengurusan Tahanan Banduan Asing - Laporan Ikut Pilihan",
     )
     styles = getSampleStyleSheet()
     story: list = []
@@ -1557,7 +1557,7 @@ def build_custom_pdf(subset: list[dict], filters_label: str) -> bytes:
         canv.setFillColorRGB(1, 1, 1)
         canv.setFont("Helvetica-Bold", 15)
         canv.drawString(34, page[1] - 28,
-                        "IRINGKAWAL ANALYZER \u2014 LAPORAN PDF")
+                        "SISTEM PENGURUSAN TAHANAN BANDUAN ASING \u2014 LAPORAN PDF")
         canv.setFont("Helvetica", 8.5)
         canv.setFillColorRGB(195 / 255, 212 / 255, 235 / 255)
         canv.drawString(34, page[1] - 45,
@@ -1787,7 +1787,7 @@ if __name__ == "__main__":
     port = int(os.environ.get("IKAWAL_PORT", "5000"))
     debug = os.environ.get("IKAWAL_DEBUG", "1") == "1"
     print("=" * 68)
-    print("  Iringkawal Analyzer + Supervisor Dashboard - BPK 2026")
+    print("  Sistem Pengurusan Tahanan Banduan Asing - Unit Iringkawal Bahagian Penguatkuasa, JIM Negeri Sabah")
     print(f"  Dashboard : http://{host}:{port}/")
     print(f"  app.html  : http://{host}:{port}/app   (wired to this backend)")
     print("  Demo: staff2026 / penyelia2026 / boss2026")
