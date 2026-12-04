@@ -600,10 +600,13 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M4 19V5M4 19h16"/><path d="M8 19v-6M12 19V9M16 19v-9"/></svg>
       Analitik Reman
     </div>
-    <div class="navlabel" style="margin-top:14px">REMAN 35</div>
     <div class="navitem" data-view="cetak">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg>
       Cetak Reman 35
+    </div>
+    <div class="navitem" data-view="surat">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+      Cetak Surat Pengesahan
     </div>
     <div class="navitem" data-view="ptu">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>
@@ -975,6 +978,18 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
           <div class="table-wrap" style="margin-top:8px"><table class="grid"><thead><tr><th>MASA</th><th>PENGGUNA</th><th>PERANAN</th><th>TINDAKAN</th><th>BUTIRAN</th></tr></thead><tbody id="auditBody"></tbody></table></div>
         </div>
       </section>
+      <!-- CETAK SURAT PENGESAHAN -->
+      <section class="view" id="view-surat">
+        <div class="page-head">
+          <div><h1>Cetak Surat Pengesahan</h1><p>Pilih jenis surat, kemudian pratonton atau cetak</p></div>
+        </div>
+        <div class="card">
+          <div class="subhead">Jenis Surat</div>
+          <div id="suratTabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
+          <div class="section-sep"></div>
+          <div id="suratBody"></div>
+        </div>
+      </section>
   </main>
 </div>
 </div>
@@ -1277,12 +1292,12 @@ function alertCellHtml(en){
 const USERS_KEY='iringkawal_users_v1';
 const ROLE_LABELS={ADMIN:'Admin',PENYELIA:'Penyelia',PEGAWAI:'Pegawai'};
 const RBAC={
-  ADMIN:   {dashboard:1,senarai:1,senaraiAdd:1,senaraiEdit:1,senaraiDelete:1,upload:1,laporan:1,reman:1,reman35:1,ptu:1,pengguna:1,audit:1},
-  PENYELIA:{dashboard:1,senarai:1,senaraiAdd:0,senaraiEdit:0,senaraiDelete:0,upload:0,laporan:1,reman:1,reman35:0,ptu:0,pengguna:0,audit:0},
-  PEGAWAI: {dashboard:1,senarai:1,senaraiAdd:0,senaraiEdit:1,senaraiDelete:0,upload:0,laporan:1,reman:1,reman35:0,ptu:1,pengguna:0,audit:0}
+  ADMIN:   {dashboard:1,senarai:1,senaraiAdd:1,senaraiEdit:1,senaraiDelete:1,upload:1,laporan:1,reman:1,reman35:1,ptu:1,pengguna:1,audit:1,surat:1},
+  PENYELIA:{dashboard:1,senarai:1,senaraiAdd:0,senaraiEdit:0,senaraiDelete:0,upload:0,laporan:1,reman:1,reman35:0,ptu:0,pengguna:0,audit:0,surat:1},
+  PEGAWAI: {dashboard:1,senarai:1,senaraiAdd:0,senaraiEdit:1,senaraiDelete:0,upload:0,laporan:1,reman:1,reman35:0,ptu:1,pengguna:0,audit:0,surat:1}
 };
-const RBAC_LABELS={dashboard:'Dashboard',senarai:'Senarai Tahanan',senaraiAdd:'Tambah Tahanan',senaraiEdit:'Kemaskini Tahanan',senaraiDelete:'Padam Tahanan',upload:'Upload Excel',laporan:'Laporan PDF',reman:'Analitik Reman',reman35:'Cetak Reman 35',ptu:'Perintah Tahan Usir',pengguna:'Pengguna (RBAC)',audit:'Audit (Log Sistem)'};
-const ROUTE_PERM={dashboard:'dashboard',senarai:'senarai',laporan:'laporan',reman:'reman',cetak:'reman35',ptu:'ptu',pengguna:'pengguna',audit:'audit'};
+const RBAC_LABELS={dashboard:'Dashboard',senarai:'Senarai Tahanan',senaraiAdd:'Tambah Tahanan',senaraiEdit:'Kemaskini Tahanan',senaraiDelete:'Padam Tahanan',upload:'Upload Excel',laporan:'Laporan PDF',reman:'Analitik Reman',reman35:'Cetak Reman 35',ptu:'Perintah Tahan Usir',pengguna:'Pengguna (RBAC)',audit:'Audit (Log Sistem)',surat:'Cetak Surat Pengesahan'};
+const ROUTE_PERM={dashboard:'dashboard',senarai:'senarai',laporan:'laporan',reman:'reman',cetak:'reman35',ptu:'ptu',pengguna:'pengguna',audit:'audit',surat:'surat'};
 let USERS=[];
 let loginBusy=false;
 
@@ -1397,6 +1412,7 @@ function goView(v){
   if(v==='ptu') renderPtu();
   if(v==='pengguna') renderUsers();
   if(v==='audit') renderAudit(true);
+  if(v==='surat') renderSurat();
 }
 
 /* =======================================================================
@@ -4092,6 +4108,31 @@ function initAudit(){
       saveAudit([]); auditLog('KOSONGKAN AUDIT','Log audit dikosongkan'); renderAuditRows();
     }
   });
+}
+/* =======================================================================
+   CETAK SURAT PENGESAHAN (rangka - templat surat menyusul)
+   ======================================================================= */
+const SURAT_TYPES = ['JPN','JKM','PDRM','VPP','BPA','PERMIT MASUK','UNIT SEMAKAN KHAS','BAHAGIAN KESELAMATAN','AADK','LAIN-LAIN'];
+const suratState = { type:'JPN' };
+function renderSurat(){
+  const tabs = document.getElementById('suratTabs');
+  const body = document.getElementById('suratBody');
+  if(!tabs || !body) return;
+  tabs.innerHTML = SURAT_TYPES.map(function(t){ return '<button type="button" class="btn btn-sm '+(t===suratState.type?'btn-primary':'btn-ghost')+'" data-surat="'+esc(t)+'">'+esc(t)+'</button>'; }).join('');
+  tabs.querySelectorAll('[data-surat]').forEach(function(el){ el.addEventListener('click', function(){ suratState.type = el.dataset.surat; renderSurat(); }); });
+  const t = suratState.type;
+  body.innerHTML = '<div style="background:#F4F6F9;border:1px solid #e4e9f0;border-radius:11px;padding:16px 18px">'+
+      '<div style="font-size:13px;font-weight:800;color:#0F2340">Jenis surat dipilih: '+esc(t)+'</div>'+
+      '<div class="muted" style="font-size:12.5px;margin-top:6px">Ruang templat surat <b>'+esc(t)+'</b> disediakan. Sila berikan contoh surat untuk jenis ini untuk dilengkapkan.</div>'+
+      '<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">'+
+        '<button class="btn btn-ghost btn-sm" id="suratPreview">Pratonton</button>'+
+        '<button class="btn btn-primary btn-sm" id="suratPrint">Cetak / Simpan PDF</button>'+
+      '</div>'+
+    '</div>';
+  const pv = document.getElementById('suratPreview');
+  const pr = document.getElementById('suratPrint');
+  if(pv) pv.addEventListener('click', function(){ toast('Templat surat '+t+' belum disediakan.','info'); });
+  if(pr) pr.addEventListener('click', function(){ toast('Templat surat '+t+' belum disediakan.','info'); });
 }
 (async function init(){
   loadData();
