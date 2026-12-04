@@ -1523,7 +1523,7 @@ function renderRemanView(){
   const fl=document.getElementById('remanFilters'); if(!fl) return;
   const rows=remanFiltered();
   const mk=(key,label,list)=>'<label class="fld">'+label+'<select class="sel" onchange="remanSel(\''+key+'\',this.value)"><option value="">Semua</option>'+list.map(v=>'<option value="'+esc(v)+'" '+(remanF[key]===v?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>';
-  fl.innerHTML = mk('warganegara','Warganegara',uniqSorted('warganegara'))+mk('depot','Depot',uniqSorted('depot'))+mk('jantina','Jantina',['LELAKI','PEREMPUAN'])+mk('akta','Akta',RM_AKTA)+mk('keseriusan','Keseriusan',RM_SEV)+mk('pegawai','Pegawai',uniqSorted('pegawai'))+mk('tindakan','Tindakan',uniqSorted('tindakan'));
+  fl.innerHTML = mk('warganegara','Warganegara',uniqSorted('warganegara'))+mk('depot','Depot',uniqSorted('depot'))+mk('jantina','Jantina',['LELAKI','PEREMPUAN'])+mk('akta','Akta',RM_AKTA)+mk('keseriusan','Keseriusan',RM_SEV)+(isPegawai()?'':mk('pegawai','Pegawai',uniqSorted('pegawai')))+mk('tindakan','Tindakan',uniqSorted('tindakan'));
   const active=Object.entries(remanF).filter(([,v])=>v);
   document.getElementById('remanChips').innerHTML = active.length ? ('<span class="count-note">Penapis aktif:</span>'+active.map(([k,v])=>'<button class="rm-chip" onclick="remanSet(\''+k+'\',\''+rmA(v)+'\')">'+k+': '+esc(v)+' ✕</button>').join('')) : '<span class="rm-chip grey">Tiada penapis — menunjukkan semua data</span>';
   const total=rows.length, usir=rows.filter(r=>normText(r.tindakan)==='USIR').length;
@@ -2017,6 +2017,7 @@ function buildSenFilters(){
   if(!grid) return;
   let html = '';
   SEN_FILTERS.forEach(f=>{
+    if(f.k==='pegawai' && isPegawai()) return;   // pegawai: fail kes sendiri sahaja
     const opts = uniqSorted(f.k);
     const otherMode = (senSelect[f.k] === SEN_OTHER);
     const val = otherMode ? '' : (senFilters[f.k]||'');
@@ -2809,6 +2810,7 @@ function buildFilters(){
   const grid = document.getElementById('filterGrid');
   let html = '';
   FILTERS.forEach(f=>{
+    if(f.k==='pegawai' && isPegawai()) return;   // pegawai: fail kes sendiri sahaja
     const opts = uniqSorted(f.field);
     const locked = (f.k==='pegawai' && isPegawai());
     const otherMode = (laporanSelect[f.k] === OTHER);
