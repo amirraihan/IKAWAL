@@ -696,13 +696,16 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
       <div class="card upload-card" id="uploadCard" style="margin-top:16px">
         <div>
           <h3>Upload Excel</h3>
-          <div class="muted" style="margin-top:5px">Muat naik fail <b>.xlsx / .xls</b> untuk menggantikan keseluruhan data, KPI dan carta.</div>
+          <div class="muted" style="margin-top:5px">Muat naik fail <b>.xlsx / .xls</b>. Selepas pilih fail, anda akan ditanya sama ada mahu <b>Gantikan</b> semua data atau <b>Tambah</b> kepada data sedia ada.</div>
         </div>
-        <label class="dropzone">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>
-          <span>Pilih fail Excel</span>
-          <input type="file" id="excelInput" accept=".xlsx,.xls" hidden>
-        </label>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-ghost" id="btnUploadLog">Lihat Log Upload</button>
+          <label class="dropzone">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>
+            <span>Pilih fail Excel</span>
+            <input type="file" id="excelInput" accept=".xlsx,.xls" hidden>
+          </label>
+        </div>
       </div>
     </section>
 
@@ -2203,45 +2206,313 @@ function toast(msg, type){
 /* =======================================================================
    UPLOAD EXCEL
    ======================================================================= */
+const UPLOAD_LOG_KEY = 'iringkawal_bpk_2026_upload_log_v1';
+let pendingUpload = null;   // { fileName, rows:[{colKey:value}] }
+
+function isDigits(s){ if(!s) return false; for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); if(c<48||c>57) return false; } return true; }
+function parseExcelArrayBuffer(buf){
+  const wb = XLSX.read(new Uint8Array(buf), {type:'array', cellDates:true});
+  const names = wb.SheetNames || wb.sheetNames || [];
+  const ws = wb.Sheets[names[0]];
+  const aoa = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:''});
+  if(!aoa.length) return { error:'Fail kosong.' };
+  const headerRow = aoa[0].map(h=>normKey(h));
+  const map = COLS.map(c=> headerRow.indexOf(normKey(c.label)));
+  const positional = map.every(i=>i>=0) ? map : COLS.map((c,i)=>i);
+  const dataRows = aoa.slice(1).filter(row=> row.some(v=> normText(v)!==''));
+  const rows = dataRows.map(row=>{
+    const o = {};
+    COLS.forEach((c,i)=>{
+      const idx = positional[i];
+      const v = (idx>=0 && idx<row.length) ? row[idx] : '';
+      o[c.k] = (c.type==='date') ? dateFieldValue(v) : normText(v);
+    });
+    return o;
+  });
+  if(!rows.length) return { error:'Tiada baris data dijumpai.' };
+  return { rows: rows };
+}
+
+/* --- nombor turutan automatik --- */
+function seqOf(v){
+  const s = normText(v);
+  const o = s.indexOf('('), c = s.indexOf(')', o+1);
+  if(o>=0 && c>o){ const n = s.slice(o+1,c); if(isDigits(n)) return parseInt(n,10); }
+  if(isDigits(s)) return parseInt(s,10);
+  return null;
+}
+function seqTemplate(field, fallbackPre, fallbackSuf){
+  let max = 0, tmpl = null;
+  DATA.forEach(r=>{
+    const s = normText(r[field]);
+    const o = s.indexOf('('), c = s.indexOf(')', o+1);
+    if(o>=0 && c>o){
+      const numStr = s.slice(o+1,c);
+      if(isDigits(numStr)){ const n=parseInt(numStr,10); if(n>max){ max=n; tmpl={pre:s.slice(0,o+1), suf:s.slice(c)}; } }
+    }
+  });
+  if(!tmpl) tmpl = { pre:fallbackPre, suf:fallbackSuf };
+  return { max:max, make: n=> tmpl.pre + String(n).padStart(2,'0') + tmpl.suf };
+}
+function remanPlan(){ return seqTemplate('noReman', '26(', ')BD'); }
+function failPlan(){ return seqTemplate('nomborFail', '(', ')2026'); }
+function maxSeqIn(field){ let mx=0; DATA.forEach(r=>{ const n=seqOf(r[field]); if(n!==null && n>mx) mx=n; }); return mx; }
+
+/* --- backup CSV --- */
+function csvCell(v){ const s=String(v===null||v===undefined?'':v); return '"'+s.replace(/"/g,'""')+'"'; }
+function backupFileName(){
+  const n=new Date();
+  return 'backup-tahanan-'+n.getFullYear()+String(n.getMonth()+1).padStart(2,'0')+String(n.getDate()).padStart(2,'0')+'-'+String(n.getHours()).padStart(2,'0')+String(n.getMinutes()).padStart(2,'0')+'.csv';
+}
+function buildBackupCSV(rows){
+  const nl = String.fromCharCode(13)+String.fromCharCode(10);
+  const lines = [ COLS.map(c=>csvCell(c.label)).join(',') ];
+  rows.forEach(r=>{
+    lines.push(COLS.map(c=>{ let v=r[c.k]; if(c.type==='date') v=displayDate(v); return csvCell(v); }).join(','));
+  });
+  return String.fromCharCode(65279) + lines.join(nl);
+}
+function downloadBackupCSV(rows){
+  try{
+    const blob = new Blob([buildBackupCSV(rows)], {type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = backupFileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>{ try{ URL.revokeObjectURL(url); }catch(e){} }, 1500);
+  }catch(e){ console.warn('backup gagal', e); }
+}
+
+/* --- log upload --- */
+function loadUploadLog(){ try{ const raw=localStorage.getItem(UPLOAD_LOG_KEY); if(raw){ const a=JSON.parse(raw); if(Array.isArray(a)) return a; } }catch(e){} return []; }
+function saveUploadLog(a){ try{ localStorage.setItem(UPLOAD_LOG_KEY, JSON.stringify(a.slice(0,300))); }catch(e){} }
+function stamp(){ const n=new Date(); return fmtDMY(n)+' '+pad(n.getHours())+':'+pad(n.getMinutes()); }
+function addUploadLog(entry){ const a=loadUploadLog(); a.unshift(entry); saveUploadLog(a); }
+function openUploadLog(){
+  const a = loadUploadLog();
+  const rows = a.map(e=>'<tr>'+
+      '<td style="padding:7px 9px;border-bottom:1px solid #eef1f6;white-space:nowrap">'+esc(e.tarikh||'-')+'</td>'+
+      '<td style="padding:7px 9px;border-bottom:1px solid #eef1f6">'+esc(e.fail||'-')+'</td>'+
+      '<td style="padding:7px 9px;border-bottom:1px solid #eef1f6">'+esc(e.pengguna||'-')+'</td>'+
+      '<td style="padding:7px 9px;border-bottom:1px solid #eef1f6"><b>'+esc(e.mod||'-')+'</b></td>'+
+      '<td style="padding:7px 9px;border-bottom:1px solid #eef1f6;text-align:right">'+(e.tambah||0).toLocaleString('en-MY')+'</td>'+
+      '<td style="padding:7px 9px;border-bottom:1px solid #eef1f6;text-align:right">'+(e.padam||0).toLocaleString('en-MY')+'</td>'+
+    '</tr>').join('');
+  document.getElementById('modalRoot').innerHTML = '<div class="overlay open" id="uploadLogOverlay"><div class="modal wide">'+
+      '<div class="modal-head"><h3>Log Upload Excel</h3><button class="x" data-close="uploadLogOverlay">&times;</button></div>'+
+      '<div class="modal-body">'+
+        (a.length
+          ? '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="background:#F4F6F9">'+
+              '<th style="text-align:left;padding:8px 9px;color:#0F2340">Tarikh</th><th style="text-align:left;padding:8px 9px;color:#0F2340">Fail</th>'+
+              '<th style="text-align:left;padding:8px 9px;color:#0F2340">Pengguna</th><th style="text-align:left;padding:8px 9px;color:#0F2340">Mod</th>'+
+              '<th style="text-align:right;padding:8px 9px;color:#0F2340">Tambah</th><th style="text-align:right;padding:8px 9px;color:#0F2340">Padam</th>'+
+            '</tr></thead><tbody>'+rows+'</tbody></table>'
+          : '<div class="empty-state" style="padding:34px"><div class="big">Tiada log lagi</div>Setiap upload akan direkodkan di sini.</div>')+
+      '</div>'+
+      '<div class="modal-foot"><button class="btn btn-ghost" id="logClearAll">Kosongkan Log</button><button class="btn btn-primary" data-close="uploadLogOverlay">Tutup</button></div>'+
+    '</div></div>';
+  bindOverlayClose(document.getElementById('uploadLogOverlay'));
+  const clr = document.getElementById('logClearAll');
+  if(clr) clr.addEventListener('click', ()=>{ saveUploadLog([]); closeOverlay('uploadLogOverlay'); toast('Log dikosongkan','info'); });
+}
+
+/* --- langkah 1: modal pilihan --- */
+function openUploadModeModal(){
+  if(!pendingUpload) return;
+  document.getElementById('modalRoot').innerHTML = '<div class="overlay open" id="uploadModeOverlay"><div class="modal" style="max-width:660px">'+
+      '<div class="modal-head"><h3>Pilih Cara Upload</h3><button class="x" data-close="uploadModeOverlay">&times;</button></div>'+
+      '<div class="modal-body">'+
+        '<div class="muted" style="font-size:12.5px;margin-bottom:14px">Fail: <b style="color:#0F2340">'+esc(pendingUpload.fileName)+'</b> &nbsp;&bull;&nbsp; <b style="color:#0F2340">'+pendingUpload.rows.length.toLocaleString('en-MY')+'</b> baris data dikesan. Anda wajib pilih satu cara untuk teruskan.</div>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">'+
+          '<button id="chooseReplace" style="text-align:left;cursor:pointer;border:1.5px solid #f0c9c9;background:#fdf3f3;border-radius:12px;padding:16px">'+
+            '<div style="font-weight:800;color:#a63a3a;font-size:13.5px">1. GANTIKAN DENGAN DATA BARU</div>'+
+            '<div style="font-size:12px;color:#6b7a90;margin-top:6px">Padam semua data lama, gantikan penuh dengan fail ini. <b style="color:#a63a3a">Tidak boleh dibatalkan.</b></div>'+
+          '</button>'+
+          '<button id="chooseAppend" style="text-align:left;cursor:pointer;border:1.5px solid #cfe0d6;background:#f3faf6;border-radius:12px;padding:16px">'+
+            '<div style="font-weight:800;color:#2f7d5b;font-size:13.5px">2. TAMBAH KEPADA DATA SEDIA ADA</div>'+
+            '<div style="font-size:12px;color:#6b7a90;margin-top:6px">Kekalkan semua data lama, tambah fail ini di bawahnya. No. Reman &amp; Nombor Fail disambung automatik.</div>'+
+          '</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="modal-foot"><button class="btn btn-ghost" data-close="uploadModeOverlay">Batal</button></div>'+
+    '</div></div>';
+  bindOverlayClose(document.getElementById('uploadModeOverlay'));
+  document.getElementById('chooseReplace').addEventListener('click', openReplaceConfirm);
+  document.getElementById('chooseAppend').addEventListener('click', openAppendConfirm);
+}
+
+/* --- pilihan 1: REPLACE --- */
+function openReplaceConfirm(){
+  closeOverlay('uploadModeOverlay');
+  const n = pendingUpload.rows.length;
+  document.getElementById('modalRoot').innerHTML = '<div class="overlay open" id="replaceOverlay"><div class="modal" style="max-width:580px">'+
+      '<div class="modal-head"><h3 style="color:#a63a3a">Gantikan Semua Data</h3><button class="x" data-close="replaceOverlay">&times;</button></div>'+
+      '<div class="modal-body">'+
+        '<div style="background:#fdecec;border:1px solid #f0c9c9;border-radius:10px;padding:13px 15px;color:#8f2f2f;font-size:13px;line-height:1.6"><b>Amaran:</b> Semua data lama ('+DATA.length.toLocaleString('en-MY')+' rekod) akan dipadam dan digantikan dengan data baru ('+n.toLocaleString('en-MY')+' rekod). Tindakan ini <b>tidak boleh dibatalkan</b>.</div>'+
+        '<p class="muted" style="font-size:12px;margin:14px 0 6px">Backup automatik data lama (CSV) akan dimuat turun sebelum data dipadam.</p>'+
+        '<label class="fld" style="display:block">Taip <b>PADAM</b> untuk sahkan'+
+          '<input class="sel" id="replaceWord" placeholder="PADAM" autocomplete="off" style="margin-top:6px;text-transform:uppercase">'+
+        '</label>'+
+        '<div id="replaceHint" class="muted" style="font-size:11.5px;margin-top:8px">Taip "PADAM" <b>atau</b> tekan butang di bawah 2 kali untuk sahkan.</div>'+
+      '</div>'+
+      '<div class="modal-foot"><button class="btn btn-ghost" data-close="replaceOverlay">Batal</button><button class="btn btn-danger" id="doReplace">GANTIKAN SEKARANG</button></div>'+
+    '</div></div>';
+  bindOverlayClose(document.getElementById('replaceOverlay'));
+  const input = document.getElementById('replaceWord');
+  const btn = document.getElementById('doReplace');
+  const hint = document.getElementById('replaceHint');
+  let clicks = 0;
+  input.addEventListener('input', ()=>{ if(normText(input.value)==='PADAM'){ clicks = 2; input.style.borderColor='#2f7d5b'; } });
+  btn.addEventListener('click', ()=>{
+    const typed = normText(input.value)==='PADAM';
+    if(!typed){ clicks++; if(clicks<2){ hint.innerHTML='<b style="color:#a63a3a">Klik butang sekali lagi untuk sahkan</b>, atau taip "PADAM".'; return; } }
+    doReplaceUpload();
+  });
+}
+function doReplaceUpload(){
+  const oldCount = DATA.length;
+  downloadBackupCSV(DATA);
+  const rows = pendingUpload.rows;
+  _idc = 0;
+  DATA = rows.map(o=>{ const n={_id:++_idc}; COLS.forEach(c=>{ n[c.k]=(o[c.k]===undefined?'':o[c.k]); }); return n; });
+  _idc = DATA.length;
+  saveData();
+  closeOverlay('replaceOverlay');
+  const pengguna = currentUser ? (currentUser.name||currentUser.username) : '-';
+  addUploadLog({ tarikh:stamp(), fail:pendingUpload.fileName, pengguna:pengguna, mod:'REPLACE', tambah:DATA.length, padam:oldCount });
+  const msg = 'Data lama digantikan: '+DATA.length.toLocaleString('en-MY')+' rekod (backup CSV dimuat turun).';
+  pendingUpload = null;
+  renderAll();
+  toast(msg,'ok');
+}
+
+/* --- pilihan 2: APPEND --- */
+function openAppendConfirm(){
+  closeOverlay('uploadModeOverlay');
+  const rows = pendingUpload.rows;
+  const existing = new Set(DATA.map(r=>normText(r.noReman)).filter(Boolean));
+  const seen = new Set();
+  const dups = [], blanks = [];
+  rows.forEach(r=>{
+    const k = normText(r.noReman);
+    if(!k) blanks.push(r);
+    else if(existing.has(k) || seen.has(k)) dups.push(r);
+    if(k) seen.add(k);
+  });
+  const dupRows = dups.map((r,i)=>'<tr>'+
+      '<td style="padding:6px 9px;border-bottom:1px solid #eef1f6">'+(i+1)+'</td>'+
+      '<td style="padding:6px 9px;border-bottom:1px solid #eef1f6;font-weight:600">'+esc(normText(r.nama)||'-')+'</td>'+
+      '<td style="padding:6px 9px;border-bottom:1px solid #eef1f6">'+esc(normText(r.noReman))+'</td>'+
+      '<td style="padding:6px 9px;border-bottom:1px solid #eef1f6">'+esc(normText(r.nomborFail)||'-')+'</td>'+
+    '</tr>').join('');
+  let dupBlock = '';
+  if(dups.length){
+    dupBlock = '<div style="margin-top:14px">'+
+        '<div style="font-size:13px;font-weight:700;color:#a63a3a;margin-bottom:6px">'+dups.length+' baris DUPLIKAT (No. Reman sudah wujud)</div>'+
+        '<div class="modal-scroll" style="max-height:190px;border:1px solid #e4e9f0;border-radius:9px">'+
+          '<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#F4F6F9">'+
+            '<th style="text-align:left;padding:7px 9px;color:#0F2340">#</th><th style="text-align:left;padding:7px 9px;color:#0F2340">Nama</th>'+
+            '<th style="text-align:left;padding:7px 9px;color:#0F2340">No. Reman</th><th style="text-align:left;padding:7px 9px;color:#0F2340">Nombor Fail</th>'+
+          '</tr></thead><tbody>'+dupRows+'</tbody></table>'+
+        '</div>'+
+        '<div style="margin-top:10px;font-size:12.5px;color:#3d4d61">Tindakan untuk baris duplikat ini:</div>'+
+        '<div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;font-size:13px">'+
+          '<label style="display:flex;gap:6px;align-items:center"><input type="radio" name="dupMode" value="skip" checked> Skip baris tersebut</label>'+
+          '<label style="display:flex;gap:6px;align-items:center"><input type="radio" name="dupMode" value="replace"> Gantikan baris lama</label>'+
+          '<label style="display:flex;gap:6px;align-items:center"><input type="radio" name="dupMode" value="autofix"> Auto betulkan nombor ikut turutan</label>'+
+        '</div>'+
+      '</div>';
+  } else if(!blanks.length){
+    dupBlock = '<div style="margin-top:12px;font-size:12.5px;color:#2f7d5b">Tiada duplikat dikesan.</div>';
+  }
+  document.getElementById('modalRoot').innerHTML = '<div class="overlay open" id="appendOverlay"><div class="modal wide">'+
+      '<div class="modal-head"><h3>Tambah Kepada Data Sedia Ada</h3><button class="x" data-close="appendOverlay">&times;</button></div>'+
+      '<div class="modal-body">'+
+        '<div style="background:#f3faf6;border:1px solid #cfe0d6;border-radius:10px;padding:12px 15px;color:#2f6b52;font-size:12.5px">Data lama ('+DATA.length.toLocaleString('en-MY')+' rekod) <b>kekal</b>. '+rows.length.toLocaleString('en-MY')+' baris baharu akan ditambah. No. Reman sambung dari <b>'+maxSeqIn('noReman')+'</b>, Nombor Fail dari <b>'+maxSeqIn('nomborFail')+'</b>.</div>'+
+        (blanks.length? '<div style="margin-top:12px;font-size:12.5px;color:#3d4d61"><b>'+blanks.length+'</b> baris tiada No. Reman &mdash; akan diisi automatik ikut turutan.</div>':'')+
+        dupBlock+
+      '</div>'+
+      '<div class="modal-foot"><button class="btn btn-ghost" data-close="appendOverlay">Batal</button><button class="btn btn-primary" id="doAppend">Tambah Sekarang</button></div>'+
+    '</div></div>';
+  bindOverlayClose(document.getElementById('appendOverlay'));
+  document.getElementById('doAppend').addEventListener('click', ()=>{
+    const sel = document.querySelector('input[name="dupMode"]:checked');
+    doAppendUpload(sel ? sel.value : 'skip');
+  });
+}
+function doAppendUpload(dupMode){
+  const rows = pendingUpload.rows;
+  const rp = remanPlan(); let rn = rp.max;
+  const fp = failPlan(); let fn = fp.max;
+  const existingMap = new Map();
+  DATA.forEach(r=>{ const k=normText(r.noReman); if(k) existingMap.set(k, r); });
+  const usedNow = new Set();
+  let added=0, replaced=0, skipped=0, fixed=0, filled=0;
+  const newRows = [];
+  rows.forEach(src=>{
+    const row = {}; COLS.forEach(c=>{ row[c.k]=(src[c.k]===undefined?'':src[c.k]); });
+    const key = normText(row.noReman);
+    const isDup = key && (existingMap.has(key) || usedNow.has(key));
+    if(isDup){
+      if(dupMode==='skip'){ skipped++; return; }
+      if(dupMode==='replace'){ const old=existingMap.get(key); if(old){ assignRow(old,row); replaced++; } return; }
+      rn++; row.noReman = rp.make(rn); fixed++;
+    }
+    if(!normText(row.noReman)){ rn++; row.noReman = rp.make(rn); filled++; }
+    if(!normText(row.nomborFail)){ fn++; row.nomborFail = fp.make(fn); }
+    usedNow.add(normText(row.noReman));
+    newRows.push(row);
+  });
+  newRows.forEach(row=>{ const o={_id:++_idc}; COLS.forEach(c=>{ o[c.k]=row[c.k]; }); DATA.push(o); added++; });
+  saveData();
+  closeOverlay('appendOverlay');
+  const lastReman = maxSeqIn('noReman');
+  const pengguna = currentUser ? (currentUser.name||currentUser.username) : '-';
+  addUploadLog({ tarikh:stamp(), fail:pendingUpload.fileName, pengguna:pengguna, mod:'APPEND', tambah:added, padam:0 });
+  pendingUpload = null;
+  renderAll();
+  openAppendSummary({ added:added, replaced:replaced, skipped:skipped, fixed:fixed, filled:filled, lastReman:lastReman });
+}
+function openAppendSummary(s){
+  document.getElementById('modalRoot').innerHTML = '<div class="overlay open" id="appendSumOverlay"><div class="modal" style="max-width:540px">'+
+      '<div class="modal-head"><h3 style="color:#2f7d5b">Upload Berjaya</h3><button class="x" data-close="appendSumOverlay">&times;</button></div>'+
+      '<div class="modal-body">'+
+        '<div style="background:#f3faf6;border:1px solid #cfe0d6;border-radius:10px;padding:14px 16px;font-size:13.5px;color:#22493a;line-height:1.7"><b>'+s.added.toLocaleString('en-MY')+'</b> rekod baru ditambah. Data lama kekal.<br>No. Reman terakhir sekarang: <b>'+esc(remanPlan().make(s.lastReman))+'</b></div>'+
+        '<ul style="margin:12px 0 0;padding-left:18px;font-size:12.5px;color:#3d4d61;line-height:1.8">'+
+          (s.filled? '<li>'+s.filled+' baris tiada No. Reman diisi automatik.</li>':'')+
+          (s.fixed? '<li>'+s.fixed+' baris duplikat dibetulkan nombornya.</li>':'')+
+          (s.replaced? '<li>'+s.replaced+' baris lama digantikan.</li>':'')+
+          (s.skipped? '<li>'+s.skipped+' baris duplikat dilangkau.</li>':'')+
+        '</ul>'+
+      '</div>'+
+      '<div class="modal-foot"><button class="btn btn-primary" id="appendSumOk">Baik</button></div>'+
+    '</div></div>';
+  bindOverlayClose(document.getElementById('appendSumOverlay'));
+  document.getElementById('appendSumOk').addEventListener('click', ()=>closeOverlay('appendSumOverlay'));
+}
+
 function initUpload(){
   document.getElementById('excelInput').addEventListener('change', ev=>{
     const file = ev.target.files[0];
+    ev.target.value = '';
     if(!file) return;
     if(!can('upload')){ toast('Anda tiada kebenaran.','error'); return; }
     const reader = new FileReader();
     reader.onload = e=>{
       try{
-        const wb = XLSX.read(new Uint8Array(e.target.result), {type:'array', cellDates:true});
-        const names = wb.SheetNames || wb.sheetNames || [];
-        const ws = wb.Sheets[names[0]];
-        const aoa = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:''});
-        if(!aoa.length){ toast('Fail kosong.','error'); return; }
-        // Map columns by header text (row 0). Fallback to positional.
-        const headerRow = aoa[0].map(h=>normKey(h));
-        const map = COLS.map(c=>{
-          const idx = headerRow.indexOf(normKey(c.label));
-          return idx;
-        });
-        const positional = map.every(i=>i>=0) ? map : COLS.map((c,i)=>i);
-        const dataRows = aoa.slice(1).filter(row=>row.some(v=> normText(v)!==''));
-        const rows = dataRows.map(row=> COLS.map((c,i)=>{
-          let idx = positional[i];
-          let v = (idx>=0 && idx<row.length) ? row[idx] : '';
-          if(c.type==='date') return dateFieldValue(v);
-          return normText(v);
-        }));
-        if(!rows.length){ toast('Tiada baris data dijumpai.','error'); return; }
-        setDataFromArrays(rows);
-        toast(rows.length.toLocaleString('en-MY')+' rekod berjaya dimuat naik','ok');
-        renderAll();
+        const parsed = parseExcelArrayBuffer(e.target.result);
+        if(parsed.error){ toast(parsed.error,'error'); return; }
+        pendingUpload = { fileName: file.name, rows: parsed.rows };
+        openUploadModeModal();
       }catch(err){
         console.error(err);
         toast('Gagal membaca fail Excel: '+err.message,'error');
       }
     };
     reader.readAsArrayBuffer(file);
-    ev.target.value = '';
   });
+  const lb = document.getElementById('btnUploadLog');
+  if(lb) lb.addEventListener('click', openUploadLog);
 }
 
 /* =======================================================================
