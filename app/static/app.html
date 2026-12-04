@@ -739,6 +739,14 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
         </div>
         <span class="count-note" id="senaraiCount"></span>
       </div>
+      <div class="card" style="margin-top:12px">
+        <div class="subhead">Penapis Senarai Tahanan</div>
+        <div class="muted" style="margin:4px 0 10px;font-size:12px">Pilih satu atau lebih penapis (boleh digabung). Pilihan dijana dari data sedia ada; pilih "Lain-lain…" untuk taip nilai sendiri.</div>
+        <div class="filter-grid" id="senFilterGrid"></div>
+        <div style="margin-top:10px;display:flex;justify-content:flex-end">
+          <button class="btn btn-ghost btn-sm" id="senFilterReset">Set Semula Penapis</button>
+        </div>
+      </div>
       <div class="table-wrap">
         <table class="grid" id="senaraiTable"></table>
       </div>
@@ -1107,7 +1115,7 @@ function loadData(){
     try{
       const arr = JSON.parse(raw);
       if(Array.isArray(arr) && arr.length){
-        DATA = arr.map(o=>{ const n={_id: o._id||++_idc}; COLS.forEach(c=>{ n[c.k] = normText(o[c.k]); }); n.tarikhMasuk=String(o.tarikhMasuk||''); n.tarikhTamat=String(o.tarikhTamat||''); return n; });
+        DATA = arr.map(o=>{ const n={_id: o._id||++_idc}; COLS.forEach(c=>{ n[c.k] = normText(o[c.k]); }); n.tarikhMasuk=String(o.tarikhMasuk||''); n.tarikhTamat=String(o.tarikhTamat||''); if(o.tempohBukan14) n.tempohBukan14=true; return n; });
         _idc = DATA.reduce((m,o)=>Math.max(m,o._id||0),0);
         return;
       }
@@ -1364,6 +1372,7 @@ function goView(v){
 function renderAll(){
   renderDashboard();
   buildFilters();
+  buildSenFilters();
   renderSenarai();
   updateFoundNote();
   const rv=document.getElementById('view-reman');
@@ -1958,6 +1967,57 @@ function initPtu(){
 
 /* ------------------------- SENARAI TAHANAN ------------------------- */
 const senState = { q:'', sortKey:'', sortDir:1, page:1, pageSize:25 };
+
+const SEN_FILTERS = [
+  {k:'depot', label:'Depot'},
+  {k:'tindakan', label:'Tindakan'},
+  {k:'jantina', label:'Jantina'},
+  {k:'bangsa', label:'Bangsa'},
+  {k:'warganegara', label:'Warganegara'},
+  {k:'dokumen', label:'Dokumen'},
+  {k:'pegawai', label:'Nama Pegawai'},
+  {k:'kesalahan', label:'Kesalahan'},
+];
+const SEN_OTHER = '__OTHER__';
+const senFilters = {};
+const senSelect = {};
+const senOther = {};
+function buildSenFilters(){
+  const grid = document.getElementById('senFilterGrid');
+  if(!grid) return;
+  let html = '';
+  SEN_FILTERS.forEach(f=>{
+    const opts = uniqSorted(f.k);
+    const otherMode = (senSelect[f.k] === SEN_OTHER);
+    const val = otherMode ? '' : (senFilters[f.k]||'');
+    html += '<label class="fld">'+esc(f.label)+
+      '<select class="sel" data-senfilter="'+f.k+'">'+
+        '<option value="">Semua '+esc(f.label)+'</option>'+
+        opts.map(o=>'<option value="'+esc(o)+'" '+(o===val?'selected':'')+'>'+esc(o)+'</option>').join('')+
+        '<option value="'+SEN_OTHER+'" '+(otherMode?'selected':'')+'>Lain-lain…</option>'+
+      '</select>'+
+      '<input class="sel" data-senother="'+f.k+'" placeholder="Taip '+esc(f.label)+'…" value="'+esc(senOther[f.k]||'')+'" style="margin-top:6px;display:'+(otherMode?'block':'none')+'">'+
+    '</label>';
+  });
+  grid.innerHTML = html;
+  grid.querySelectorAll('[data-senfilter]').forEach(el=>el.addEventListener('change', ()=>{
+    const k = el.dataset.senfilter; senSelect[k] = el.value;
+    const inp = grid.querySelector('[data-senother="'+k+'"]');
+    if(el.value === SEN_OTHER){ if(inp) inp.style.display='block'; senFilters[k] = (senOther[k]||'').trim(); }
+    else { if(inp) inp.style.display='none'; senFilters[k] = el.value; }
+    senState.page = 1; renderSenarai();
+  }));
+  grid.querySelectorAll('[data-senother]').forEach(el=>el.addEventListener('input', ()=>{
+    const k = el.dataset.senother; senOther[k] = el.value; senFilters[k] = el.value.trim();
+    senState.page = 1; renderSenarai();
+  }));
+}
+function resetSenFilters(){
+  Object.keys(senSelect).forEach(k=>{ senSelect[k]=''; });
+  Object.keys(senOther).forEach(k=>{ senOther[k]=''; });
+  Object.keys(senFilters).forEach(k=>{ senFilters[k]=''; });
+  buildSenFilters(); senState.page = 1; renderSenarai();
+}
 const aiState = { filters:{}, tags:[], count:0 };
 
 function renderSenarai(){
@@ -1967,6 +2027,13 @@ function renderSenarai(){
   if(q){
     rows = rows.filter(r=> normText(r.nama).indexOf(q)!==-1 || normText(r.nomborFail).indexOf(q)!==-1 || normText(r.noReman).indexOf(q)!==-1 );
   }
+  SEN_FILTERS.forEach(f=>{
+    const v = senFilters[f.k];
+    if(!v) return;
+    const other = (senSelect[f.k] === SEN_OTHER);
+    const nv = normText(v);
+    rows = rows.filter(r=>{ const rv = normText(r[f.k]); return other ? rv.indexOf(nv) >= 0 : rv === nv; });
+  });
   if(Object.keys(aiState.filters).length){
     rows = rows.filter(r=>rowMatchesAi(r, aiState.filters));
   }
@@ -2010,7 +2077,7 @@ function renderSenarai(){
         (can('reman35') ? `<button class="btn btn-gold btn-sm" data-print="${r._id}">Cetak</button>` : '')+
         `</div></td>`;
     const en = engineFor(r);
-    const eng = `<td>${riskPillHtml(en.label)}</td><td class="nowrap">${alertCellHtml(en)}</td><td class="cadangan">${esc(en.action)}</td>`;
+    const eng = `<td>${riskPillHtml(en.label)}</td><td class="nowrap">${alertCellHtml(en)}${r.tempohBukan14? ' <span style="display:inline-block;background:#fdecec;color:#a63a3a;border:1px solid #f0c9c9;border-radius:6px;padding:1px 6px;font-size:10px;font-weight:700">BUKAN 14H</span>':''}</td><td class="cadangan">${esc(en.action)}</td>`;
     return `<tr>${tds}${eng}${act}</tr>`;
   }).join('') || `<tr><td colspan="${COLS.length+4}"><div class="empty-state"><div class="big">Tiada rekod dijumpai</div>Cuba ubah carian anda.</div></td></tr>`;
 
@@ -2063,6 +2130,7 @@ function renderPager(totalPages, totalRows){
 /* ------------------------- FORM (TAMBAH / KEMASKINI) ------------------------- */
 function openForm(row){
   const editing = !!row;
+  const editingId = row ? row._id : null;
   const body = COLS.map(c=>formFieldHTML(c, row? row[c.k] : '')).join('');
   const html = `
     <div class="overlay open" id="formOverlay">
@@ -2072,7 +2140,7 @@ function openForm(row){
           <button class="x" data-close="formOverlay">&times;</button>
         </div>
         <div class="modal-body">
-          <div class="form-grid">${body}</div>
+          <div class="form-grid">${body}<div id="formWarn" class="full" style="display:none"></div></div>
         </div>
         <div class="modal-foot">
           <button class="btn btn-ghost" data-close="formOverlay">Batal</button>
@@ -2091,6 +2159,20 @@ function openForm(row){
     const pe=document.getElementById('f_pegawai');
     if(pe){ pe.value=currentUser.name; pe.setAttribute('readonly','readonly'); pe.style.background='#f3f4f6'; pe.style.cursor='not-allowed'; }
   }
+  // Dropdown "Lain-lain" -> tunjuk textbox
+  document.querySelectorAll('#formOverlay select[data-formdrop]').forEach(sel=>{
+    const other = document.getElementById(sel.id + '_other');
+    const sync = ()=>{ if(!other) return; if(sel.value === '__OTHER__'){ other.style.display=''; } else { other.style.display='none'; other.value=''; } };
+    sel.addEventListener('change', ()=>{ sync(); });
+    sync();
+  });
+  // Auto-isi No. Reman & Nombor Fail untuk rekod baharu
+  if(!editing){
+    const nr = document.getElementById('f_noReman');
+    if(nr && !normText(nr.value)){ const rp = remanPlan(); nr.value = rp.make(rp.max + 1); }
+    const nf = document.getElementById('f_nomborFail');
+    if(nf && !normText(nf.value)){ const fp = failPlan(); nf.value = fp.make(fp.max + 1); }
+  }
   // Auto-set Depot ikut Tindakan
   const tSel = document.getElementById('f_tindakan');
   const dSel = document.getElementById('f_depot');
@@ -2099,21 +2181,47 @@ function openForm(row){
     tSel.addEventListener('change', applyDepot);
     if(!editing) applyDepot();
   }
+  // Tarikh Tamat = Tarikh Masuk + 13 hari (14 hari inklusif) + amaran
+  const tmEl = document.getElementById('f_tarikhMasuk');
+  const ttEl = document.getElementById('f_tarikhTamat');
+  let tamatTouched = editing;
+  const refreshWarn = ()=>{ renderFormWarn(formCheckMessages(editingId)); };
+  if(tmEl && ttEl){
+    tmEl.addEventListener('change', ()=>{
+      if(!tmEl.value) return;
+      const calc = addDaysInput(tmEl.value, REMAND_STD_DAYS - 1);
+      if(!calc) return;
+      if(!ttEl.value || !tamatTouched){ ttEl.value = calc; tamatTouched = false; }
+      else if(window.confirm('Tarikh Tamat Reman sudah diubah manual. Kira semula (Tarikh Masuk + 13 hari)?')){ ttEl.value = calc; tamatTouched = false; }
+      refreshWarn();
+    });
+    ttEl.addEventListener('input', ()=>{ tamatTouched = true; refreshWarn(); });
+    if(!editing && tmEl.value && !ttEl.value){ ttEl.value = addDaysInput(tmEl.value, REMAND_STD_DAYS - 1); }
+  }
+  ['f_noReman','f_nomborFail','f_tarikhMasuk','f_tarikhTamat'].forEach(id=>{ const el = document.getElementById(id); if(el) el.addEventListener('input', refreshWarn); });
+  refreshWarn();
 }
 function formFieldHTML(c, val){
   const id = 'f_'+c.k;
+  const v = normText(val);
   let control;
-  if(c.type==='date'){
+  if(FORM_DROP_FIELDS[c.k]){
+    let opts;
+    if(c.k==='depot') opts = depotOptions();
+    else if(c.k==='tindakan') opts = tindakanOptions();
+    else opts = uniqSorted(c.k);
+    if(v && opts.indexOf(v)===-1) opts.push(v);
+    const selected = (v && opts.indexOf('__OTHER__')===-1) ? v : '';
+    control = `<select id="${id}" data-formdrop="${c.k}">
+        <option value="">-- Pilih ${esc(c.label)} --</option>
+        ${opts.map(o=>`<option value="${esc(o)}" ${o===selected?'selected':''}>${esc(o)}</option>`).join('')}
+        <option value="__OTHER__">Lain-lain…</option>
+      </select>
+      <input type="text" id="${id}_other" class="sel" placeholder="Taip ${esc(c.label)}…" style="margin-top:6px;display:none">`;
+  } else if(c.type==='date'){
     control = `<input type="date" id="${id}" value="${esc(dateToInput(val))}">`;
   } else if(c.type==='num'){
     control = `<input type="number" min="0" max="120" id="${id}" value="${esc(val)}">`;
-  } else if(c.k==='depot'){
-    control = `<select id="${id}">${depotOptions().map(o=>`<option value="${esc(o)}" ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
-  } else if(c.k==='tindakan'){
-    const opts = tindakanOptions();
-    const v = normText(val);
-    if(v && opts.indexOf(v)===-1) opts.push(v);
-    control = `<select id="${id}">${opts.map(o=>`<option value="${esc(o)}" ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
   } else if(c.k==='catatan'){
     control = `<input type="text" id="${id}" list="dlCatatan" value="${esc(val)}" placeholder="(kosong jika tiada)">`;
   } else {
@@ -2130,29 +2238,115 @@ function saveForm(existing){
   const obj = {};
   COLS.forEach(c=>{
     const el = document.getElementById('f_'+c.k);
-    let v = el ? el.value : '';
+    let v = '';
+    if(el){
+      if(el.dataset && el.dataset.formdrop){ v = (el.value==='__OTHER__') ? (document.getElementById('f_'+c.k+'_other').value) : el.value; }
+      else { v = el.value; }
+    }
     if(c.type==='date') v = inputToStore(v);
-    else if(c.type==='num') v = normText(v);
     else v = normText(v);
     obj[c.k] = v;
   });
   if(!isAdmin()) obj.pegawai = normText(currentUser.name);
   const _dp = depotFromTindakan(obj.tindakan); if(_dp) obj.depot = _dp;
   if(!obj.nama){ toast('Nama tidak boleh kosong.','error'); return; }
+  const excludeId = existing ? existing._id : null;
+  if(obj.noReman && findDupNoReman(obj.noReman, excludeId)){ toast('No. Reman ini sudah wujud.','error'); return; }
+  if(obj.nomborFail && findDupNomborFail(obj.nomborFail, excludeId)){ toast('Nombor Fail ini sudah wujud.','error'); return; }
+  const tdays = remandDaysInclusive(obj.tarikhMasuk, obj.tarikhTamat);
+  obj.tempohBukan14 = (tdays !== null && tdays !== REMAND_STD_DAYS);
   if(existing){
     assignRow(existing, obj);
+    existing.tempohBukan14 = obj.tempohBukan14;
     toast('Data berjaya dikemaskini','ok');
   } else {
     obj._id = ++_idc;
     DATA.push(obj);
     toast('Data berjaya disimpan','ok');
   }
+  if(obj.tempohBukan14) addTempohLog({ tarikh:stamp(), nama:obj.nama, noReman:obj.noReman, hari:tdays, sumber:'BORANG' });
   saveData();
   closeOverlay('formOverlay');
   renderAll();
+  if(obj.tempohBukan14) toast('Amaran: tempoh reman '+tdays+' hari, bukan 14 hari.','info');
   if(!existing) afterAddPrompt(obj);
 }
 function assignRow(target, src){ KEYS.forEach(k=>{ target[k]=src[k]; }); }
+
+/* ===== Tempoh reman 14 hari + auto-nombor + dropdown Lain-lain (baharu) ===== */
+const REMAND_STD_DAYS = 14;
+const FORM_DROP_FIELDS = { jantina:1, bangsa:1, warganegara:1, dokumen:1, pegawai:1, depot:1, tindakan:1, kesalahan:1 };
+function remandDaysInclusive(aStore, bStore){
+  const a = toDate(aStore), b = toDate(bStore);
+  if(!a || !b) return null;
+  return Math.round((b - a) / 86400000) + 1;
+}
+function addDaysInput(inputStr, n){
+  const s = String(inputStr||'').trim();
+  const p = s.split('-');
+  if(p.length !== 3 || p[0].length !== 4) return '';
+  const y = parseInt(p[0],10), mo = parseInt(p[1],10), da = parseInt(p[2],10);
+  if(!y || !mo || !da) return '';
+  const d = new Date(y, mo-1, da);
+  if(isNaN(d)) return '';
+  d.setDate(d.getDate() + n);
+  return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+}
+function findDupNoReman(val, excludeId){
+  const v = normText(val); if(!v) return false;
+  return DATA.some(r=> r._id !== excludeId && normText(r.noReman) === v);
+}
+function findDupNomborFail(val, excludeId){
+  const v = normText(val); if(!v) return false;
+  return DATA.some(r=> r._id !== excludeId && normText(r.nomborFail) === v);
+}
+const TEMPOH_LOG_KEY = 'iringkawal_bpk_2026_tempoh_log_v1';
+function addTempohLog(entry){
+  try{ const a = JSON.parse(localStorage.getItem(TEMPOH_LOG_KEY)||'[]'); a.unshift(entry); localStorage.setItem(TEMPOH_LOG_KEY, JSON.stringify(a.slice(0,500))); }catch(e){}
+}
+function tempohIssuesFromRows(rows){
+  const out = [];
+  rows.forEach((r,i)=>{ const n = remandDaysInclusive(r.tarikhMasuk, r.tarikhTamat); if(n !== null && n !== REMAND_STD_DAYS) out.push({ no:i+1, nama:r.nama, noReman:r.noReman, hari:n }); });
+  return out;
+}
+function tempohWarnBlock(rows){
+  const issues = tempohIssuesFromRows(rows);
+  if(!issues.length) return { html:'', count:0 };
+  const list = issues.slice(0,50).map(x=>'<tr><td style="padding:5px 8px;border-bottom:1px solid #f4e6c8">'+x.no+'</td><td style="padding:5px 8px;border-bottom:1px solid #f4e6c8;font-weight:600">'+esc(normText(x.nama)||'-')+'</td><td style="padding:5px 8px;border-bottom:1px solid #f4e6c8">'+esc(normText(x.noReman)||'-')+'</td><td style="padding:5px 8px;border-bottom:1px solid #f4e6c8;text-align:right">'+x.hari+' hari</td></tr>').join('');
+  const more = issues.length>50 ? '<div style="padding:6px 8px;font-size:11.5px;color:#8a6d1d">… dan '+(issues.length-50)+' lagi.</div>' : '';
+  const html = '<div style="margin-top:14px">'+
+      '<div style="font-size:13px;font-weight:700;color:#8a6d1d;margin-bottom:6px">Amaran: '+issues.length+' baris tempohnya BUKAN 14 hari</div>'+
+      '<div class="modal-scroll" style="max-height:170px;border:1px solid #f0e0b0;border-radius:9px;background:#fffdf6">'+
+        '<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#fff8e6"><th style="text-align:left;padding:6px 8px;color:#8a6d1d">#</th><th style="text-align:left;padding:6px 8px;color:#8a6d1d">Nama</th><th style="text-align:left;padding:6px 8px;color:#8a6d1d">No. Reman</th><th style="text-align:right;padding:6px 8px;color:#8a6d1d">Tempoh</th></tr></thead><tbody>'+list+'</tbody></table>'+more+
+      '</div>'+
+      '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12.5px;color:#8a6d1d"><input type="checkbox" id="tempohAck"> Saya faham &mdash; teruskan simpan (akan ditanda sebagai bukan 14 hari).</label>'+
+    '</div>';
+  return { html:html, count:issues.length };
+}
+function formCheckMessages(excludeId){
+  const msgs = [];
+  const nrEl = document.getElementById('f_noReman');
+  const nfEl = document.getElementById('f_nomborFail');
+  if(nrEl && findDupNoReman(nrEl.value, excludeId)) msgs.push({ t:'error', m:'No. Reman ini sudah wujud.' });
+  if(nfEl && findDupNomborFail(nfEl.value, excludeId)) msgs.push({ t:'error', m:'Nombor Fail (nombor dalam kurungan) ini sudah wujud.' });
+  const tmEl = document.getElementById('f_tarikhMasuk');
+  const ttEl = document.getElementById('f_tarikhTamat');
+  const n = remandDaysInclusive(tmEl?inputToStore(tmEl.value):'', ttEl?inputToStore(ttEl.value):'');
+  if(n !== null && n !== REMAND_STD_DAYS) msgs.push({ t:'warn', m:'Amaran: Tempoh reman adalah ' + n + ' hari, bukan 14 hari. Sila semak.' });
+  return msgs;
+}
+function renderFormWarn(msgs){
+  const box = document.getElementById('formWarn');
+  if(!box) return;
+  if(!msgs.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = '';
+  box.innerHTML = msgs.map(x=>{
+    const bg = x.t==='error' ? '#fdecec' : '#fff8e6';
+    const bd = x.t==='error' ? '#f0c9c9' : '#f0e0b0';
+    const cl = x.t==='error' ? '#8f2f2f' : '#8a6d1d';
+    return '<div style="background:'+bg+';border:1px solid '+bd+';border-radius:9px;padding:10px 13px;color:'+cl+';font-size:12.5px;margin-top:8px">'+esc(x.m)+'</div>';
+  }).join('');
+}
 
 /* ------------------------- DELETE ------------------------- */
 function confirmDelete(row){
@@ -2345,11 +2539,13 @@ function openUploadModeModal(){
 function openReplaceConfirm(){
   closeOverlay('uploadModeOverlay');
   const n = pendingUpload.rows.length;
+  const tb = tempohWarnBlock(pendingUpload.rows);
   document.getElementById('modalRoot').innerHTML = '<div class="overlay open" id="replaceOverlay"><div class="modal" style="max-width:580px">'+
       '<div class="modal-head"><h3 style="color:#a63a3a">Gantikan Semua Data</h3><button class="x" data-close="replaceOverlay">&times;</button></div>'+
       '<div class="modal-body">'+
         '<div style="background:#fdecec;border:1px solid #f0c9c9;border-radius:10px;padding:13px 15px;color:#8f2f2f;font-size:13px;line-height:1.6"><b>Amaran:</b> Semua data lama ('+DATA.length.toLocaleString('en-MY')+' rekod) akan dipadam dan digantikan dengan data baru ('+n.toLocaleString('en-MY')+' rekod). Tindakan ini <b>tidak boleh dibatalkan</b>.</div>'+
         '<p class="muted" style="font-size:12px;margin:14px 0 6px">Backup automatik data lama (CSV) akan dimuat turun sebelum data dipadam.</p>'+
+        tb.html+
         '<label class="fld" style="display:block">Taip <b>PADAM</b> untuk sahkan'+
           '<input class="sel" id="replaceWord" placeholder="PADAM" autocomplete="off" style="margin-top:6px;text-transform:uppercase">'+
         '</label>'+
@@ -2366,6 +2562,7 @@ function openReplaceConfirm(){
   btn.addEventListener('click', ()=>{
     const typed = normText(input.value)==='PADAM';
     if(!typed){ clicks++; if(clicks<2){ hint.innerHTML='<b style="color:#a63a3a">Klik butang sekali lagi untuk sahkan</b>, atau taip "PADAM".'; return; } }
+    if(tb.count){ const ack = document.getElementById('tempohAck'); if(!ack || !ack.checked){ hint.innerHTML='<b style="color:#8a6d1d">Sila tandakan kotak "Saya faham" untuk baris bukan 14 hari.</b>'; return; } }
     doReplaceUpload();
   });
 }
@@ -2376,6 +2573,7 @@ function doReplaceUpload(){
   _idc = 0;
   DATA = rows.map(o=>{ const n={_id:++_idc}; COLS.forEach(c=>{ n[c.k]=(o[c.k]===undefined?'':o[c.k]); }); return n; });
   _idc = DATA.length;
+  DATA.forEach(o=>{ const d = remandDaysInclusive(o.tarikhMasuk, o.tarikhTamat); o.tempohBukan14 = (d!==null && d!==REMAND_STD_DAYS); if(o.tempohBukan14) addTempohLog({ tarikh:stamp(), nama:o.nama, noReman:o.noReman, hari:d, sumber:'UPLOAD-REPLACE' }); });
   saveData();
   closeOverlay('replaceOverlay');
   const pengguna = currentUser ? (currentUser.name||currentUser.username) : '-';
@@ -2390,6 +2588,7 @@ function doReplaceUpload(){
 function openAppendConfirm(){
   closeOverlay('uploadModeOverlay');
   const rows = pendingUpload.rows;
+  const tb = tempohWarnBlock(rows);
   const existing = new Set(DATA.map(r=>normText(r.noReman)).filter(Boolean));
   const seen = new Set();
   const dups = [], blanks = [];
@@ -2431,11 +2630,13 @@ function openAppendConfirm(){
         '<div style="background:#f3faf6;border:1px solid #cfe0d6;border-radius:10px;padding:12px 15px;color:#2f6b52;font-size:12.5px">Data lama ('+DATA.length.toLocaleString('en-MY')+' rekod) <b>kekal</b>. '+rows.length.toLocaleString('en-MY')+' baris baharu akan ditambah. No. Reman sambung dari <b>'+maxSeqIn('noReman')+'</b>, Nombor Fail dari <b>'+maxSeqIn('nomborFail')+'</b>.</div>'+
         (blanks.length? '<div style="margin-top:12px;font-size:12.5px;color:#3d4d61"><b>'+blanks.length+'</b> baris tiada No. Reman &mdash; akan diisi automatik ikut turutan.</div>':'')+
         dupBlock+
+        tb.html+
       '</div>'+
       '<div class="modal-foot"><button class="btn btn-ghost" data-close="appendOverlay">Batal</button><button class="btn btn-primary" id="doAppend">Tambah Sekarang</button></div>'+
     '</div></div>';
   bindOverlayClose(document.getElementById('appendOverlay'));
   document.getElementById('doAppend').addEventListener('click', ()=>{
+    if(tb.count){ const ack = document.getElementById('tempohAck'); if(!ack || !ack.checked){ toast('Sila tandakan kotak "Saya faham" untuk baris bukan 14 hari.','error'); return; } }
     const sel = document.querySelector('input[name="dupMode"]:checked');
     doAppendUpload(sel ? sel.value : 'skip');
   });
@@ -2463,7 +2664,7 @@ function doAppendUpload(dupMode){
     usedNow.add(normText(row.noReman));
     newRows.push(row);
   });
-  newRows.forEach(row=>{ const o={_id:++_idc}; COLS.forEach(c=>{ o[c.k]=row[c.k]; }); DATA.push(o); added++; });
+  newRows.forEach(row=>{ const o={_id:++_idc}; COLS.forEach(c=>{ o[c.k]=row[c.k]; }); const d=remandDaysInclusive(o.tarikhMasuk,o.tarikhTamat); o.tempohBukan14=(d!==null&&d!==REMAND_STD_DAYS); if(o.tempohBukan14) addTempohLog({ tarikh:stamp(), nama:o.nama, noReman:o.noReman, hari:d, sumber:'UPLOAD-APPEND' }); DATA.push(o); added++; });
   saveData();
   closeOverlay('appendOverlay');
   const lastReman = maxSeqIn('noReman');
@@ -3598,6 +3799,8 @@ function initNav(){
 function initSenaraiControls(){
   document.getElementById('senaraiSearch').addEventListener('input', e=>{ senState.q=e.target.value; senState.page=1; renderSenarai(); });
   document.getElementById('pageSizeSel').addEventListener('change', e=>{ senState.pageSize=parseInt(e.target.value,10); senState.page=1; renderSenarai(); });
+  const sr = document.getElementById('senFilterReset');
+  if(sr) sr.addEventListener('click', resetSenFilters);
 }
 function initLaporanControls(){
   document.getElementById('btnPreview').addEventListener('click', doPreview);
