@@ -3627,6 +3627,7 @@ function renderAiWarning(){
       <div style="min-width:0">
         <div class="n">${esc(o.r.nama||'(TANPA NAMA)')}</div>
         <div class="m">${esc(o.r.noReman||'-')} &bull; ${esc(o.r.depot||'-')} ${o.r.nomborFail?'&bull; FAIL '+esc(o.r.nomborFail):''}</div>
+        <div class="m">Pegawai: <b style="color:#3d4d61">${esc(o.r.pegawai||'(TIADA PEGAWAI)')}</b></div>
       </div>
       <div class="d">
         <span class="warn-badge ${cls}">${esc(warnLabel(o.d))}</span>
