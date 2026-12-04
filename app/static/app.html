@@ -614,6 +614,10 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M17 8a3 3 0 010 6"/><path d="M18 20c0-2.4-.8-4.2-2-5.4"/></svg>
       Pengguna
     </div>
+    <div class="navitem" data-view="audit">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M9 3h6l1 3h3v15H5V6h3z"/><path d="M9 12l2 2 4-4"/></svg>
+      Audit
+    </div>
     <div class="navlabel" style="margin-top:14px">MODUL AI</div>
     <a class="navitem" href="/uc2">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg>
@@ -950,6 +954,27 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
         <div class="table-wrap" style="margin-top:14px"><table class="grid compact" id="rbacTable"></table></div>
       </div>
     </section>
+      <!-- AUDIT (khas admin) -->
+      <section class="view" id="view-audit">
+        <div class="page-head">
+          <div><h1>Audit</h1><p>Log siapa yang log masuk dan apa yang dilakukan (khas Admin)</p></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+            <label class="fld" style="flex:1;min-width:170px">Pengguna<select class="sel" id="auditUser"><option value="">Semua Pengguna</option></select></label>
+            <label class="fld" style="flex:1;min-width:170px">Tindakan<select class="sel" id="auditAction"><option value="">Semua Tindakan</option></select></label>
+            <label class="fld" style="flex:2;min-width:200px">Carian<input type="text" id="auditSearch" class="sel" placeholder="Cari nama / butiran..."></label>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+            <button class="btn btn-ghost btn-sm" id="auditReset">Set Semula</button>
+            <button class="btn btn-ghost btn-sm" id="auditCsv">Muat Turun CSV</button>
+            <button class="btn btn-danger btn-sm" id="auditClear">Kosongkan Log</button>
+          </div>
+          <div class="section-sep"></div>
+          <div class="count-note" id="auditCount"></div>
+          <div class="table-wrap" style="margin-top:8px"><table class="grid"><thead><tr><th>MASA</th><th>PENGGUNA</th><th>PERANAN</th><th>TINDAKAN</th><th>BUTIRAN</th></tr></thead><tbody id="auditBody"></tbody></table></div>
+        </div>
+      </section>
   </main>
 </div>
 </div>
@@ -1249,12 +1274,12 @@ function alertCellHtml(en){
 const USERS_KEY='iringkawal_users_v1';
 const ROLE_LABELS={ADMIN:'Admin',PENYELIA:'Penyelia',PEGAWAI:'Pegawai'};
 const RBAC={
-  ADMIN:   {dashboard:1,senarai:1,senaraiAdd:1,senaraiEdit:1,senaraiDelete:1,upload:1,laporan:1,reman:1,reman35:1,ptu:1,pengguna:1},
-  PENYELIA:{dashboard:1,senarai:1,senaraiAdd:0,senaraiEdit:0,senaraiDelete:0,upload:0,laporan:1,reman:1,reman35:0,ptu:0,pengguna:0},
-  PEGAWAI: {dashboard:1,senarai:1,senaraiAdd:0,senaraiEdit:1,senaraiDelete:0,upload:0,laporan:1,reman:1,reman35:0,ptu:1,pengguna:0}
+  ADMIN:   {dashboard:1,senarai:1,senaraiAdd:1,senaraiEdit:1,senaraiDelete:1,upload:1,laporan:1,reman:1,reman35:1,ptu:1,pengguna:1,audit:1},
+  PENYELIA:{dashboard:1,senarai:1,senaraiAdd:0,senaraiEdit:0,senaraiDelete:0,upload:0,laporan:1,reman:1,reman35:0,ptu:0,pengguna:0,audit:0},
+  PEGAWAI: {dashboard:1,senarai:1,senaraiAdd:0,senaraiEdit:1,senaraiDelete:0,upload:0,laporan:1,reman:1,reman35:0,ptu:1,pengguna:0,audit:0}
 };
-const RBAC_LABELS={dashboard:'Dashboard',senarai:'Senarai Tahanan',senaraiAdd:'Tambah Tahanan',senaraiEdit:'Kemaskini Tahanan',senaraiDelete:'Padam Tahanan',upload:'Upload Excel',laporan:'Laporan PDF',reman:'Analitik Reman',reman35:'Cetak Reman 35',ptu:'Perintah Tahan Usir',pengguna:'Pengguna (RBAC)'};
-const ROUTE_PERM={dashboard:'dashboard',senarai:'senarai',laporan:'laporan',reman:'reman',cetak:'reman35',ptu:'ptu',pengguna:'pengguna'};
+const RBAC_LABELS={dashboard:'Dashboard',senarai:'Senarai Tahanan',senaraiAdd:'Tambah Tahanan',senaraiEdit:'Kemaskini Tahanan',senaraiDelete:'Padam Tahanan',upload:'Upload Excel',laporan:'Laporan PDF',reman:'Analitik Reman',reman35:'Cetak Reman 35',ptu:'Perintah Tahan Usir',pengguna:'Pengguna (RBAC)',audit:'Audit (Log Sistem)'};
+const ROUTE_PERM={dashboard:'dashboard',senarai:'senarai',laporan:'laporan',reman:'reman',cetak:'reman35',ptu:'ptu',pengguna:'pengguna',audit:'audit'};
 let USERS=[];
 let loginBusy=false;
 
@@ -1309,6 +1334,8 @@ async function doLogin(){
   startApp();
 }
 function logout(){
+  auditLog('LOG KELUAR','Sesi ditutup');
+  try{ sessionStorage.removeItem('auditLoginLogged'); }catch(e){}
   if(hasBackend){ window.location.href='/logout'; return; }
   try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
   currentUser=null;
@@ -1330,6 +1357,8 @@ function startApp(){
   document.getElementById('userName').textContent = currentUser.name;
   document.getElementById('userRole').textContent = currentUser.role;
   document.getElementById('userAvatar').textContent = (currentUser.name[0]||'U');
+  // audit: rekod log masuk (sekali per sesi tab)
+  try{ if(!sessionStorage.getItem('auditLoginLogged')){ auditLog('LOG MASUK','Sesi dibuka ('+currentUser.role+')'); sessionStorage.setItem('auditLoginLogged','1'); } }catch(e){}
   // role-based UI
   applyRoleUI();
   renderAll();
@@ -1364,6 +1393,7 @@ function goView(v){
   if(v==='cetak'){ renderBulk(); loadSettingsIntoForm(); }
   if(v==='ptu') renderPtu();
   if(v==='pengguna') renderUsers();
+  if(v==='audit') renderAudit();
 }
 
 /* =======================================================================
@@ -2266,6 +2296,7 @@ function saveForm(existing){
   }
   if(obj.tempohBukan14) addTempohLog({ tarikh:stamp(), nama:obj.nama, noReman:obj.noReman, hari:tdays, sumber:'BORANG' });
   saveData();
+  auditLog(existing?'KEMASKINI TAHANAN':'TAMBAH TAHANAN', (obj.nama||'-')+' \u00b7 '+(obj.noReman||'-'));
   closeOverlay('formOverlay');
   renderAll();
   if(obj.tempohBukan14) toast('Amaran: tempoh reman '+tdays+' hari, bukan 14 hari.','info');
@@ -2401,6 +2432,7 @@ function confirmDelete(row){
   document.getElementById('doDelete').addEventListener('click', ()=>{
     DATA = DATA.filter(r=>r._id!==row._id);
     saveData();
+    auditLog('PADAM TAHANAN', (row.nama||'-')+' \u00b7 '+(row.noReman||'-'));
     closeOverlay('delOverlay');
     toast('Data berjaya dipadam','ok');
     renderAll();
@@ -2612,6 +2644,7 @@ function doReplaceUpload(){
   closeOverlay('replaceOverlay');
   const pengguna = currentUser ? (currentUser.name||currentUser.username) : '-';
   addUploadLog({ tarikh:stamp(), fail:pendingUpload.fileName, pengguna:pengguna, mod:'REPLACE', tambah:DATA.length, padam:oldCount });
+  auditLog('UPLOAD - GANTI', pendingUpload.fileName+' \u00b7 '+DATA.length+' rekod (padam '+oldCount+')');
   const msg = 'Data lama digantikan: '+DATA.length.toLocaleString('en-MY')+' rekod (backup CSV dimuat turun).';
   pendingUpload = null;
   renderAll();
@@ -2707,6 +2740,7 @@ function doAppendUpload(dupMode){
   const lastReman = maxSeqIn('noReman');
   const pengguna = currentUser ? (currentUser.name||currentUser.username) : '-';
   addUploadLog({ tarikh:stamp(), fail:pendingUpload.fileName, pengguna:pengguna, mod:'APPEND', tambah:added, padam:0 });
+  auditLog('UPLOAD - TAMBAH', pendingUpload.fileName+' \u00b7 +'+added+' rekod (dup: '+dupMode+')');
   pendingUpload = null;
   renderAll();
   openAppendSummary({ added:added, replaced:replaced, skipped:skipped, fixed:fixed, filled:filled, lastReman:lastReman });
@@ -2894,6 +2928,7 @@ function doPreview(){
 function doPrint(){
   const rows = getFilteredTahanan();
   if(!rows.length){ alert('Tiada tahanan dijumpai. Sila longgarkan penapis.'); return; }
+  auditLog('JANA LAPORAN PDF', rows.length+' rekod \u00b7 '+filterSummary());
   const html = buildReportHTML(rows, currentOptions());
   const w = window.open('', '_blank');
   if(!w){ alert('Popup disekat. Sila benarkan popup untuk mencetak.'); return; }
@@ -3940,6 +3975,7 @@ async function saveUser(origUsername){
     toast('Pengguna baharu ditambah.','ok');
   }
   saveUsers(); closeOverlay('userFormOverlay'); renderUsers();
+  auditLog(origUsername?'KEMASKINI PENGGUNA':'TAMBAH PENGGUNA', username+' ('+roleLabel(role)+')');
 }
 function deleteUser(username){
   const u=findUser(username); if(!u) return;
@@ -3951,7 +3987,79 @@ function deleteUser(username){
     +'<div class="modal-foot"><button class="btn btn-ghost" data-close="delUserOverlay">Batal</button><button class="btn btn-danger" id="uDelOk">Padam</button></div>'
     +'</div></div>';
   bindOverlayClose(document.getElementById('delUserOverlay'));
-  document.getElementById('uDelOk').addEventListener('click',()=>{ USERS=USERS.filter(x=>normText(x.username)!==normText(username)); saveUsers(); closeOverlay('delUserOverlay'); toast('Pengguna dipadam.','ok'); renderUsers(); });
+  document.getElementById('uDelOk').addEventListener('click',()=>{ USERS=USERS.filter(x=>normText(x.username)!==normText(username)); saveUsers(); auditLog('PADAM PENGGUNA', username); closeOverlay('delUserOverlay'); toast('Pengguna dipadam.','ok'); renderUsers(); });
+}
+/* =======================================================================
+   AUDIT (khas admin) - siapa log masuk & apa yang dilakukan
+   ======================================================================= */
+const AUDIT_KEY = 'iringkawal_bpk_2026_audit_v1';
+const auditFilter = { user:'', action:'', q:'' };
+function loadAudit(){ try{ const raw=localStorage.getItem(AUDIT_KEY); if(raw){ const a=JSON.parse(raw); if(Array.isArray(a)) return a; } }catch(e){} return []; }
+function saveAudit(a){ try{ localStorage.setItem(AUDIT_KEY, JSON.stringify(a.slice(0,3000))); }catch(e){} }
+function auditLog(action, detail){
+  try{
+    const who = currentUser || {};
+    const a = loadAudit();
+    a.unshift({ t: stamp(), ts: Date.now(), user: who.username||'-', name: who.name||'-', role: who.role||'-', action: action, detail: detail||'' });
+    saveAudit(a);
+  }catch(e){}
+}
+function auditActions(){ const s=new Set(); loadAudit().forEach(x=>{ if(x.action) s.add(x.action); }); return Array.from(s).sort(); }
+function auditUsers(){ const s=new Set(); loadAudit().forEach(x=>{ if(x.user) s.add(x.user+'\u0001'+(x.name||'')+'\u0001'+(x.role||'')); }); return Array.from(s); }
+function renderAudit(){
+  if(!can('audit')) return;
+  const body = document.getElementById('auditBody'); if(!body) return;
+  const all = loadAudit();
+  const uSel = document.getElementById('auditUser');
+  if(uSel){
+    uSel.innerHTML = '<option value="">Semua Pengguna</option>'+auditUsers().map(function(x){ const p=x.split('\u0001'); return '<option value="'+esc(p[0])+'" '+(p[0]===auditFilter.user?'selected':'')+'>'+esc(p[0])+(p[1]?' ('+esc(p[1])+')':'')+'</option>'; }).join('');
+  }
+  const aSel = document.getElementById('auditAction');
+  if(aSel){
+    aSel.innerHTML = '<option value="">Semua Tindakan</option>'+auditActions().map(function(x){ return '<option value="'+esc(x)+'" '+(x===auditFilter.action?'selected':'')+'>'+esc(x)+'</option>'; }).join('');
+  }
+  let list = all.slice();
+  if(auditFilter.user) list = list.filter(function(x){ return normText(x.user)===normText(auditFilter.user); });
+  if(auditFilter.action) list = list.filter(function(x){ return x.action===auditFilter.action; });
+  const q = normText(auditFilter.q);
+  if(q) list = list.filter(function(x){ return (normText(x.name)+' '+normText(x.user)+' '+normText(x.role)+' '+normText(x.action)+' '+normText(x.detail)).indexOf(q)>=0; });
+  const logins = all.filter(function(x){ return x.action==='LOG MASUK'; }).length;
+  const users = auditUsers().length;
+  const cEl = document.getElementById('auditCount');
+  if(cEl) cEl.innerHTML = '<b>'+list.length.toLocaleString('en-MY')+'</b> rekod dipaparkan &middot; Jumlah log: <b>'+all.length.toLocaleString('en-MY')+'</b> &middot; Log masuk: <b>'+logins.toLocaleString('en-MY')+'</b> &middot; Pengguna unik: <b>'+users+'</b>';
+  body.innerHTML = list.slice(0,1000).map(function(x){
+    const danger = /PADAM|KOSONG/.test(x.action||'');
+    const pill = x.role==='ADMIN' ? 'pill-usir' : (x.role==='PENYELIA' ? 'pill-bebas' : 'pill-other');
+    return '<tr>'
+      +'<td class="nowrap">'+esc(x.t||'-')+'</td>'
+      +'<td class="nowrap txt-navy">'+esc(x.user||'-')+'</td>'
+      +'<td><span class="pill '+pill+'">'+esc(roleLabel(x.role))+'</span></td>'
+      +'<td class="nowrap"><b style="color:'+(danger?'#a63a3a':'#0F2340')+'">'+esc(x.action||'-')+'</b></td>'
+      +'<td>'+esc(x.detail||'')+'</td>'
+      +'</tr>';
+  }).join('') || '<tr><td colspan="5"><div class="empty-state"><div class="big">Tiada rekod audit</div>Belum ada aktiviti direkodkan.</div></td></tr>';
+}
+function auditCsv(){
+  const all = loadAudit();
+  const nl = String.fromCharCode(13)+String.fromCharCode(10);
+  const lines = [ ['Masa','Pengguna','Nama','Peranan','Tindakan','Butiran'].map(csvCell).join(',') ];
+  all.forEach(function(x){ lines.push([x.t,x.user,x.name,x.role,x.action,x.detail].map(csvCell).join(',')); });
+  try{
+    const blob = new Blob([String.fromCharCode(65279)+lines.join(nl)], {type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob); const a=document.createElement('a');
+    a.href=url; a.download='audit-log-'+backupFileName().replace('backup-tahanan-','');
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} },1500);
+  }catch(e){ console.warn(e); }
+}
+function initAudit(){
+  const on=function(id,ev,fn){ const e=document.getElementById(id); if(e) e.addEventListener(ev,fn); };
+  on('auditUser','change',function(e){ auditFilter.user=e.target.value; renderAudit(); });
+  on('auditAction','change',function(e){ auditFilter.action=e.target.value; renderAudit(); });
+  on('auditSearch','input',function(e){ auditFilter.q=e.target.value; renderAudit(); });
+  on('auditReset','click',function(){ auditFilter.user=''; auditFilter.action=''; auditFilter.q=''; const u=document.getElementById('auditUser'); if(u)u.value=''; const a=document.getElementById('auditAction'); if(a)a.value=''; const q=document.getElementById('auditSearch'); if(q)q.value=''; renderAudit(); });
+  on('auditCsv','click',auditCsv);
+  on('auditClear','click',function(){ if(window.confirm('Kosongkan semua log audit? Tindakan ini tidak boleh dibatalkan.')){ saveAudit([]); auditLog('KOSONGKAN AUDIT','Log audit dikosongkan'); renderAudit(); } });
 }
 (async function init(){
   loadData();
@@ -3966,6 +4074,7 @@ function deleteUser(username){
   initReman35();
   initPtu();
   initPengguna();
+  initAudit();
   // Guna sesi pelayan Flask (kalau ada) — satu log masuk, homepage = hub
   try{
     const r=await fetch('/api/me',{headers:{'Accept':'application/json'}});
