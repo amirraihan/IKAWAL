@@ -1165,10 +1165,13 @@ function roleScopedData(){
 }
 
 /* ------------------------- options ------------------------- */
+const FILTER_EXCLUDE = { tindakan:{CHEN:1,USI:1,USR:1}, warganegara:{DUSUN:1} };
 function uniqSorted(field){
   const set = new Set();
   DATA.forEach(r=>{ const v=normText(r[field]); if(v) set.add(v); });
-  return Array.from(set).sort((a,b)=>a.localeCompare(b,'ms'));
+  const arr = Array.from(set).sort((a,b)=>a.localeCompare(b,'ms'));
+  const ex = FILTER_EXCLUDE[field];
+  return ex ? arr.filter(v=>!ex[v]) : arr;
 }
 function depotOptions(){
   const set = new Set(['KOTA KINABALU','PAPAR']);
