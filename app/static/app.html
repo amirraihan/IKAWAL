@@ -2276,7 +2276,7 @@ function buildFilters(){
         <option value="">Semua ${f.label}</option>
         ${opts.map(o=>`<option value="${esc(o)}" ${o===val?'selected':''}>${esc(o)}</option>`).join('')}
         ${locked && opts.indexOf(val)===-1 ? `<option value="${esc(val)}" selected>${esc(val)}</option>` : ''}
-        <option value="${OTHER}" ${otherMode?'selected':''}>Lain-lain… (taip sendiri)</option>
+        <option value="${OTHER}" ${otherMode?'selected':''}>Lain-lain…</option>
       </select>
       <input class="sel" data-other="${f.k}" placeholder="Taip ${f.label}…" value="${esc(laporanOther[f.k]||'')}" style="margin-top:6px;display:${otherMode?'block':'none'}">
     </label>`;
