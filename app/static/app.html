@@ -4247,9 +4247,13 @@ function suratItemHtml(r, checked){
     +'<div class="bi-meta">'+esc(r.noReman||'-')+' &bull; '+esc(r.warganegara||'-')+' &bull; '+esc(jantinaEN(r.jantina))+' &bull; Masuk '+esc(displayDate(r.tarikhMasuk))+' &bull; '+esc(r.depot||'-')+'</div></div>'
     +'<button class="btn btn-ghost btn-sm" type="button" data-printone="'+r._id+'">Cetak</button></label>';
 }
+const PENJARA_JANTINA = { 'Kompleks Penjara Wanita Kota Kinabalu':'PEREMPUAN', 'Penjara Pusat Kota Kinabalu':'LELAKI' };
+function normJantina(v){ const j=normText(v); if(j==='LELAKI'||j==='MALE') return 'LELAKI'; if(j==='PEREMPUAN'||j==='FEMALE') return 'PEREMPUAN'; return j; }
 function suratFilterRows(state, cfg){
   let rows=filterByTarikhMasuk(roleScopedData(), state.date);
   if(cfg.depot) rows=rows.filter(function(r){ return normText(r.depot)===cfg.depot; });
+  const j = PENJARA_JANTINA[cfg.penjara];
+  if(j) rows=rows.filter(function(r){ return normJantina(r.jantina)===j; });
   const q=normText(state.q); if(q) rows=rows.filter(function(r){ return normText(r.nama).indexOf(q)!==-1||normText(r.noReman).indexOf(q)!==-1; });
   return rows.slice().sort(function(a,b){ return String(a.nama).localeCompare(String(b.nama)); });
 }
@@ -4356,7 +4360,7 @@ function initSmakluman(){
   on('smkAllDates','click',function(){ smkState.date=''; const b=document.getElementById('smkDate'); if(b)b.value=''; renderSmakluman(); });
   on('smkQ','input',function(e){ smkState.q=e.target.value; renderSmakluman(false); });
   on('smkDepot','change',function(e){ smkCfg.depot=e.target.value; renderSmakluman(); });
-  on('smkPenjara','change',function(e){ smkCfg.penjara=e.target.value; });
+  on('smkPenjara','change',function(e){ smkCfg.penjara=e.target.value; renderSmakluman(); });
   on('smkJld','change',function(e){ smkCfg.jld=e.target.value; });
   on('smkNo','input',function(e){ const v=parseInt(e.target.value,10); if(v) smkCfg.no=v; });
   on('smkTickAll','click',function(){ smkState.set=new Set(smkState.ids); renderSmakluman(false); });
@@ -4370,7 +4374,7 @@ function initSuratgambar(){
   on('sgmAllDates','click',function(){ sgmState.date=''; const b=document.getElementById('sgmDate'); if(b)b.value=''; renderSuratgambar(); });
   on('sgmQ','input',function(e){ sgmState.q=e.target.value; renderSuratgambar(); });
   on('sgmDepot','change',function(e){ sgmCfg.depot=e.target.value; renderSuratgambar(); });
-  on('sgmPenjara','change',function(e){ sgmCfg.penjara=e.target.value; });
+  on('sgmPenjara','change',function(e){ sgmCfg.penjara=e.target.value; renderSuratgambar(); });
   on('sgmJld','change',function(e){ sgmCfg.jld=e.target.value; });
   on('sgmNo','input',function(e){ const v=parseInt(e.target.value,10); if(v) sgmCfg.no=v; });
   on('sgmTickAll','click',function(){ sgmState.set=new Set(sgmState.ids); renderSuratgambar(); });
