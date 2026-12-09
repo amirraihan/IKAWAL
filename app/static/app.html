@@ -919,9 +919,8 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
             <span class="count-note" id="smkCount"></span>
           </div>
           <div class="toolbar">
-            <button class="btn btn-ghost btn-sm" id="smkTickAll">Pilih Semua</button>
-            <button class="btn btn-ghost btn-sm" id="smkTickNone">Kosongkan</button>
-            <button class="btn btn-gold" id="smkPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak Semua Yang Dipilih</button>
+            <span class="count-note" style="flex:1">Senarai tahanan dari pilihan <b>Cetak Reman 35</b> pada tarikh tersebut (auto).</span>
+            <button class="btn btn-gold" id="smkPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak Surat Kemasukan + Lampiran A</button>
           </div>
           <div class="bulk-list" id="smkList"></div>
         </div>
@@ -1743,7 +1742,7 @@ function renderBulk(resetTicks){
       +'<div class="bi-meta">'+esc(r.noReman||'-')+' &bull; '+esc(r.warganegara||'-')+' &bull; '+esc(jantinaEN(r.jantina))+' &bull; Masuk '+esc(displayDate(r.tarikhMasuk))+' &bull; '+esc(r.depot||'-')+'</div></div>'
       +'<button class="btn btn-ghost btn-sm" type="button" data-printone="'+r._id+'">Cetak</button></label>').join('')
     : '<div class="empty-state"><div class="big">Tiada tahanan untuk tarikh ini</div>Pilih tarikh lain atau tekan "Tunjuk Semua Tarikh".</div>';
-  list.querySelectorAll('input[data-id]').forEach(cb=>cb.addEventListener('change',()=>{ const id=+cb.dataset.id; if(cb.checked)bulkState.set.add(id); else bulkState.set.delete(id); }));
+  list.querySelectorAll('input[data-id]').forEach(cb=>cb.addEventListener('change',()=>{ const id=+cb.dataset.id; if(cb.checked)bulkState.set.add(id); else bulkState.set.delete(id); if(typeof refreshSuratFromReman==='function') refreshSuratFromReman(); }));
   list.querySelectorAll('[data-printone]').forEach(b=>b.addEventListener('click',ev=>{ ev.preventDefault(); printOne(roleScopedData().find(x=>x._id==b.dataset.printone)); }));
 }
 function printBulkSelected(){ const recs=bulkState.ids.filter(id=>bulkState.set.has(id)).map(id=>roleScopedData().find(r=>r._id===id)).filter(Boolean); if(!recs.length){ toast('Sila pilih sekurang-kurangnya seorang tahanan.','error'); return; } r35DoPrint(recs); }
@@ -1753,8 +1752,8 @@ function initReman35(){
   on('bulkDate','change',e=>{ bulkState.date=e.target.value; renderBulk(); if(typeof renderSmakluman==='function') renderSmakluman(); if(typeof renderSuratgambar==='function') renderSuratgambar(); });
   on('bulkAllDates','click',()=>{ bulkState.date=''; const b=document.getElementById('bulkDate'); if(b)b.value=''; renderBulk(); if(typeof renderSmakluman==='function') renderSmakluman(); if(typeof renderSuratgambar==='function') renderSuratgambar(); });
   on('bulkQ','input',e=>{ bulkState.q=e.target.value; renderBulk(false); });
-  on('bulkTickAll','click',()=>{ bulkState.set=new Set(bulkState.ids); renderBulk(false); });
-  on('bulkTickNone','click',()=>{ bulkState.set=new Set(); renderBulk(false); });
+  on('bulkTickAll','click',()=>{ bulkState.set=new Set(bulkState.ids); renderBulk(false); if(typeof refreshSuratFromReman==='function') refreshSuratFromReman(); });
+  on('bulkTickNone','click',()=>{ bulkState.set=new Set(); renderBulk(false); if(typeof refreshSuratFromReman==='function') refreshSuratFromReman(); });
   on('bulkPrint','click',printBulkSelected);
   on('btnSaveSettings','click',()=>{ SETTINGS.ref=normText(document.getElementById('setRef').value)||DEFAULT_SETTINGS.ref; SETTINGS.nama=normText(document.getElementById('setName').value)||DEFAULT_SETTINGS.nama; SETTINGS.jawatan=normText(document.getElementById('setJawatan').value)||DEFAULT_SETTINGS.jawatan; saveSettings(); toast('Tetapan berjaya disimpan','ok'); });
   document.querySelectorAll('#cetakTabs [data-cetak]').forEach(b=>b.addEventListener('click',()=>cetakTab(b.dataset.cetak)));
@@ -4225,8 +4224,9 @@ const sgmState={date:'',q:'',set:new Set(),ids:[]};
 const smkCfg={depot:'',penjara:'Kompleks Penjara Wanita Kota Kinabalu',ref:'IM.101/S-E/W704/1-2/1 Jld.2(69)'};
 const sgmCfg={ref:'IM.101/S-E/W704/1-2/1 Jld.2(70)'};
 
-function suratItemHtml(r, checked){
-  return '<label class="bulk-item"><input type="checkbox" data-id="'+r._id+'" '+(checked?'checked':'')+'>'
+function suratItemHtml(r, checked, withCheck){
+  const box = withCheck? '<input type="checkbox" data-id="'+r._id+'" '+(checked?'checked':'')+'>' : '';
+  return '<label class="bulk-item">'+box
     +'<div class="bi-main"><div class="bi-nm">'+esc(r.nama||'(TIADA NAMA)')+'</div>'
     +'<div class="bi-meta">'+esc(r.noReman||'-')+' &bull; '+esc(r.warganegara||'-')+' &bull; '+esc(jantinaEN(r.jantina))+' &bull; Masuk '+esc(displayDate(r.tarikhMasuk))+' &bull; '+esc(r.depot||'-')+'</div></div>'
     +'<button class="btn btn-ghost btn-sm" type="button" data-printone="'+r._id+'">Cetak</button></label>';
@@ -4243,31 +4243,36 @@ function suratFilterRows(state, cfg){
 }
 function suratDate(){ return bulkState.date || todayISO(); }
 function bumpRef(ref){ return String(ref||'').replace(/\((\d+)\)/, function(m,d){ return '('+String(parseInt(d,10)+1).padStart(d.length,'0')+')'; }); }
-function suratRowsFor(depot, penjara, q){
-  let rows=filterByTarikhMasuk(roleScopedData(), bulkState.date);
-  if(depot) rows=rows.filter(function(r){ return normText(r.depot)===depot; });
-  const j = PENJARA_JANTINA[penjara];
-  if(j) rows=rows.filter(function(r){ return normJantina(r.jantina)===j; });
-  const nq=normText(q); if(nq) rows=rows.filter(function(r){ return normText(r.nama).indexOf(nq)!==-1||normText(r.noReman).indexOf(nq)!==-1; });
-  return rows.slice().sort(function(a,b){ return String(a.nama).localeCompare(String(b.nama)); });
+function refreshSuratFromReman(){ if(typeof renderSmakluman==='function') renderSmakluman(); if(typeof renderSuratgambar==='function') renderSuratgambar(); }
+function remanSelectedRecs(){
+  const byId={}; roleScopedData().forEach(function(r){ byId[r._id]=r; });
+  return bulkState.ids.filter(function(id){ return bulkState.set.has(id); }).map(function(id){ return byId[id]; }).filter(Boolean);
 }
-function renderSmakluman(resetTicks){
+function sortByName(rows){ return rows.slice().sort(function(a,b){ return String(a.nama).localeCompare(String(b.nama)); }); }
+function suratRowsKemasukan(){
+  let rows=remanSelectedRecs();
+  if(smkCfg.depot) rows=rows.filter(function(r){ return normText(r.depot)===smkCfg.depot; });
+  const j=PENJARA_JANTINA[smkCfg.penjara]; if(j) rows=rows.filter(function(r){ return normJantina(r.jantina)===j; });
+  return sortByName(rows);
+}
+function suratRowsGambar(){ return sortByName(remanSelectedRecs()); }
+function suratDate(){ return bulkState.date || todayISO(); }
+function bumpRef(ref){ return String(ref||'').replace(/\((\d+)\)/, function(m,d){ return '('+String(parseInt(d,10)+1).padStart(d.length,'0')+')'; }); }
+function renderSmakluman(){
   const list=document.getElementById('smkList'); if(!list) return;
-  const rows=suratRowsFor(smkCfg.depot, smkCfg.penjara, ''); smkState.ids=rows.map(function(r){return r._id;});
-  if(resetTicks!==false){ smkState.set=new Set(smkState.ids); } else { const valid=new Set(smkState.ids); smkState.set=new Set(Array.from(smkState.set).filter(function(id){return valid.has(id);})); }
+  const rows=suratRowsKemasukan(); smkState.ids=rows.map(function(r){return r._id;});
   document.getElementById('smkCount').textContent=rows.length.toLocaleString('en-MY')+' tahanan'+(suratDate()?' ('+dmy(suratDate())+')':'');
-  list.innerHTML = rows.length? rows.map(function(r){ return suratItemHtml(r, smkState.set.has(r._id)); }).join('') : '<div class="empty-state"><div class="big">Tiada tahanan untuk penapis ini</div>Ubah Depot/Penjara atau tarikh di Cetak Reman 35.</div>';
-  list.querySelectorAll('input[data-id]').forEach(function(cb){ cb.addEventListener('change',function(){ const id=+cb.dataset.id; if(cb.checked)smkState.set.add(id); else smkState.set.delete(id); }); });
-  list.querySelectorAll('[data-printone]').forEach(function(b){ b.addEventListener('click',function(ev){ ev.preventDefault(); const rec=roleScopedData().filter(function(x){return x._id==b.dataset.printone;})[0]; if(rec) suratPrintCommon('makluman', smkCfg, smkCfg.depot, smkCfg.penjara, [rec], [rec]); }); });
+  list.innerHTML = rows.length? rows.map(function(r){ return suratItemHtml(r, false, false); }).join('') : '<div class="empty-state"><div class="big">Tiada tahanan</div>Pilih tahanan dalam <b>Cetak Reman 35</b> pada tarikh tersebut.</div>';
+  list.querySelectorAll('[data-printone]').forEach(function(b){ b.addEventListener('click',function(ev){ ev.preventDefault(); const rec=rows.filter(function(x){return x._id==b.dataset.printone;})[0]; if(rec) suratPrintCommon('makluman', smkCfg, smkCfg.depot, smkCfg.penjara, [rec], [rec]); }); });
 }
 function renderSuratgambar(){
   const list=document.getElementById('sgmList'); if(!list) return;
-  const rows=suratRowsFor(smkCfg.depot, smkCfg.penjara, sgmState.q); sgmState.ids=rows.map(function(r){return r._id;});
+  const rows=suratRowsGambar(); sgmState.ids=rows.map(function(r){return r._id;});
   const valid=new Set(sgmState.ids); sgmState.set=new Set(Array.from(sgmState.set).filter(function(id){return valid.has(id);}));
   document.getElementById('sgmCount').textContent=rows.length.toLocaleString('en-MY')+' tahanan'+(suratDate()?' ('+dmy(suratDate())+')':'')+' \u00b7 dipilih: '+sgmState.set.size;
-  list.innerHTML = rows.length? rows.map(function(r){ return suratItemHtml(r, sgmState.set.has(r._id)); }).join('') : '<div class="empty-state"><div class="big">Tiada tahanan untuk penapis ini</div>Ikut tetapan Surat Kemasukan / tarikh Cetak Reman 35.</div>';
+  list.innerHTML = rows.length? rows.map(function(r){ return suratItemHtml(r, sgmState.set.has(r._id), true); }).join('') : '<div class="empty-state"><div class="big">Tiada tahanan</div>Pilih tahanan dalam <b>Cetak Reman 35</b> pada tarikh tersebut.</div>';
   list.querySelectorAll('input[data-id]').forEach(function(cb){ cb.addEventListener('change',function(){ const id=+cb.dataset.id; if(cb.checked)sgmState.set.add(id); else sgmState.set.delete(id); document.getElementById('sgmCount').textContent=rows.length.toLocaleString('en-MY')+' tahanan \u00b7 dipilih: '+sgmState.set.size; }); });
-  list.querySelectorAll('[data-printone]').forEach(function(b){ b.addEventListener('click',function(ev){ ev.preventDefault(); const rec=roleScopedData().filter(function(x){return x._id==b.dataset.printone;})[0]; if(rec) suratPrintCommon('gambar', sgmCfg, smkCfg.depot, smkCfg.penjara, [rec], rows); }); });
+  list.querySelectorAll('[data-printone]').forEach(function(b){ b.addEventListener('click',function(ev){ ev.preventDefault(); const rec=rows.filter(function(x){return x._id==b.dataset.printone;})[0]; if(rec) suratPrintCommon('gambar', sgmCfg, smkCfg.depot, smkCfg.penjara, [rec], rows); }); });
 }
 function suratLetterPage(cfg){
   let para2;
@@ -4316,7 +4321,7 @@ function suratGroupByDepot(recs, depotFilter){
 }
 function suratPrintCommon(kind, refCfg, depot, penjara, selectedRecs, allRows){
   if(!(typeof can!=='undefined' && can('reman35'))){ toast('Akses tidak dibenarkan untuk peranan anda.','error'); return; }
-  if(!selectedRecs.length){ toast('Sila pilih sekurang-kurangnya seorang tahanan.','error'); return; }
+  if(!selectedRecs.length){ toast('Tiada tahanan untuk dicetak. Pilih tahanan dalam Cetak Reman 35.','error'); return; }
   const dateIso = suratDate();
   const groups = suratGroupByDepot(selectedRecs, depot);
   let ref = trimText(refCfg.ref) || 'IM.101/S-E/W704/1-2/1 Jld.2(1)';
@@ -4340,13 +4345,13 @@ function suratPrintCommon(kind, refCfg, depot, penjara, selectedRecs, allRows){
   const inp=document.getElementById(kind==='makluman'?'smkRef':'sgmRef'); if(inp) inp.value=ref;
 }
 function printSmakluman(){
-  const recs=smkState.ids.filter(function(id){return smkState.set.has(id);}).map(function(id){return roleScopedData().filter(function(r){return r._id===id;})[0];}).filter(Boolean);
+  const recs=suratRowsKemasukan();
   suratPrintCommon('makluman', smkCfg, smkCfg.depot, smkCfg.penjara, recs, recs);
 }
 function printSuratgambar(){
-  const recs=sgmState.ids.filter(function(id){return sgmState.set.has(id);}).map(function(id){return roleScopedData().filter(function(r){return r._id===id;})[0];}).filter(Boolean);
-  const allRows=suratRowsFor(smkCfg.depot, smkCfg.penjara, sgmState.q);
-  suratPrintCommon('gambar', sgmCfg, smkCfg.depot, smkCfg.penjara, recs, allRows);
+  const byId={}; suratRowsGambar().forEach(function(r){ byId[r._id]=r; });
+  const recs=sgmState.ids.filter(function(id){return sgmState.set.has(id);}).map(function(id){return byId[id];}).filter(Boolean);
+  suratPrintCommon('gambar', sgmCfg, smkCfg.depot, smkCfg.penjara, recs, suratRowsGambar());
 }
 let cetakTabCurrent='reman35';
 function cetakTab(which){
@@ -4363,8 +4368,6 @@ function initSmakluman(){
   on('smkDepot','change',function(e){ smkCfg.depot=e.target.value; renderSmakluman(); if(document.getElementById('sgmList')) renderSuratgambar(); });
   on('smkPenjara','change',function(e){ smkCfg.penjara=e.target.value; renderSmakluman(); if(document.getElementById('sgmList')) renderSuratgambar(); });
   on('smkRef','input',function(e){ smkCfg.ref=e.target.value; });
-  on('smkTickAll','click',function(){ smkState.set=new Set(smkState.ids); renderSmakluman(false); });
-  on('smkTickNone','click',function(){ smkState.set=new Set(); renderSmakluman(false); });
   on('smkPrint','click',printSmakluman);
 }
 function initSuratgambar(){
