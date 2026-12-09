@@ -4241,18 +4241,6 @@ function suratItemHtml(r, checked, withCheck){
     +'<div class="bi-main"><div class="bi-nm">'+esc(r.nama||'(TIADA NAMA)')+'</div>'
     +'<div class="bi-meta">'+esc(r.noReman||'-')+' &bull; '+esc(r.warganegara||'-')+' &bull; '+esc(jantinaEN(r.jantina))+' &bull; Masuk '+esc(displayDate(r.tarikhMasuk))+' &bull; '+esc(r.depot||'-')+'</div></div></label>';
 }
-const PENJARA_JANTINA = { 'Kompleks Penjara Wanita Kota Kinabalu':'PEREMPUAN', 'Penjara Pusat Kota Kinabalu':'LELAKI' };
-function normJantina(v){ const j=normText(v); if(j==='LELAKI'||j==='MALE') return 'LELAKI'; if(j==='PEREMPUAN'||j==='FEMALE') return 'PEREMPUAN'; return j; }
-function suratFilterRows(state, cfg){
-  let rows=filterByTarikhMasuk(roleScopedData(), state.date);
-  if(cfg.depot) rows=rows.filter(function(r){ return normText(r.depot)===cfg.depot; });
-  const j = PENJARA_JANTINA[cfg.penjara];
-  if(j) rows=rows.filter(function(r){ return normJantina(r.jantina)===j; });
-  const q=normText(state.q); if(q) rows=rows.filter(function(r){ return normText(r.nama).indexOf(q)!==-1||normText(r.noReman).indexOf(q)!==-1; });
-  return rows.slice().sort(function(a,b){ return String(a.nama).localeCompare(String(b.nama)); });
-}
-function suratDate(){ return bulkState.date || todayISO(); }
-function bumpRef(ref){ return String(ref||'').replace(/\((\d+)\)/, function(m,d){ return '('+String(parseInt(d,10)+1).padStart(d.length,'0')+')'; }); }
 let photoSelected = new Set();
 let photoInit = false;
 function refreshSuratFromReman(){ photoInit=false; renderSmakluman(); renderSuratgambar(true); }
@@ -4261,7 +4249,8 @@ function selectedTahananRecs(){
   return bulkState.ids.filter(function(id){ return bulkState.set.has(id); }).map(function(id){ return byId[id]; }).filter(Boolean);
 }
 function sortByName(rows){ return rows.slice().sort(function(a,b){ return String(a.nama).localeCompare(String(b.nama)); }); }
-function suratDate(){ return bulkState.date || todayISO(); }
+function tarikhMasukISO(){ return bulkState.date || todayISO(); }
+function tarikhCetakISO(){ return todayISO(); }
 function penjaraPhrase(v){
   if(v==='Penjara Pusat Kota Kinabalu') return 'Penjara Pusat Kota Kinabalu';
   if(v==='Kedua-duanya') return 'Penjara Pusat Kota Kinabalu dan Kompleks Penjara Wanita Kota Kinabalu';
@@ -4279,7 +4268,7 @@ function renderSmakluman(){
   const sel=selectedTahananRecs();
   const btn=document.getElementById('smkPrint');
   if(!sel.length){ info.innerHTML='Tiada tahanan. Sila pilih tahanan di tab <b>Reman 35</b> dulu.'; if(btn)btn.disabled=true; return; }
-  info.innerHTML='<b>'+sel.length.toLocaleString('en-MY')+'</b> tahanan akan dicetak &middot; Tarikh: <b>'+dmy(suratDate())+'</b>';
+  info.innerHTML='<b>'+sel.length.toLocaleString('en-MY')+'</b> tahanan akan dicetak &middot; Tarikh Masuk: <b>'+dmy(tarikhMasukISO())+'</b>';
   if(btn) btn.disabled=false;
 }
 function renderSuratgambar(reset){
@@ -4290,9 +4279,9 @@ function renderSuratgambar(reset){
   const ids=rows.map(function(r){return r._id;}); sgmState.ids=ids;
   if(reset!==false || !photoInit){ photoSelected=new Set(ids); photoInit=true; } else { const valid=new Set(ids); photoSelected=new Set(Array.from(photoSelected).filter(function(id){return valid.has(id);})); }
   const btn=document.getElementById('sgmPrint'); if(btn) btn.disabled=!rows.length;
-  if(info){ info.innerHTML = rows.length? ('<b>'+rows.length.toLocaleString('en-MY')+'</b> tahanan akan dicetak &middot; dipilih untuk gambar: <b>'+photoSelected.size+'</b> &middot; Tarikh: <b>'+dmy(suratDate())+'</b>') : 'Tiada tahanan. Sila pilih tahanan di tab <b>Reman 35</b> dulu.'; }
+  if(info){ info.innerHTML = rows.length? ('<b>'+rows.length.toLocaleString('en-MY')+'</b> tahanan akan dicetak &middot; dipilih untuk gambar: <b>'+photoSelected.size+'</b> &middot; Tarikh Masuk: <b>'+dmy(tarikhMasukISO())+'</b>') : 'Tiada tahanan. Sila pilih tahanan di tab <b>Reman 35</b> dulu.'; }
   list.innerHTML = rows.length? rows.map(function(r){ return suratItemHtml(r, photoSelected.has(r._id), true); }).join('') : '<div class="empty-state"><div class="big">Tiada tahanan</div>Pilih tarikh &amp; tahanan pada <b>Cetak Reman 35</b>.</div>';
-  list.querySelectorAll('input[data-id]').forEach(function(cb){ cb.addEventListener('change',function(){ const id=+cb.dataset.id; if(cb.checked)photoSelected.add(id); else photoSelected.delete(id); if(info) info.innerHTML='<b>'+rows.length.toLocaleString('en-MY')+'</b> tahanan akan dicetak &middot; dipilih untuk gambar: <b>'+photoSelected.size+'</b> &middot; Tarikh: <b>'+dmy(suratDate())+'</b>'; }); });
+  list.querySelectorAll('input[data-id]').forEach(function(cb){ cb.addEventListener('change',function(){ const id=+cb.dataset.id; if(cb.checked)photoSelected.add(id); else photoSelected.delete(id); if(info) info.innerHTML='<b>'+rows.length.toLocaleString('en-MY')+'</b> tahanan akan dicetak &middot; dipilih untuk gambar: <b>'+photoSelected.size+'</b> &middot; Tarikh Masuk: <b>'+dmy(tarikhMasukISO())+'</b>'; }); });
 }
 function suratLetterPage(cfg){
   let para2;
@@ -4335,15 +4324,16 @@ function suratRefBuild(jld,no){ return 'JIM(S)SBH / KKA / 700-3/2/4 '+jld+' ('+S
 function suratPrintCommon(kind, refCfg, depot, penjara, selectedRecs){
   if(!(typeof can!=='undefined' && can('reman35'))){ toast('Akses tidak dibenarkan untuk peranan anda.','error'); return; }
   if(!selectedRecs.length){ toast('Tiada tahanan untuk dicetak. Sila pilih tahanan di Cetak Reman 35.','error'); return; }
-  const dateIso = suratDate();
+  const tarikhCetak = tarikhCetakISO();
+  const tarikhMasuk = tarikhMasukISO();
   const ref = suratRefBuild(refCfg.jld, refCfg.no);
   let totalN = selectedRecs.length;
   if(kind==='gambar'){ const all=selectedTahananRecs().length; if(all) totalN=all; }
   const lcfg={ kind:kind, tajuk:(kind==='makluman'?'MAKLUMAN KEMASUKAN BANDUAN DAGANG':'PERMOHONAN SALINAN GAMBAR BAGI TUJUAN SIASATAN'),
-    addrKey:(depot||'KOTA KINABALU'), ref:ref, dateIso:dateIso, totalN:totalN, selectedN:selectedRecs.length, penjara:penjaraPhrase(penjara),
-    tarikhTeks:(dmyDot(dateIso)+' ('+hariMY(dateIso)+')') };
+    addrKey:(depot||'KOTA KINABALU'), ref:ref, dateIso:tarikhCetak, totalN:totalN, selectedN:selectedRecs.length, penjara:penjaraPhrase(penjara),
+    tarikhTeks:(dmyDot(tarikhMasuk)+' ('+hariMY(tarikhMasuk)+')') };
   const area=document.getElementById('printArea');
-  area.innerHTML=suratLetterPage(lcfg)+suratLampiranPage(selectedRecs, ref, dateIso);
+  area.innerHTML=suratLetterPage(lcfg)+suratLampiranPage(selectedRecs, ref, tarikhCetak);
   const cleanup=function(){ window.removeEventListener('afterprint',cleanup); area.innerHTML=''; };
   window.addEventListener('afterprint',cleanup);
   waitImages(area, function(){ setTimeout(function(){ window.print(); setTimeout(cleanup, 1500); }, 60); });
