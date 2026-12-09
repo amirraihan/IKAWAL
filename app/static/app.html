@@ -604,6 +604,14 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg>
       Cetak Reman 35
     </div>
+    <div class="navitem" data-view="smakluman">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+      Surat Makluman Kemasukan Tahanan ke Depot
+    </div>
+    <div class="navitem" data-view="suratgambar">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+      Surat Memohon Gambar Tahanan
+    </div>
     <div class="navitem" data-view="surat">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
       Cetak Surat Pengesahan
@@ -990,6 +998,56 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
           <div id="suratBody"></div>
         </div>
       </section>
+      <!-- SURAT MAKLUMAN KEMASUKAN TAHANAN KE DEPOT -->
+      <section class="view" id="view-smakluman">
+        <div class="page-head"><div><h1>Surat Makluman Kemasukan Tahanan ke Depot</h1><p>1 surat depan + Lampiran A senarai tahanan (format PTU)</p></div></div>
+        <div class="card">
+          <h3>Pilih Tahanan &amp; Tetapan Surat</h3>
+          <div class="muted" style="margin-top:4px">Pilih tarikh/depot/penjara &amp; no rujukan. Tanda kotak, kemudian cetak.</div>
+          <div class="toolbar" style="margin-top:14px;flex-wrap:wrap;align-items:flex-end">
+            <label class="fld" style="max-width:170px">Tarikh Masuk<input type="date" class="sel" id="smkDate"></label>
+            <button class="btn btn-ghost btn-sm" id="smkAllDates">Tunjuk Semua Tarikh</button>
+            <label class="fld" style="max-width:180px">Depot<select class="sel" id="smkDepot"><option value="">Semua Depot</option><option value="PAPAR">Depot Papar</option><option value="KOTA KINABALU">Depot Kota Kinabalu</option></select></label>
+            <label class="fld" style="max-width:250px">Penjara<select class="sel" id="smkPenjara"><option>Kompleks Penjara Wanita Kota Kinabalu</option><option>Penjara Pusat Kota Kinabalu</option></select></label>
+            <label class="fld" style="max-width:110px">Ruj. (JLD)<select class="sel" id="smkJld"><option>JLD 1</option><option selected>JLD 2</option><option>JLD 3</option></select></label>
+            <label class="fld" style="max-width:100px">No. (XX)<input type="number" min="1" class="sel" id="smkNo" value="69"></label>
+            <div class="searchbox" style="max-width:220px"><input type="text" id="smkQ" placeholder="Cari nama..."></div>
+            <span class="count-note" id="smkCount"></span>
+          </div>
+          <div class="toolbar">
+            <button class="btn btn-ghost btn-sm" id="smkTickAll">Pilih Semua</button>
+            <button class="btn btn-ghost btn-sm" id="smkTickNone">Kosongkan</button>
+            <button class="btn btn-gold" id="smkPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak Semua Yang Dipilih</button>
+          </div>
+          <div class="bulk-list" id="smkList"></div>
+        </div>
+      </section>
+
+      <!-- SURAT MEMOHON GAMBAR TAHANAN -->
+      <section class="view" id="view-suratgambar">
+        <div class="page-head"><div><h1>Surat Memohon Gambar Tahanan</h1><p>1 surat depan + Lampiran A (hanya tahanan yang dipilih)</p></div></div>
+        <div class="card">
+          <h3>Pilih Tahanan &amp; Tetapan Surat</h3>
+          <div class="muted" style="margin-top:4px">Tanda tahanan yang ingin dimohon gambar (TIADA auto-tick). Kemudian cetak.</div>
+          <div class="toolbar" style="margin-top:14px;flex-wrap:wrap;align-items:flex-end">
+            <label class="fld" style="max-width:170px">Tarikh Masuk<input type="date" class="sel" id="sgmDate"></label>
+            <button class="btn btn-ghost btn-sm" id="sgmAllDates">Tunjuk Semua Tarikh</button>
+            <label class="fld" style="max-width:180px">Depot<select class="sel" id="sgmDepot"><option value="">Semua Depot</option><option value="PAPAR">Depot Papar</option><option value="KOTA KINABALU">Depot Kota Kinabalu</option></select></label>
+            <label class="fld" style="max-width:250px">Penjara<select class="sel" id="sgmPenjara"><option>Kompleks Penjara Wanita Kota Kinabalu</option><option>Penjara Pusat Kota Kinabalu</option></select></label>
+            <label class="fld" style="max-width:110px">Ruj. (JLD)<select class="sel" id="sgmJld"><option>JLD 1</option><option selected>JLD 2</option><option>JLD 3</option></select></label>
+            <label class="fld" style="max-width:100px">No. (XX)<input type="number" min="1" class="sel" id="sgmNo" value="69"></label>
+            <div class="searchbox" style="max-width:220px"><input type="text" id="sgmQ" placeholder="Cari nama..."></div>
+            <span class="count-note" id="sgmCount"></span>
+          </div>
+          <div class="toolbar">
+            <span class="count-note">Pilih Tahanan:</span>
+            <button class="btn btn-ghost btn-sm" id="sgmTickAll">Pilih Semua</button>
+            <button class="btn btn-ghost btn-sm" id="sgmTickNone">Kosongkan</button>
+            <button class="btn btn-gold" id="sgmPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak Semua Yang Dipilih</button>
+          </div>
+          <div class="bulk-list" id="sgmList"></div>
+        </div>
+      </section>
   </main>
 </div>
 </div>
@@ -1297,7 +1355,7 @@ const RBAC={
   PEGAWAI: {dashboard:1,senarai:1,senaraiAdd:0,senaraiEdit:1,senaraiDelete:0,upload:0,laporan:1,reman:1,reman35:0,ptu:1,pengguna:0,audit:0,surat:1}
 };
 const RBAC_LABELS={dashboard:'Dashboard',senarai:'Senarai Tahanan',senaraiAdd:'Tambah Tahanan',senaraiEdit:'Kemaskini Tahanan',senaraiDelete:'Padam Tahanan',upload:'Upload Excel',laporan:'Laporan PDF',reman:'Analitik Reman',reman35:'Cetak Reman 35',ptu:'Perintah Tahan Usir',pengguna:'Pengguna (RBAC)',audit:'Audit (Log Sistem)',surat:'Cetak Surat Pengesahan'};
-const ROUTE_PERM={dashboard:'dashboard',senarai:'senarai',laporan:'laporan',reman:'reman',cetak:'reman35',ptu:'ptu',pengguna:'pengguna',audit:'audit',surat:'surat'};
+const ROUTE_PERM={dashboard:'dashboard',senarai:'senarai',laporan:'laporan',reman:'reman',cetak:'reman35',ptu:'ptu',pengguna:'pengguna',audit:'audit',surat:'surat',smakluman:'reman35',suratgambar:'reman35'};
 let USERS=[];
 let loginBusy=false;
 
@@ -1413,6 +1471,8 @@ function goView(v){
   if(v==='pengguna') renderUsers();
   if(v==='audit') renderAudit(true);
   if(v==='surat') renderSurat();
+  if(v==='smakluman') renderSmakluman();
+  if(v==='suratgambar') renderSuratgambar();
 }
 
 /* =======================================================================
@@ -4134,6 +4194,189 @@ function renderSurat(){
   if(pv) pv.addEventListener('click', function(){ toast('Templat surat '+t+' belum disediakan.','info'); });
   if(pr) pr.addEventListener('click', function(){ toast('Templat surat '+t+' belum disediakan.','info'); });
 }
+/* =======================================================================
+   SURAT MAKLUMAN KEMASUKAN + SURAT MEMOHON GAMBAR (format PTU)
+   ======================================================================= */
+const MS_SATUAN=['','satu','dua','tiga','empat','lima','enam','tujuh','lapan','sembilan'];
+const MS_BELASAN=['sepuluh','sebelas','dua belas','tiga belas','empat belas','lima belas','enam belas','tujuh belas','lapan belas','sembilan belas'];
+const MS_PULUHAN=['','','dua puluh','tiga puluh','empat puluh','lima puluh','enam puluh','tujuh puluh','lapan puluh','sembilan puluh'];
+const MS_RATUS=['','seratus','dua ratus','tiga ratus','empat ratus','lima ratus','enam ratus','tujuh ratus','lapan ratus','sembilan ratus'];
+const HIJRI_MONTHS=['Muharram','Safar','Rabiulawal','Rabiulakhir','Jamadilawal','Jamadilakhir','Rejab','Syaaban','Ramadan','Syawal','Zulkaedah','Zulhijjah'];
+const HARI_MY=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+function msNum(n){
+  n=parseInt(n,10)||0; if(n<=0) return 'sifar';
+  if(n<10) return MS_SATUAN[n];
+  if(n<20) return MS_BELASAN[n-10];
+  if(n<100){ const p=Math.floor(n/10), s=n%10; return MS_PULUHAN[p]+(s?' '+MS_SATUAN[s]:''); }
+  if(n<1000){ const r=Math.floor(n/100), rem=n%100; return MS_RATUS[r]+(rem?' '+msNum(rem):''); }
+  const t=Math.floor(n/1000), rem=n%1000; return (t===1?'seribu':msNum(t)+' ribu')+(rem?' '+msNum(rem):'');
+}
+function bilangan(n){ n=parseInt(n,10)||0; return msNum(n)+' ('+String(n).padStart(2,'0')+')'; }
+function isoParts(iso){ const m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m? {y:+m[1],m:+m[2],d:+m[3]} : null; }
+function dmyDot(iso){ const p=isoParts(iso); return p? (String(p.d).padStart(2,'0')+'.'+String(p.m).padStart(2,'0')+'.'+p.y) : String(iso||''); }
+function hariMY(iso){ const p=isoParts(iso); if(!p) return ''; const d=new Date(p.y,p.m-1,p.d); return HARI_MY[d.getDay()]; }
+function bulanMY(iso){ const p=isoParts(iso); return p? (String(p.d).padStart(2,'0')+' '+MONTHS[p.m-1]+' '+p.y) : String(iso||''); }
+function hijriMY(iso){
+  const p=isoParts(iso); if(!p) return '';
+  try{
+    const d=new Date(p.y,p.m-1,p.d);
+    const fmt=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric',timeZone:'Asia/Kuala_Lumpur'});
+    const parts=fmt.formatToParts(d); const g=function(k){ const x=parts.filter(function(z){return z.type===k;})[0]; return x? x.value : ''; };
+    const day=parseInt(g('day'),10), mo=parseInt(g('month'),10), yr=parseInt(String(g('year')).replace(/[^0-9]/g,''),10);
+    if(!day||!mo||!yr) return '';
+    return String(day).padStart(2,'0')+' '+HIJRI_MONTHS[(mo-1+12)%12]+' '+yr+'H';
+  }catch(e){ return ''; }
+}
+function tarikhSurat(iso){ const hj=hijriMY(iso); const ms=bulanMY(iso); return hj? (ms+' / '+hj) : ms; }
+
+const SURAT_ADDR={
+  'PAPAR':['Komandan','Depot Imigresen Papar,','Batu 30, Lebuh Raya Papar-Beaufort,','89608 Papar, Sabah'],
+  'KOTA KINABALU':['Komandan','Depot Imigresen Kota Kinabalu']
+};
+function suratAddrHtml(key){ const lines=SURAT_ADDR[key]||SURAT_ADDR['KOTA KINABALU']; return lines.map(function(l,i){ return (i===lines.length-1)? '<span class="b">'+esc(l)+'</span>' : esc(l); }).join('<br>'); }
+function suratRef(jld,no){ return 'JIM(S)SBH / KKA / 700-3/2/4 '+jld+' ('+String(parseInt(no,10)||0).padStart(2,'0')+')'; }
+
+const smkState={date:'',q:'',set:new Set(),ids:[]};
+const sgmState={date:'',q:'',set:new Set(),ids:[]};
+const smkCfg={depot:'',penjara:'Kompleks Penjara Wanita Kota Kinabalu',jld:'JLD 2',no:69};
+const sgmCfg={depot:'',penjara:'Kompleks Penjara Wanita Kota Kinabalu',jld:'JLD 2',no:69};
+
+function suratItemHtml(r, checked){
+  return '<label class="bulk-item"><input type="checkbox" data-id="'+r._id+'" '+(checked?'checked':'')+'>'
+    +'<div class="bi-main"><div class="bi-nm">'+esc(r.nama||'(TIADA NAMA)')+'</div>'
+    +'<div class="bi-meta">'+esc(r.noReman||'-')+' &bull; '+esc(r.warganegara||'-')+' &bull; '+esc(jantinaEN(r.jantina))+' &bull; Masuk '+esc(displayDate(r.tarikhMasuk))+' &bull; '+esc(r.depot||'-')+'</div></div>'
+    +'<button class="btn btn-ghost btn-sm" type="button" data-printone="'+r._id+'">Cetak</button></label>';
+}
+function suratFilterRows(state, cfg){
+  let rows=filterByTarikhMasuk(roleScopedData(), state.date);
+  if(cfg.depot) rows=rows.filter(function(r){ return normText(r.depot)===cfg.depot; });
+  const q=normText(state.q); if(q) rows=rows.filter(function(r){ return normText(r.nama).indexOf(q)!==-1||normText(r.noReman).indexOf(q)!==-1; });
+  return rows.slice().sort(function(a,b){ return String(a.nama).localeCompare(String(b.nama)); });
+}
+function renderSmakluman(resetTicks){
+  const list=document.getElementById('smkList'); if(!list) return;
+  const rows=suratFilterRows(smkState, smkCfg); smkState.ids=rows.map(function(r){return r._id;});
+  if(resetTicks!==false){ smkState.set=new Set(smkState.ids); } else { const valid=new Set(smkState.ids); smkState.set=new Set(Array.from(smkState.set).filter(function(id){return valid.has(id);})); }
+  document.getElementById('smkCount').textContent=rows.length.toLocaleString('en-MY')+' tahanan'+(smkState.date?' ('+dmy(smkState.date)+')':' (semua tarikh)');
+  list.innerHTML = rows.length? rows.map(function(r){ return suratItemHtml(r, smkState.set.has(r._id)); }).join('') : '<div class="empty-state"><div class="big">Tiada tahanan untuk penapis ini</div>Ubah tarikh/depot atau tekan "Tunjuk Semua Tarikh".</div>';
+  list.querySelectorAll('input[data-id]').forEach(function(cb){ cb.addEventListener('change',function(){ const id=+cb.dataset.id; if(cb.checked)smkState.set.add(id); else smkState.set.delete(id); }); });
+  list.querySelectorAll('[data-printone]').forEach(function(b){ b.addEventListener('click',function(ev){ ev.preventDefault(); const rec=roleScopedData().filter(function(x){return x._id==b.dataset.printone;})[0]; if(rec) suratPrintCommon('makluman', smkCfg, smkState, [rec], [rec]); }); });
+}
+function renderSuratgambar(){
+  const list=document.getElementById('sgmList'); if(!list) return;
+  const rows=suratFilterRows(sgmState, sgmCfg); sgmState.ids=rows.map(function(r){return r._id;});
+  const valid=new Set(sgmState.ids); sgmState.set=new Set(Array.from(sgmState.set).filter(function(id){return valid.has(id);}));
+  document.getElementById('sgmCount').textContent=rows.length.toLocaleString('en-MY')+' tahanan'+(sgmState.date?' ('+dmy(sgmState.date)+')':' (semua tarikh)')+' \u00b7 dipilih: '+sgmState.set.size;
+  list.innerHTML = rows.length? rows.map(function(r){ return suratItemHtml(r, sgmState.set.has(r._id)); }).join('') : '<div class="empty-state"><div class="big">Tiada tahanan untuk penapis ini</div>Ubah tarikh/depot atau tekan "Tunjuk Semua Tarikh".</div>';
+  list.querySelectorAll('input[data-id]').forEach(function(cb){ cb.addEventListener('change',function(){ const id=+cb.dataset.id; if(cb.checked)sgmState.set.add(id); else sgmState.set.delete(id); document.getElementById('sgmCount').textContent=rows.length.toLocaleString('en-MY')+' tahanan \u00b7 dipilih: '+sgmState.set.size; }); });
+  list.querySelectorAll('[data-printone]').forEach(function(b){ b.addEventListener('click',function(ev){ ev.preventDefault(); const rec=roleScopedData().filter(function(x){return x._id==b.dataset.printone;})[0]; if(rec) suratPrintCommon('gambar', sgmCfg, sgmState, [rec], rows); }); });
+}
+
+function suratLetterPage(cfg){
+  let para2;
+  if(cfg.kind==='makluman'){
+    para2='Untuk makluman tuan, Bahagian Penguatkuasa Kota Kinabalu akan melaksanakan pemindahan seramai '+bilangan(cfg.totalN)+' orang banduan dagang dari '+esc(cfg.penjara)+' pada '+esc(cfg.tarikhTeks)+'. Dilampirkan Perintah Tahan untuk tindakan puan selanjutnya seperti di LAMPIRAN A.';
+  } else {
+    para2='Untuk makluman tuan/puan, Bahagian Penguatkuasa Kota Kinabalu akan melaksanakan pemindahan seramai '+bilangan(cfg.totalN)+' orang banduan dagang dari '+esc(cfg.penjara)+' pada '+esc(cfg.tarikhTeks)+'. Sehubungan dengan itu, Unit Iringkawal ingin memohon salinan gambar bagi '+bilangan(cfg.selectedN)+' orang banduan dagang seperti dalam LAMPIRAN A untuk tindakan selanjutnya.';
+  }
+  return '<div class="ptu-letter">'
+    +'<img class="ptu-lh-head" src="'+LH_HEAD+'" alt="">'
+    +'<div class="ptu-lh-body">'
+    +'<div class="ptu-meta"><div><p><span class="lbl">Ruj. Kami</span>: '+esc(cfg.ref)+'</p>'
+      +'<p><span class="lbl">Tarikh</span>: <i>'+esc(tarikhSurat(cfg.dateIso))+'</i></p></div></div>'
+    +'<div class="ptu-addr">'+suratAddrHtml(cfg.addrKey)+'</div>'
+    +'<p>Tuan,</p>'
+    +'<p class="ptu-tajuk">'+esc(cfg.tajuk)+'</p>'
+    +'<p>Dengan segala hormatnya saya diarah merujuk mengenai perkara di atas.</p>'
+    +'<p class="ptu-num" style="margin-top:3mm"><span class="num">2.</span><span class="txt">'+para2+'</span></p>'
+    +'<p class="ptu-num"><span class="num">3.</span><span class="txt">Kerjasama pihak puan dalam perkara ini amatlah dihargai.</span></p>'
+    +'<p style="margin-top:3mm">Sekian, terima kasih.</p>'
+    +'<div class="ptu-slogan" style="margin-top:6mm">&ldquo;MALAYSIA MADANI&rdquo;<br>&ldquo;BERKHIDMAT UNTUK NEGARA&rdquo;<br>&ldquo;INTEGRITI PROFESIONAL MESRA&rdquo;</div>'
+    +'<p style="margin-top:7mm">Saya yang menjalankan amanah,</p>'
+    +'<div class="ptu-sign" style="margin-top:16mm"><p>(NOR AZIZAM BIN JERIN)</p><p>TPPI</p><p>b/p: Ketua Unit Iringkawal</p><p>Bahagian Penguatkuasa</p><p>Jabatan Imigresen Malaysia Negeri Sabah</p></div>'
+    +'</div><img class="ptu-lh-foot" src="'+LH_FOOT+'" alt=""></div>';
+}
+function suratLampiranPage(recs, ref, dateIso){
+  const rows=recs.map(function(r,i){
+    const ju=jantinaCode(r.jantina)+'/'+(normText(r.umur)||'-');
+    const bw=(normText(r.bangsa)||'-')+'/'+(normText(r.warganegara)||'-');
+    return '<tr><td class="c">B'+(i+1)+'</td><td class="c">'+esc(normText(r.nama)||'-')+'</td><td class="c">'+esc(ju)+'</td><td class="c">'+esc(bw)+'</td><td class="c">'+esc(normText(r.noReman)||'-')+'</td></tr>';
+  }).join('');
+  return '<div class="ptu-lampiran"><div class="ptu-lampiran-title">LAMPIRAN A</div>'
+    +'<div class="ptu-meta" style="margin:2mm 0 4mm"><div><p><span class="lbl">Ruj. Kami</span>: '+esc(ref)+'</p><p><span class="lbl">Tarikh</span>: <i>'+esc(tarikhSurat(dateIso))+'</i></p></div></div>'
+    +'<table class="ptu-tbl"><thead><tr><th style="width:8%">BIL.</th><th style="width:34%">NAMA BANDUAN BEBAS</th><th style="width:16%">JANTINA / UMUR</th><th style="width:28%">BANGSA / WARGANEGARA</th><th style="width:14%">NO. REMAN</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    +'<div class="ptu-tamat">SENARAI TAMAT</div></div>';
+}
+function suratGroupByDepot(recs, depotFilter){
+  if(depotFilter) return [{depot:depotFilter, recs:recs}];
+  const keys=['PAPAR','KOTA KINABALU']; const groups=[];
+  keys.forEach(function(k){ const g=recs.filter(function(r){return normText(r.depot)===k;}); if(g.length) groups.push({depot:k, recs:g}); });
+  const other=recs.filter(function(r){ return keys.indexOf(normText(r.depot))===-1; });
+  if(other.length) groups.push({depot:'KOTA KINABALU', recs:other});
+  return groups;
+}
+function suratPrintCommon(kind, cfg, state, selectedRecs, allRows){
+  if(!(typeof can!=='undefined' && can('reman35'))){ toast('Akses tidak dibenarkan untuk peranan anda.','error'); return; }
+  if(!selectedRecs.length){ toast('Sila pilih sekurang-kurangnya seorang tahanan.','error'); return; }
+  const dateIso = state.date || todayISO();
+  const groups = suratGroupByDepot(selectedRecs, cfg.depot);
+  let no = parseInt(cfg.no,10)||1;
+  const pages=[];
+  groups.forEach(function(g){
+    const ref = suratRef(cfg.jld, no);
+    let totalN=g.recs.length;
+    if(kind==='gambar'){ const tot=allRows.filter(function(r){return normText(r.depot)===g.depot;}).length; if(tot) totalN=tot; }
+    const lcfg={ kind:kind, tajuk:(kind==='makluman'?'MAKLUMAN KEMASUKAN BANDUAN DAGANG':'PERMOHONAN SALINAN GAMBAR BAGI TUJUAN SIASATAN'),
+      addrKey:g.depot, ref:ref, dateIso:dateIso, totalN:totalN, selectedN:g.recs.length, penjara:cfg.penjara,
+      tarikhTeks:(dmyDot(dateIso)+' ('+hariMY(dateIso)+')') };
+    pages.push(suratLetterPage(lcfg));
+    pages.push(suratLampiranPage(g.recs, ref, dateIso));
+    no++;
+  });
+  const area=document.getElementById('printArea');
+  area.innerHTML=pages.join('');
+  const cleanup=function(){ window.removeEventListener('afterprint',cleanup); area.innerHTML=''; };
+  window.addEventListener('afterprint',cleanup);
+  waitImages(area, function(){ setTimeout(function(){ window.print(); setTimeout(cleanup, 1500); }, 60); });
+  cfg.no=no;
+  const inp=document.getElementById(kind==='makluman'?'smkNo':'sgmNo'); if(inp) inp.value=no;
+}
+function printSmakluman(){
+  const recs=smkState.ids.filter(function(id){return smkState.set.has(id);}).map(function(id){return roleScopedData().filter(function(r){return r._id===id;})[0];}).filter(Boolean);
+  suratPrintCommon('makluman', smkCfg, smkState, recs, recs);
+}
+function printSuratgambar(){
+  const recs=sgmState.ids.filter(function(id){return sgmState.set.has(id);}).map(function(id){return roleScopedData().filter(function(r){return r._id===id;})[0];}).filter(Boolean);
+  suratPrintCommon('gambar', sgmCfg, sgmState, recs, suratFilterRows(sgmState, sgmCfg));
+}
+function initSmakluman(){
+  const on=function(id,ev,fn){ const e=document.getElementById(id); if(e) e.addEventListener(ev,fn); };
+  const bd=document.getElementById('smkDate'); if(bd){ smkState.date=yesterdayISO(); bd.value=smkState.date; }
+  on('smkDate','change',function(e){ smkState.date=e.target.value; renderSmakluman(); });
+  on('smkAllDates','click',function(){ smkState.date=''; const b=document.getElementById('smkDate'); if(b)b.value=''; renderSmakluman(); });
+  on('smkQ','input',function(e){ smkState.q=e.target.value; renderSmakluman(false); });
+  on('smkDepot','change',function(e){ smkCfg.depot=e.target.value; renderSmakluman(); });
+  on('smkPenjara','change',function(e){ smkCfg.penjara=e.target.value; });
+  on('smkJld','change',function(e){ smkCfg.jld=e.target.value; });
+  on('smkNo','input',function(e){ const v=parseInt(e.target.value,10); if(v) smkCfg.no=v; });
+  on('smkTickAll','click',function(){ smkState.set=new Set(smkState.ids); renderSmakluman(false); });
+  on('smkTickNone','click',function(){ smkState.set=new Set(); renderSmakluman(false); });
+  on('smkPrint','click',printSmakluman);
+}
+function initSuratgambar(){
+  const on=function(id,ev,fn){ const e=document.getElementById(id); if(e) e.addEventListener(ev,fn); };
+  const bd=document.getElementById('sgmDate'); if(bd){ sgmState.date=yesterdayISO(); bd.value=sgmState.date; }
+  on('sgmDate','change',function(e){ sgmState.date=e.target.value; renderSuratgambar(); });
+  on('sgmAllDates','click',function(){ sgmState.date=''; const b=document.getElementById('sgmDate'); if(b)b.value=''; renderSuratgambar(); });
+  on('sgmQ','input',function(e){ sgmState.q=e.target.value; renderSuratgambar(); });
+  on('sgmDepot','change',function(e){ sgmCfg.depot=e.target.value; renderSuratgambar(); });
+  on('sgmPenjara','change',function(e){ sgmCfg.penjara=e.target.value; });
+  on('sgmJld','change',function(e){ sgmCfg.jld=e.target.value; });
+  on('sgmNo','input',function(e){ const v=parseInt(e.target.value,10); if(v) sgmCfg.no=v; });
+  on('sgmTickAll','click',function(){ sgmState.set=new Set(sgmState.ids); renderSuratgambar(); });
+  on('sgmTickNone','click',function(){ sgmState.set=new Set(); renderSuratgambar(); });
+  on('sgmPrint','click',printSuratgambar);
+}
 (async function init(){
   loadData();
   await loadUsers();
@@ -4148,6 +4391,8 @@ function renderSurat(){
   initPtu();
   initPengguna();
   initAudit();
+  initSmakluman();
+  initSuratgambar();
   // Guna sesi pelayan Flask (kalau ada) — satu log masuk, homepage = hub
   try{
     const r=await fetch('/api/me',{headers:{'Accept':'application/json'}});
