@@ -604,14 +604,6 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg>
       Cetak Reman 35
     </div>
-    <div class="navitem" data-view="smakluman">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
-      Surat Makluman Kemasukan Tahanan ke Depot
-    </div>
-    <div class="navitem" data-view="suratgambar">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
-      Surat Memohon Gambar Tahanan
-    </div>
     <div class="navitem" data-view="surat">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9"><path d="M6 2h9l5 5v15a1 1 0 01-1 1H6a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
       Cetak Surat Pengesahan
@@ -879,8 +871,14 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
     <!-- CETAK REMAN 35 -->
     <section class="view" id="view-cetak">
       <div class="page-head">
-        <div><h1>Cetak Reman 35</h1><p>Jana &amp; cetak Notis Seksyen 35 (A4, 100% Bahasa Inggeris) — satu tahanan satu helai</p></div>
+        <div><h1>Cetak Reman 35</h1><p>Reman 35, Surat Makluman Kemasukan Tahanan &amp; Surat Memohon Gambar Tahanan</p></div>
       </div>
+      <div class="toolbar" id="cetakTabs" style="margin-bottom:4px">
+        <button class="btn btn-primary btn-sm" data-cetak="reman35">Reman 35</button>
+        <button class="btn btn-ghost btn-sm" data-cetak="makluman">Surat Makluman Kemasukan Tahanan</button>
+        <button class="btn btn-ghost btn-sm" data-cetak="gambar">Surat Memohon Gambar Tahanan</button>
+      </div>
+      <div id="cetakPanel-reman35">
       <div class="card">
         <h3>Cetak Pukal</h3>
         <div class="muted" style="margin-top:4px">Pilih tarikh kemasukan (lalai: semalam). Tanda kotak, kemudian cetak.</div>
@@ -908,6 +906,52 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
           <label class="fld">Jawatan Ketua Unit<input type="text" id="setJawatan"></label>
         </div>
         <div style="margin-top:16px"><button class="btn btn-primary" id="btnSaveSettings">Simpan Tetapan</button></div>
+      </div>
+      </div>
+      <div id="cetakPanel-makluman" style="display:none">
+<div class="card">
+          <h3>Pilih Tahanan &amp; Tetapan Surat</h3>
+          <div class="muted" style="margin-top:4px">Pilih tarikh/depot/penjara &amp; no rujukan. Tanda kotak, kemudian cetak.</div>
+          <div class="toolbar" style="margin-top:14px;flex-wrap:wrap;align-items:flex-end">
+            <label class="fld" style="max-width:170px">Tarikh Masuk<input type="date" class="sel" id="smkDate"></label>
+            <button class="btn btn-ghost btn-sm" id="smkAllDates">Tunjuk Semua Tarikh</button>
+            <label class="fld" style="max-width:180px">Depot<select class="sel" id="smkDepot"><option value="">Semua Depot</option><option value="PAPAR">Depot Papar</option><option value="KOTA KINABALU">Depot Kota Kinabalu</option></select></label>
+            <label class="fld" style="max-width:250px">Penjara<select class="sel" id="smkPenjara"><option>Kompleks Penjara Wanita Kota Kinabalu</option><option>Penjara Pusat Kota Kinabalu</option></select></label>
+            <label class="fld" style="max-width:110px">Ruj. (JLD)<select class="sel" id="smkJld"><option>JLD 1</option><option selected>JLD 2</option><option>JLD 3</option></select></label>
+            <label class="fld" style="max-width:100px">No. (XX)<input type="number" min="1" class="sel" id="smkNo" value="69"></label>
+            <div class="searchbox" style="max-width:220px"><input type="text" id="smkQ" placeholder="Cari nama..."></div>
+            <span class="count-note" id="smkCount"></span>
+          </div>
+          <div class="toolbar">
+            <button class="btn btn-ghost btn-sm" id="smkTickAll">Pilih Semua</button>
+            <button class="btn btn-ghost btn-sm" id="smkTickNone">Kosongkan</button>
+            <button class="btn btn-gold" id="smkPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak Semua Yang Dipilih</button>
+          </div>
+          <div class="bulk-list" id="smkList"></div>
+        </div>
+      </div>
+      <div id="cetakPanel-gambar" style="display:none">
+<div class="card">
+          <h3>Pilih Tahanan &amp; Tetapan Surat</h3>
+          <div class="muted" style="margin-top:4px">Tanda tahanan yang ingin dimohon gambar (TIADA auto-tick). Kemudian cetak.</div>
+          <div class="toolbar" style="margin-top:14px;flex-wrap:wrap;align-items:flex-end">
+            <label class="fld" style="max-width:170px">Tarikh Masuk<input type="date" class="sel" id="sgmDate"></label>
+            <button class="btn btn-ghost btn-sm" id="sgmAllDates">Tunjuk Semua Tarikh</button>
+            <label class="fld" style="max-width:180px">Depot<select class="sel" id="sgmDepot"><option value="">Semua Depot</option><option value="PAPAR">Depot Papar</option><option value="KOTA KINABALU">Depot Kota Kinabalu</option></select></label>
+            <label class="fld" style="max-width:250px">Penjara<select class="sel" id="sgmPenjara"><option>Kompleks Penjara Wanita Kota Kinabalu</option><option>Penjara Pusat Kota Kinabalu</option></select></label>
+            <label class="fld" style="max-width:110px">Ruj. (JLD)<select class="sel" id="sgmJld"><option>JLD 1</option><option selected>JLD 2</option><option>JLD 3</option></select></label>
+            <label class="fld" style="max-width:100px">No. (XX)<input type="number" min="1" class="sel" id="sgmNo" value="69"></label>
+            <div class="searchbox" style="max-width:220px"><input type="text" id="sgmQ" placeholder="Cari nama..."></div>
+            <span class="count-note" id="sgmCount"></span>
+          </div>
+          <div class="toolbar">
+            <span class="count-note">Pilih Tahanan:</span>
+            <button class="btn btn-ghost btn-sm" id="sgmTickAll">Pilih Semua</button>
+            <button class="btn btn-ghost btn-sm" id="sgmTickNone">Kosongkan</button>
+            <button class="btn btn-gold" id="sgmPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak Semua Yang Dipilih</button>
+          </div>
+          <div class="bulk-list" id="sgmList"></div>
+        </div>
       </div>
     </section>
 
@@ -996,56 +1040,6 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
           <div id="suratTabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
           <div class="section-sep"></div>
           <div id="suratBody"></div>
-        </div>
-      </section>
-      <!-- SURAT MAKLUMAN KEMASUKAN TAHANAN KE DEPOT -->
-      <section class="view" id="view-smakluman">
-        <div class="page-head"><div><h1>Surat Makluman Kemasukan Tahanan ke Depot</h1><p>1 surat depan + Lampiran A senarai tahanan (format PTU)</p></div></div>
-        <div class="card">
-          <h3>Pilih Tahanan &amp; Tetapan Surat</h3>
-          <div class="muted" style="margin-top:4px">Pilih tarikh/depot/penjara &amp; no rujukan. Tanda kotak, kemudian cetak.</div>
-          <div class="toolbar" style="margin-top:14px;flex-wrap:wrap;align-items:flex-end">
-            <label class="fld" style="max-width:170px">Tarikh Masuk<input type="date" class="sel" id="smkDate"></label>
-            <button class="btn btn-ghost btn-sm" id="smkAllDates">Tunjuk Semua Tarikh</button>
-            <label class="fld" style="max-width:180px">Depot<select class="sel" id="smkDepot"><option value="">Semua Depot</option><option value="PAPAR">Depot Papar</option><option value="KOTA KINABALU">Depot Kota Kinabalu</option></select></label>
-            <label class="fld" style="max-width:250px">Penjara<select class="sel" id="smkPenjara"><option>Kompleks Penjara Wanita Kota Kinabalu</option><option>Penjara Pusat Kota Kinabalu</option></select></label>
-            <label class="fld" style="max-width:110px">Ruj. (JLD)<select class="sel" id="smkJld"><option>JLD 1</option><option selected>JLD 2</option><option>JLD 3</option></select></label>
-            <label class="fld" style="max-width:100px">No. (XX)<input type="number" min="1" class="sel" id="smkNo" value="69"></label>
-            <div class="searchbox" style="max-width:220px"><input type="text" id="smkQ" placeholder="Cari nama..."></div>
-            <span class="count-note" id="smkCount"></span>
-          </div>
-          <div class="toolbar">
-            <button class="btn btn-ghost btn-sm" id="smkTickAll">Pilih Semua</button>
-            <button class="btn btn-ghost btn-sm" id="smkTickNone">Kosongkan</button>
-            <button class="btn btn-gold" id="smkPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak Semua Yang Dipilih</button>
-          </div>
-          <div class="bulk-list" id="smkList"></div>
-        </div>
-      </section>
-
-      <!-- SURAT MEMOHON GAMBAR TAHANAN -->
-      <section class="view" id="view-suratgambar">
-        <div class="page-head"><div><h1>Surat Memohon Gambar Tahanan</h1><p>1 surat depan + Lampiran A (hanya tahanan yang dipilih)</p></div></div>
-        <div class="card">
-          <h3>Pilih Tahanan &amp; Tetapan Surat</h3>
-          <div class="muted" style="margin-top:4px">Tanda tahanan yang ingin dimohon gambar (TIADA auto-tick). Kemudian cetak.</div>
-          <div class="toolbar" style="margin-top:14px;flex-wrap:wrap;align-items:flex-end">
-            <label class="fld" style="max-width:170px">Tarikh Masuk<input type="date" class="sel" id="sgmDate"></label>
-            <button class="btn btn-ghost btn-sm" id="sgmAllDates">Tunjuk Semua Tarikh</button>
-            <label class="fld" style="max-width:180px">Depot<select class="sel" id="sgmDepot"><option value="">Semua Depot</option><option value="PAPAR">Depot Papar</option><option value="KOTA KINABALU">Depot Kota Kinabalu</option></select></label>
-            <label class="fld" style="max-width:250px">Penjara<select class="sel" id="sgmPenjara"><option>Kompleks Penjara Wanita Kota Kinabalu</option><option>Penjara Pusat Kota Kinabalu</option></select></label>
-            <label class="fld" style="max-width:110px">Ruj. (JLD)<select class="sel" id="sgmJld"><option>JLD 1</option><option selected>JLD 2</option><option>JLD 3</option></select></label>
-            <label class="fld" style="max-width:100px">No. (XX)<input type="number" min="1" class="sel" id="sgmNo" value="69"></label>
-            <div class="searchbox" style="max-width:220px"><input type="text" id="sgmQ" placeholder="Cari nama..."></div>
-            <span class="count-note" id="sgmCount"></span>
-          </div>
-          <div class="toolbar">
-            <span class="count-note">Pilih Tahanan:</span>
-            <button class="btn btn-ghost btn-sm" id="sgmTickAll">Pilih Semua</button>
-            <button class="btn btn-ghost btn-sm" id="sgmTickNone">Kosongkan</button>
-            <button class="btn btn-gold" id="sgmPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak Semua Yang Dipilih</button>
-          </div>
-          <div class="bulk-list" id="sgmList"></div>
         </div>
       </section>
   </main>
@@ -1355,7 +1349,7 @@ const RBAC={
   PEGAWAI: {dashboard:1,senarai:1,senaraiAdd:0,senaraiEdit:1,senaraiDelete:0,upload:0,laporan:1,reman:1,reman35:0,ptu:1,pengguna:0,audit:0,surat:1}
 };
 const RBAC_LABELS={dashboard:'Dashboard',senarai:'Senarai Tahanan',senaraiAdd:'Tambah Tahanan',senaraiEdit:'Kemaskini Tahanan',senaraiDelete:'Padam Tahanan',upload:'Upload Excel',laporan:'Laporan PDF',reman:'Analitik Reman',reman35:'Cetak Reman 35',ptu:'Perintah Tahan Usir',pengguna:'Pengguna (RBAC)',audit:'Audit (Log Sistem)',surat:'Cetak Surat Pengesahan'};
-const ROUTE_PERM={dashboard:'dashboard',senarai:'senarai',laporan:'laporan',reman:'reman',cetak:'reman35',ptu:'ptu',pengguna:'pengguna',audit:'audit',surat:'surat',smakluman:'reman35',suratgambar:'reman35'};
+const ROUTE_PERM={dashboard:'dashboard',senarai:'senarai',laporan:'laporan',reman:'reman',cetak:'reman35',ptu:'ptu',pengguna:'pengguna',audit:'audit',surat:'surat'};
 let USERS=[];
 let loginBusy=false;
 
@@ -1466,13 +1460,11 @@ function goView(v){
   try{ if(location.hash !== '#'+v) history.replaceState(null,'','#'+v); }catch(e){}
   if(v==='laporan') updateFoundNote();
   if(v==='reman'){ renderRemanView(); if(rmMap) setTimeout(()=>{ try{ rmMap.invalidateSize(); }catch(e){} }, 80); }
-  if(v==='cetak'){ renderBulk(); loadSettingsIntoForm(); }
+  if(v==='cetak'){ if(typeof cetakTab==='function') cetakTab(cetakTabCurrent); else { renderBulk(); loadSettingsIntoForm(); } }
   if(v==='ptu') renderPtu();
   if(v==='pengguna') renderUsers();
   if(v==='audit') renderAudit(true);
   if(v==='surat') renderSurat();
-  if(v==='smakluman') renderSmakluman();
-  if(v==='suratgambar') renderSuratgambar();
 }
 
 /* =======================================================================
@@ -1774,6 +1766,7 @@ function initReman35(){
   on('bulkTickNone','click',()=>{ bulkState.set=new Set(); renderBulk(false); });
   on('bulkPrint','click',printBulkSelected);
   on('btnSaveSettings','click',()=>{ SETTINGS.ref=normText(document.getElementById('setRef').value)||DEFAULT_SETTINGS.ref; SETTINGS.nama=normText(document.getElementById('setName').value)||DEFAULT_SETTINGS.nama; SETTINGS.jawatan=normText(document.getElementById('setJawatan').value)||DEFAULT_SETTINGS.jawatan; saveSettings(); toast('Tetapan berjaya disimpan','ok'); });
+  document.querySelectorAll('#cetakTabs [data-cetak]').forEach(b=>b.addEventListener('click',()=>cetakTab(b.dataset.cetak)));
 }
 
 /* =======================================================================
@@ -4234,7 +4227,7 @@ const SURAT_ADDR={
   'KOTA KINABALU':['Komandan','Depot Imigresen Kota Kinabalu']
 };
 function suratAddrHtml(key){ const lines=SURAT_ADDR[key]||SURAT_ADDR['KOTA KINABALU']; return lines.map(function(l,i){ return (i===lines.length-1)? '<span class="b">'+esc(l)+'</span>' : esc(l); }).join('<br>'); }
-function suratRef(jld,no){ return 'JIM(S)SBH / KKA / 700-3/2/4 '+jld+' ('+String(parseInt(no,10)||0).padStart(2,'0')+')'; }
+function suratRef(jld,no){ const mm=String(jld).match(/(\d+)/); const n=mm? mm[1] : '2'; return 'IM.101/S-E/W704/1-2/1 Jld.'+n+'('+String(parseInt(no,10)||0).padStart(2,'0')+')'; }
 
 const smkState={date:'',q:'',set:new Set(),ids:[]};
 const sgmState={date:'',q:'',set:new Set(),ids:[]};
@@ -4281,15 +4274,16 @@ function suratLetterPage(cfg){
   if(cfg.kind==='makluman'){
     para2='Untuk makluman tuan, Bahagian Penguatkuasa Kota Kinabalu akan melaksanakan pemindahan seramai '+bilangan(cfg.totalN)+' orang banduan dagang dari '+esc(cfg.penjara)+' pada '+esc(cfg.tarikhTeks)+'. Dilampirkan Perintah Tahan untuk tindakan puan selanjutnya seperti di LAMPIRAN A.';
   } else {
-    para2='Untuk makluman tuan/puan, Bahagian Penguatkuasa Kota Kinabalu akan melaksanakan pemindahan seramai '+bilangan(cfg.totalN)+' orang banduan dagang dari '+esc(cfg.penjara)+' pada '+esc(cfg.tarikhTeks)+'. Sehubungan dengan itu, Unit Iringkawal ingin memohon salinan gambar bagi '+bilangan(cfg.selectedN)+' orang banduan dagang seperti dalam LAMPIRAN A untuk tindakan selanjutnya.';
+    para2='Untuk makluman tuan/puan, Bahagian Penguatkuasa Kota Kinabalu telah melaksanakan pemindahan seramai '+bilangan(cfg.totalN)+' orang banduan dagang dari '+esc(cfg.penjara)+' pada '+esc(cfg.tarikhTeks)+'. Sehubungan dengan itu, Unit Iringkawal ingin memohon salinan gambar bagi '+bilangan(cfg.selectedN)+' orang banduan dagang seperti dalam LAMPIRAN A untuk tindakan selanjutnya.';
   }
   return '<div class="ptu-letter">'
     +'<img class="ptu-lh-head" src="'+LH_HEAD+'" alt="">'
     +'<div class="ptu-lh-body">'
     +'<div class="ptu-meta"><div><p><span class="lbl">Ruj. Kami</span>: '+esc(cfg.ref)+'</p>'
-      +'<p><span class="lbl">Tarikh</span>: <i>'+esc(tarikhSurat(cfg.dateIso))+'</i></p></div></div>'
+      +'<p><span class="lbl">Tarikh</span>: <i>'+esc(hijriMY(cfg.dateIso))+'</i></p>'
+      +'<p style="padding-left:18mm"><i>'+esc(bulanMY(cfg.dateIso))+'</i></p></div></div>'
     +'<div class="ptu-addr">'+suratAddrHtml(cfg.addrKey)+'</div>'
-    +'<p>Tuan,</p>'
+    +'<p>'+(cfg.kind==='makluman'?'Tuan,':'Tuan/Puan,')+'</p>'
     +'<p class="ptu-tajuk">'+esc(cfg.tajuk)+'</p>'
     +'<p>Dengan segala hormatnya saya diarah merujuk mengenai perkara di atas.</p>'
     +'<p class="ptu-num" style="margin-top:3mm"><span class="num">2.</span><span class="txt">'+para2+'</span></p>'
@@ -4298,18 +4292,19 @@ function suratLetterPage(cfg){
     +'<div class="ptu-slogan" style="margin-top:6mm">&ldquo;MALAYSIA MADANI&rdquo;<br>&ldquo;BERKHIDMAT UNTUK NEGARA&rdquo;<br>&ldquo;INTEGRITI PROFESIONAL MESRA&rdquo;</div>'
     +'<p style="margin-top:7mm">Saya yang menjalankan amanah,</p>'
     +'<div class="ptu-sign" style="margin-top:16mm"><p>(NOR AZIZAM BIN JERIN)</p><p>TPPI</p><p>b/p: Ketua Unit Iringkawal</p><p>Bahagian Penguatkuasa</p><p>Jabatan Imigresen Malaysia Negeri Sabah</p></div>'
+    +'<p style="text-align:center;font-size:9.5pt;margin-top:6mm">(Sila nyatakan rujukan surat Jabatan ini apabila berhubung)</p>'
     +'</div><img class="ptu-lh-foot" src="'+LH_FOOT+'" alt=""></div>';
 }
 function suratLampiranPage(recs, ref, dateIso){
   const rows=recs.map(function(r,i){
-    const ju=jantinaCode(r.jantina)+'/'+(normText(r.umur)||'-');
+    const ju=jantinaCode(r.jantina)+'/'+(normText(r.umur)||'-')+' THN';
     const bw=(normText(r.bangsa)||'-')+'/'+(normText(r.warganegara)||'-');
     return '<tr><td class="c">B'+(i+1)+'</td><td class="c">'+esc(normText(r.nama)||'-')+'</td><td class="c">'+esc(ju)+'</td><td class="c">'+esc(bw)+'</td><td class="c">'+esc(normText(r.noReman)||'-')+'</td></tr>';
   }).join('');
   return '<div class="ptu-lampiran"><div class="ptu-lampiran-title">LAMPIRAN A</div>'
-    +'<div class="ptu-meta" style="margin:2mm 0 4mm"><div><p><span class="lbl">Ruj. Kami</span>: '+esc(ref)+'</p><p><span class="lbl">Tarikh</span>: <i>'+esc(tarikhSurat(dateIso))+'</i></p></div></div>'
+    +'<div class="ptu-meta" style="margin:2mm 0 4mm"><div><p><span class="lbl">Ruj. Kami</span>: '+esc(ref)+'</p><p><span class="lbl">Tarikh</span>: <i>'+esc(hijriMY(dateIso))+'</i></p><p style="padding-left:18mm"><i>'+esc(bulanMY(dateIso))+'</i></p></div></div>'
     +'<table class="ptu-tbl"><thead><tr><th style="width:8%">BIL.</th><th style="width:34%">NAMA BANDUAN BEBAS</th><th style="width:16%">JANTINA / UMUR</th><th style="width:28%">BANGSA / WARGANEGARA</th><th style="width:14%">NO. REMAN</th></tr></thead><tbody>'+rows+'</tbody></table>'
-    +'<div class="ptu-tamat">SENARAI TAMAT</div></div>';
+    +'<div class="ptu-tamat">TAMAT</div></div>';
 }
 function suratGroupByDepot(recs, depotFilter){
   if(depotFilter) return [{depot:depotFilter, recs:recs}];
@@ -4352,6 +4347,16 @@ function printSmakluman(){
 function printSuratgambar(){
   const recs=sgmState.ids.filter(function(id){return sgmState.set.has(id);}).map(function(id){return roleScopedData().filter(function(r){return r._id===id;})[0];}).filter(Boolean);
   suratPrintCommon('gambar', sgmCfg, sgmState, recs, suratFilterRows(sgmState, sgmCfg));
+}
+let cetakTabCurrent='reman35';
+function cetakTab(which){
+  cetakTabCurrent=which;
+  const ids={reman35:'cetakPanel-reman35',makluman:'cetakPanel-makluman',gambar:'cetakPanel-gambar'};
+  Object.keys(ids).forEach(function(k){ const el=document.getElementById(ids[k]); if(el) el.style.display=(k===which)?'':'none'; });
+  document.querySelectorAll('#cetakTabs [data-cetak]').forEach(function(b){ const on=b.dataset.cetak===which; b.classList.toggle('btn-primary',on); b.classList.toggle('btn-ghost',!on); });
+  if(which==='reman35'){ renderBulk(); loadSettingsIntoForm(); }
+  else if(which==='makluman'){ renderSmakluman(); }
+  else if(which==='gambar'){ renderSuratgambar(); }
 }
 function initSmakluman(){
   const on=function(id,ev,fn){ const e=document.getElementById(id); if(e) e.addEventListener(ev,fn); };
