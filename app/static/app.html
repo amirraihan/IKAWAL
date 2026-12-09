@@ -922,8 +922,17 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
                 <span style="font-weight:600;color:#3d4d61">(</span><input type="number" min="1" class="sel" id="smkNo" value="69" style="max-width:80px"><span style="font-weight:600;color:#3d4d61">)</span>
               </div>
             </div>
+            <div style="min-width:300px">
+              <div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#3d4d61;margin-bottom:4px">PEGAWAI PENANDATANGAN</div>
+              <input class="sel" id="smkPeg" list="dlPegawai" placeholder="Taip / pilih nama pegawai..." style="width:100%">
+              <div style="display:flex;gap:6px;margin-top:6px">
+                <input class="sel" id="smkPang" placeholder="Pangkat (cth TPPI)" style="flex:1">
+                <input class="sel" id="smkJaw" placeholder="Jawatan" style="flex:1">
+              </div>
+            </div>
           </div>
           <div class="count-note" id="smkInfo" style="margin-top:12px"></div>
+          <datalist id="dlPegawai"></datalist>
           <div class="toolbar" style="margin-top:10px">
             <button class="btn btn-gold" id="smkPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak Surat Kemasukan + Lampiran A</button>
           </div>
@@ -941,6 +950,14 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
                 <span style="font-weight:600;color:#3d4d61;white-space:nowrap;font-size:13px">IM.101/S-E/IK/704/1-2/1</span>
                 <select class="sel" id="sgmJld" style="max-width:95px"><option value="1">Jld.1</option><option value="2">Jld.2</option><option value="3" selected>Jld.3</option></select>
                 <span style="font-weight:600;color:#3d4d61">(</span><input type="number" min="1" class="sel" id="sgmNo" value="70" style="max-width:80px"><span style="font-weight:600;color:#3d4d61">)</span>
+              </div>
+            </div>
+            <div style="min-width:300px">
+              <div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#3d4d61;margin-bottom:4px">PEGAWAI PENANDATANGAN</div>
+              <input class="sel" id="sgmPeg" list="dlPegawai" placeholder="Taip / pilih nama pegawai..." style="width:100%">
+              <div style="display:flex;gap:6px;margin-top:6px">
+                <input class="sel" id="sgmPang" placeholder="Pangkat (cth TPPI)" style="flex:1">
+                <input class="sel" id="sgmJaw" placeholder="Jawatan" style="flex:1">
               </div>
             </div>
           </div>
@@ -4242,6 +4259,30 @@ function suratItemHtml(r, checked, withCheck){
 }
 let photoSelected = new Set();
 let photoInit = false;
+const smkOfficer={nama:'NOR AZIZAM BIN JERIN',pangkat:'TPPI',jawatan:'Ketua Unit Iringkawal'};
+const sgmOfficer={nama:'NOR AZIZAM BIN JERIN',pangkat:'TPPI',jawatan:'Ketua Unit Iringkawal'};
+function pegawaiSignerOptions(){
+  const set=new Set(['NOR AZIZAM BIN JERIN']);
+  if(typeof SETTINGS!=='undefined' && normText(SETTINGS.nama)) set.add(normText(SETTINGS.nama));
+  if(typeof PTU!=='undefined' && normText(PTU.nama)) set.add(normText(PTU.nama));
+  uniqSorted('pegawai').forEach(function(v){ set.add(v); });
+  return Array.from(set).sort(function(a,b){ return a.localeCompare(b,'ms'); });
+}
+function buildPegawaiDatalist(){ const dl=document.getElementById('dlPegawai'); if(dl) dl.innerHTML=pegawaiSignerOptions().map(function(o){ return '<option value="'+esc(o)+'">'; }).join(''); }
+function pegawaiDefaults(name){
+  const n=normText(name); if(!n) return null;
+  const rezza=normText((typeof SETTINGS!=='undefined')? SETTINGS.nama : '');
+  if(n==='NOR AZIZAM BIN JERIN' || (rezza && n===rezza)) return {pangkat:'TPPI', jawatan:'Ketua Unit Iringkawal'};
+  return null;
+}
+function bindOfficer(pfx, officer){
+  const peg=document.getElementById(pfx+'Peg'), pang=document.getElementById(pfx+'Pang'), jaw=document.getElementById(pfx+'Jaw');
+  if(peg) peg.value=officer.nama; if(pang) pang.value=officer.pangkat; if(jaw) jaw.value=officer.jawatan;
+  const on=function(id,ev,fn){ const e=document.getElementById(id); if(e) e.addEventListener(ev,fn); };
+  on(pfx+'Peg','input',function(e){ officer.nama=normText(e.target.value); const d=pegawaiDefaults(officer.nama); if(d){ officer.pangkat=d.pangkat; officer.jawatan=d.jawatan; if(pang)pang.value=d.pangkat; if(jaw)jaw.value=d.jawatan; } });
+  on(pfx+'Pang','input',function(e){ officer.pangkat=normText(e.target.value); });
+  on(pfx+'Jaw','input',function(e){ officer.jawatan=normText(e.target.value); });
+}
 function refreshSuratFromReman(){ photoInit=false; renderSmakluman(); renderSuratgambar(true); }
 function selectedTahananRecs(){
   const byId={}; roleScopedData().forEach(function(r){ byId[r._id]=r; });
@@ -4304,7 +4345,7 @@ function suratLetterPage(cfg){
     +'<p style="margin-top:3mm">Sekian, terima kasih.</p>'
     +'<div class="ptu-slogan" style="margin-top:6mm">&ldquo;MALAYSIA MADANI&rdquo;<br>&ldquo;BERKHIDMAT UNTUK NEGARA&rdquo;<br>&ldquo;INTEGRITI PROFESIONAL MESRA&rdquo;</div>'
     +'<p style="margin-top:7mm">Saya yang menjalankan amanah,</p>'
-    +'<div class="ptu-sign" style="margin-top:16mm"><p>(NOR AZIZAM BIN JERIN)</p><p>TPPI</p><p>b/p: Ketua Unit Iringkawal</p><p>Bahagian Penguatkuasa</p><p>Jabatan Imigresen Malaysia Negeri Sabah</p></div>'
+    +'<div class="ptu-sign" style="margin-top:16mm"><p>('+esc(cfg.officer.nama)+')'+(cfg.officer.pangkat? ' '+esc(cfg.officer.pangkat):'')+'</p><p>'+esc(cfg.officer.jawatan)+'</p><p>Bahagian Penguatkuasa</p><p>Jabatan Imigresen Malaysia Negeri Sabah</p></div>'
     +'<p style="text-align:center;font-size:9.5pt;margin-top:6mm">(Sila nyatakan rujukan surat Jabatan ini apabila berhubung)</p>'
     +'</div><img class="ptu-lh-foot" src="'+LH_FOOT+'" alt=""></div>';
 }
@@ -4320,7 +4361,7 @@ function suratLampiranPage(recs, ref, dateIso){
     +'<div class="ptu-tamat">TAMAT</div></div>';
 }
 function suratRefBuild(jld,no){ const mm=String(jld).match(/(\d+)/); const n=mm? mm[1] : '3'; return 'IM.101/S-E/IK/704/1-2/1 Jld.'+n+'('+String(parseInt(no,10)||0).padStart(2,'0')+')'; }
-function suratPrintCommon(kind, refCfg, depot, penjara, selectedRecs){
+function suratPrintCommon(kind, refCfg, depot, penjara, officer, selectedRecs){
   if(!(typeof can!=='undefined' && can('reman35'))){ toast('Akses tidak dibenarkan untuk peranan anda.','error'); return; }
   if(!selectedRecs.length){ toast('Tiada tahanan untuk dicetak. Sila pilih tahanan di Cetak Reman 35.','error'); return; }
   const tarikhCetak = tarikhCetakISO();
@@ -4329,7 +4370,7 @@ function suratPrintCommon(kind, refCfg, depot, penjara, selectedRecs){
   let totalN = selectedRecs.length;
   if(kind==='gambar'){ const all=selectedTahananRecs().length; if(all) totalN=all; }
   const lcfg={ kind:kind, tajuk:(kind==='makluman'?'MAKLUMAN KEMASUKAN BANDUAN DAGANG':'PERMOHONAN SALINAN GAMBAR BAGI TUJUAN SIASATAN'),
-    addrKey:(depot||'KOTA KINABALU'), ref:ref, dateIso:tarikhCetak, totalN:totalN, selectedN:selectedRecs.length, penjara:penjaraPhrase(penjara),
+    addrKey:(depot||'KOTA KINABALU'), ref:ref, dateIso:tarikhCetak, totalN:totalN, selectedN:selectedRecs.length, penjara:penjaraPhrase(penjara), officer:(officer||{nama:'NOR AZIZAM BIN JERIN',pangkat:'TPPI',jawatan:'Ketua Unit Iringkawal'}),
     tarikhTeks:(dmyDot(tarikhMasuk)+' ('+hariMY(tarikhMasuk)+')') };
   const area=document.getElementById('printArea');
   area.innerHTML=suratLetterPage(lcfg)+suratLampiranPage(selectedRecs, ref, tarikhCetak);
@@ -4339,11 +4380,11 @@ function suratPrintCommon(kind, refCfg, depot, penjara, selectedRecs){
   refCfg.no=(parseInt(refCfg.no,10)||1)+1;
   const inp=document.getElementById(kind==='makluman'?'smkNo':'sgmNo'); if(inp) inp.value=refCfg.no;
 }
-function printSmakluman(){ suratPrintCommon('makluman', smkCfg, smkCfg.depot, smkCfg.penjara, sortByName(selectedTahananRecs())); }
+function printSmakluman(){ suratPrintCommon('makluman', smkCfg, smkCfg.depot, smkCfg.penjara, smkOfficer, sortByName(selectedTahananRecs())); }
 function printSuratgambar(){
   const byId={}; selectedTahananRecs().forEach(function(r){ byId[r._id]=r; });
   const recs=Array.from(photoSelected).map(function(id){return byId[id];}).filter(Boolean);
-  suratPrintCommon('gambar', sgmCfg, smkCfg.depot, smkCfg.penjara, sortByName(recs));
+  suratPrintCommon('gambar', sgmCfg, smkCfg.depot, smkCfg.penjara, sgmOfficer, sortByName(recs));
 }
 let cetakTabCurrent='reman35';
 function cetakTab(which){
@@ -4363,6 +4404,7 @@ function initSmakluman(){
   on('smkPenjara','change',function(e){ setPenjara(e.target.value); });
   on('smkJld','change',function(e){ smkCfg.jld=e.target.value; });
   on('smkNo','input',function(e){ const v=parseInt(e.target.value,10); if(v) smkCfg.no=v; });
+  bindOfficer('smk', smkOfficer); buildPegawaiDatalist();
   on('smkPrint','click',printSmakluman);
 }
 function initSuratgambar(){
@@ -4371,6 +4413,7 @@ function initSuratgambar(){
   on('sgmPenjara','change',function(e){ setPenjara(e.target.value); });
   on('sgmJld','change',function(e){ sgmCfg.jld=e.target.value; });
   on('sgmNo','input',function(e){ const v=parseInt(e.target.value,10); if(v) sgmCfg.no=v; });
+  bindOfficer('sgm', sgmOfficer);
   on('sgmTickAll','click',function(){ photoSelected=new Set(sgmState.ids); renderSuratgambar(false); });
   on('sgmTickNone','click',function(){ photoSelected=new Set(); renderSuratgambar(false); });
   on('sgmPrint','click',printSuratgambar);
