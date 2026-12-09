@@ -919,7 +919,9 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
             <span class="count-note" id="smkCount"></span>
           </div>
           <div class="toolbar">
-            <span class="count-note" style="flex:1">Senarai tahanan dari pilihan <b>Cetak Reman 35</b> pada tarikh tersebut (auto).</span>
+            <span class="count-note" style="flex:1">Senarai tahanan dari <b>Cetak Reman 35</b> (tarikh dipilih) &mdash; auto. Tanda untuk pilih.</span>
+            <button class="btn btn-ghost btn-sm" id="smkTickAll">Pilih Semua</button>
+            <button class="btn btn-ghost btn-sm" id="smkTickNone">Kosongkan</button>
             <button class="btn btn-gold" id="smkPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak Surat Kemasukan + Lampiran A</button>
           </div>
           <div class="bulk-list" id="smkList"></div>
@@ -4258,11 +4260,13 @@ function suratRowsKemasukan(){
 function suratRowsGambar(){ return sortByName(remanSelectedRecs()); }
 function suratDate(){ return bulkState.date || todayISO(); }
 function bumpRef(ref){ return String(ref||'').replace(/\((\d+)\)/, function(m,d){ return '('+String(parseInt(d,10)+1).padStart(d.length,'0')+')'; }); }
-function renderSmakluman(){
+function renderSmakluman(resetTicks){
   const list=document.getElementById('smkList'); if(!list) return;
   const rows=suratRowsKemasukan(); smkState.ids=rows.map(function(r){return r._id;});
-  document.getElementById('smkCount').textContent=rows.length.toLocaleString('en-MY')+' tahanan'+(suratDate()?' ('+dmy(suratDate())+')':'');
-  list.innerHTML = rows.length? rows.map(function(r){ return suratItemHtml(r, false, false); }).join('') : '<div class="empty-state"><div class="big">Tiada tahanan</div>Pilih tahanan dalam <b>Cetak Reman 35</b> pada tarikh tersebut.</div>';
+  if(resetTicks!==false){ smkState.set=new Set(smkState.ids); } else { const valid=new Set(smkState.ids); smkState.set=new Set(Array.from(smkState.set).filter(function(id){return valid.has(id);})); }
+  document.getElementById('smkCount').textContent=rows.length.toLocaleString('en-MY')+' tahanan'+(suratDate()?' ('+dmy(suratDate())+')':'')+' \u00b7 dipilih: '+smkState.set.size;
+  list.innerHTML = rows.length? rows.map(function(r){ return suratItemHtml(r, smkState.set.has(r._id), true); }).join('') : '<div class="empty-state"><div class="big">Tiada tahanan</div>Pilih tarikh pada <b>Cetak Reman 35</b>.</div>';
+  list.querySelectorAll('input[data-id]').forEach(function(cb){ cb.addEventListener('change',function(){ const id=+cb.dataset.id; if(cb.checked)smkState.set.add(id); else smkState.set.delete(id); document.getElementById('smkCount').textContent=rows.length.toLocaleString('en-MY')+' tahanan \u00b7 dipilih: '+smkState.set.size; }); });
   list.querySelectorAll('[data-printone]').forEach(function(b){ b.addEventListener('click',function(ev){ ev.preventDefault(); const rec=rows.filter(function(x){return x._id==b.dataset.printone;})[0]; if(rec) suratPrintCommon('makluman', smkCfg, smkCfg.depot, smkCfg.penjara, [rec], [rec]); }); });
 }
 function renderSuratgambar(){
@@ -4345,7 +4349,8 @@ function suratPrintCommon(kind, refCfg, depot, penjara, selectedRecs, allRows){
   const inp=document.getElementById(kind==='makluman'?'smkRef':'sgmRef'); if(inp) inp.value=ref;
 }
 function printSmakluman(){
-  const recs=suratRowsKemasukan();
+  const byId={}; suratRowsKemasukan().forEach(function(r){ byId[r._id]=r; });
+  const recs=smkState.ids.filter(function(id){return smkState.set.has(id);}).map(function(id){return byId[id];}).filter(Boolean);
   suratPrintCommon('makluman', smkCfg, smkCfg.depot, smkCfg.penjara, recs, recs);
 }
 function printSuratgambar(){
@@ -4368,6 +4373,8 @@ function initSmakluman(){
   on('smkDepot','change',function(e){ smkCfg.depot=e.target.value; renderSmakluman(); if(document.getElementById('sgmList')) renderSuratgambar(); });
   on('smkPenjara','change',function(e){ smkCfg.penjara=e.target.value; renderSmakluman(); if(document.getElementById('sgmList')) renderSuratgambar(); });
   on('smkRef','input',function(e){ smkCfg.ref=e.target.value; });
+  on('smkTickAll','click',function(){ smkState.set=new Set(smkState.ids); renderSmakluman(false); });
+  on('smkTickNone','click',function(){ smkState.set=new Set(); renderSmakluman(false); });
   on('smkPrint','click',printSmakluman);
 }
 function initSuratgambar(){
