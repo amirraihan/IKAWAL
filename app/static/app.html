@@ -917,9 +917,9 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
             <div style="min-width:360px">
               <div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#3d4d61;margin-bottom:4px">RUJ. KAMI</div>
               <div style="display:flex;gap:6px;align-items:center">
-                <span style="font-weight:600;color:#3d4d61;white-space:nowrap;font-size:13px">JIM(S)SBH / KKA / 700-3/2/4</span>
-                <select class="sel" id="smkJld" style="max-width:110px"><option>JLD 1</option><option>JLD 2</option><option selected>JLD 3</option></select>
-                <input type="number" min="1" class="sel" id="smkNo" value="69" style="max-width:90px">
+                <span style="font-weight:600;color:#3d4d61;white-space:nowrap;font-size:13px">IM.101/S-E/IK/704/1-2/1</span>
+                <select class="sel" id="smkJld" style="max-width:95px"><option value="1">Jld.1</option><option value="2">Jld.2</option><option value="3" selected>Jld.3</option></select>
+                <span style="font-weight:600;color:#3d4d61">(</span><input type="number" min="1" class="sel" id="smkNo" value="69" style="max-width:80px"><span style="font-weight:600;color:#3d4d61">)</span>
               </div>
             </div>
           </div>
@@ -938,9 +938,9 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
             <div style="min-width:360px">
               <div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#3d4d61;margin-bottom:4px">RUJ. KAMI</div>
               <div style="display:flex;gap:6px;align-items:center">
-                <span style="font-weight:600;color:#3d4d61;white-space:nowrap;font-size:13px">JIM(S)SBH / KKA / 700-3/2/4</span>
-                <select class="sel" id="sgmJld" style="max-width:110px"><option>JLD 1</option><option>JLD 2</option><option selected>JLD 3</option></select>
-                <input type="number" min="1" class="sel" id="sgmNo" value="70" style="max-width:90px">
+                <span style="font-weight:600;color:#3d4d61;white-space:nowrap;font-size:13px">IM.101/S-E/IK/704/1-2/1</span>
+                <select class="sel" id="sgmJld" style="max-width:95px"><option value="1">Jld.1</option><option value="2">Jld.2</option><option value="3" selected>Jld.3</option></select>
+                <span style="font-weight:600;color:#3d4d61">(</span><input type="number" min="1" class="sel" id="sgmNo" value="70" style="max-width:80px"><span style="font-weight:600;color:#3d4d61">)</span>
               </div>
             </div>
           </div>
@@ -4231,8 +4231,8 @@ function suratAddrHtml(key){ const lines=SURAT_ADDR[key]||SURAT_ADDR['KOTA KINAB
 
 const smkState={date:'',q:'',set:new Set(),ids:[]};
 const sgmState={date:'',q:'',set:new Set(),ids:[]};
-const smkCfg={depot:'PAPAR',penjara:'Kompleks Penjara Wanita Kota Kinabalu',jld:'JLD 3',no:69};
-const sgmCfg={jld:'JLD 3',no:70};
+const smkCfg={depot:'PAPAR',penjara:'Kompleks Penjara Wanita Kota Kinabalu',jld:'3',no:69};
+const sgmCfg={jld:'3',no:70};
 
 function suratItemHtml(r, checked, withCheck){
   const box = withCheck? '<input type="checkbox" data-id="'+r._id+'" '+(checked?'checked':'')+'>' : '';
