@@ -911,15 +911,11 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
       <div id="cetakPanel-makluman" style="display:none">
 <div class="card">
           <h3>Pilih Tahanan &amp; Tetapan Surat</h3>
-          <div class="muted" style="margin-top:4px">Pilih tarikh/depot/penjara &amp; no rujukan. Tanda kotak, kemudian cetak.</div>
+          <div class="muted" style="margin-top:4px">Tarikh ikut tetapan <b>Cetak Reman 35</b> (auto). Pilih Depot/Penjara &amp; Rujukan. Tanda kotak, kemudian cetak.</div>
           <div class="toolbar" style="margin-top:14px;flex-wrap:wrap;align-items:flex-end">
-            <label class="fld" style="max-width:170px">Tarikh Masuk<input type="date" class="sel" id="smkDate"></label>
-            <button class="btn btn-ghost btn-sm" id="smkAllDates">Tunjuk Semua Tarikh</button>
             <label class="fld" style="max-width:180px">Depot<select class="sel" id="smkDepot"><option value="">Semua Depot</option><option value="PAPAR">Depot Papar</option><option value="KOTA KINABALU">Depot Kota Kinabalu</option></select></label>
             <label class="fld" style="max-width:250px">Penjara<select class="sel" id="smkPenjara"><option>Kompleks Penjara Wanita Kota Kinabalu</option><option>Penjara Pusat Kota Kinabalu</option></select></label>
-            <label class="fld" style="max-width:110px">Ruj. (JLD)<select class="sel" id="smkJld"><option>JLD 1</option><option selected>JLD 2</option><option>JLD 3</option></select></label>
-            <label class="fld" style="max-width:100px">No. (XX)<input type="number" min="1" class="sel" id="smkNo" value="69"></label>
-            <div class="searchbox" style="max-width:220px"><input type="text" id="smkQ" placeholder="Cari nama..."></div>
+            <label class="fld" style="flex:1;min-width:280px">Ruj. Kami<input type="text" class="sel" id="smkRef" value="IM.101/S-E/W704/1-2/1 Jld.2(69)"></label>
             <span class="count-note" id="smkCount"></span>
           </div>
           <div class="toolbar">
@@ -933,14 +929,9 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
       <div id="cetakPanel-gambar" style="display:none">
 <div class="card">
           <h3>Pilih Tahanan &amp; Tetapan Surat</h3>
-          <div class="muted" style="margin-top:4px">Tanda tahanan yang ingin dimohon gambar (TIADA auto-tick). Kemudian cetak.</div>
+          <div class="muted" style="margin-top:4px">Tarikh, Depot &amp; Penjara ikut <b>Surat Kemasukan</b> (auto). Tanda tahanan yang ingin dimohon gambar (TIADA auto-tick), kemudian cetak.</div>
           <div class="toolbar" style="margin-top:14px;flex-wrap:wrap;align-items:flex-end">
-            <label class="fld" style="max-width:170px">Tarikh Masuk<input type="date" class="sel" id="sgmDate"></label>
-            <button class="btn btn-ghost btn-sm" id="sgmAllDates">Tunjuk Semua Tarikh</button>
-            <label class="fld" style="max-width:180px">Depot<select class="sel" id="sgmDepot"><option value="">Semua Depot</option><option value="PAPAR">Depot Papar</option><option value="KOTA KINABALU">Depot Kota Kinabalu</option></select></label>
-            <label class="fld" style="max-width:250px">Penjara<select class="sel" id="sgmPenjara"><option>Kompleks Penjara Wanita Kota Kinabalu</option><option>Penjara Pusat Kota Kinabalu</option></select></label>
-            <label class="fld" style="max-width:110px">Ruj. (JLD)<select class="sel" id="sgmJld"><option>JLD 1</option><option selected>JLD 2</option><option>JLD 3</option></select></label>
-            <label class="fld" style="max-width:100px">No. (XX)<input type="number" min="1" class="sel" id="sgmNo" value="69"></label>
+            <label class="fld" style="flex:1;min-width:300px">Ruj. Kami<input type="text" class="sel" id="sgmRef" value="IM.101/S-E/W704/1-2/1 Jld.2(70)"></label>
             <div class="searchbox" style="max-width:220px"><input type="text" id="sgmQ" placeholder="Cari nama..."></div>
             <span class="count-note" id="sgmCount"></span>
           </div>
@@ -1759,8 +1750,8 @@ function printBulkSelected(){ const recs=bulkState.ids.filter(id=>bulkState.set.
 function initReman35(){
   const bd=document.getElementById('bulkDate'); if(bd){ bulkState.date=yesterdayISO(); bd.value=bulkState.date; }
   const on=(id,ev,fn)=>{ const e=document.getElementById(id); if(e) e.addEventListener(ev,fn); };
-  on('bulkDate','change',e=>{ bulkState.date=e.target.value; renderBulk(); });
-  on('bulkAllDates','click',()=>{ bulkState.date=''; const b=document.getElementById('bulkDate'); if(b)b.value=''; renderBulk(); });
+  on('bulkDate','change',e=>{ bulkState.date=e.target.value; renderBulk(); if(typeof renderSmakluman==='function') renderSmakluman(); if(typeof renderSuratgambar==='function') renderSuratgambar(); });
+  on('bulkAllDates','click',()=>{ bulkState.date=''; const b=document.getElementById('bulkDate'); if(b)b.value=''; renderBulk(); if(typeof renderSmakluman==='function') renderSmakluman(); if(typeof renderSuratgambar==='function') renderSuratgambar(); });
   on('bulkQ','input',e=>{ bulkState.q=e.target.value; renderBulk(false); });
   on('bulkTickAll','click',()=>{ bulkState.set=new Set(bulkState.ids); renderBulk(false); });
   on('bulkTickNone','click',()=>{ bulkState.set=new Set(); renderBulk(false); });
@@ -4231,8 +4222,8 @@ function suratRef(jld,no){ const mm=String(jld).match(/(\d+)/); const n=mm? mm[1
 
 const smkState={date:'',q:'',set:new Set(),ids:[]};
 const sgmState={date:'',q:'',set:new Set(),ids:[]};
-const smkCfg={depot:'',penjara:'Kompleks Penjara Wanita Kota Kinabalu',jld:'JLD 2',no:69};
-const sgmCfg={depot:'',penjara:'Kompleks Penjara Wanita Kota Kinabalu',jld:'JLD 2',no:69};
+const smkCfg={depot:'',penjara:'Kompleks Penjara Wanita Kota Kinabalu',ref:'IM.101/S-E/W704/1-2/1 Jld.2(69)'};
+const sgmCfg={ref:'IM.101/S-E/W704/1-2/1 Jld.2(70)'};
 
 function suratItemHtml(r, checked){
   return '<label class="bulk-item"><input type="checkbox" data-id="'+r._id+'" '+(checked?'checked':'')+'>'
@@ -4250,25 +4241,34 @@ function suratFilterRows(state, cfg){
   const q=normText(state.q); if(q) rows=rows.filter(function(r){ return normText(r.nama).indexOf(q)!==-1||normText(r.noReman).indexOf(q)!==-1; });
   return rows.slice().sort(function(a,b){ return String(a.nama).localeCompare(String(b.nama)); });
 }
+function suratDate(){ return bulkState.date || todayISO(); }
+function bumpRef(ref){ return String(ref||'').replace(/\((\d+)\)/, function(m,d){ return '('+String(parseInt(d,10)+1).padStart(d.length,'0')+')'; }); }
+function suratRowsFor(depot, penjara, q){
+  let rows=filterByTarikhMasuk(roleScopedData(), bulkState.date);
+  if(depot) rows=rows.filter(function(r){ return normText(r.depot)===depot; });
+  const j = PENJARA_JANTINA[penjara];
+  if(j) rows=rows.filter(function(r){ return normJantina(r.jantina)===j; });
+  const nq=normText(q); if(nq) rows=rows.filter(function(r){ return normText(r.nama).indexOf(nq)!==-1||normText(r.noReman).indexOf(nq)!==-1; });
+  return rows.slice().sort(function(a,b){ return String(a.nama).localeCompare(String(b.nama)); });
+}
 function renderSmakluman(resetTicks){
   const list=document.getElementById('smkList'); if(!list) return;
-  const rows=suratFilterRows(smkState, smkCfg); smkState.ids=rows.map(function(r){return r._id;});
+  const rows=suratRowsFor(smkCfg.depot, smkCfg.penjara, ''); smkState.ids=rows.map(function(r){return r._id;});
   if(resetTicks!==false){ smkState.set=new Set(smkState.ids); } else { const valid=new Set(smkState.ids); smkState.set=new Set(Array.from(smkState.set).filter(function(id){return valid.has(id);})); }
-  document.getElementById('smkCount').textContent=rows.length.toLocaleString('en-MY')+' tahanan'+(smkState.date?' ('+dmy(smkState.date)+')':' (semua tarikh)');
-  list.innerHTML = rows.length? rows.map(function(r){ return suratItemHtml(r, smkState.set.has(r._id)); }).join('') : '<div class="empty-state"><div class="big">Tiada tahanan untuk penapis ini</div>Ubah tarikh/depot atau tekan "Tunjuk Semua Tarikh".</div>';
+  document.getElementById('smkCount').textContent=rows.length.toLocaleString('en-MY')+' tahanan'+(suratDate()?' ('+dmy(suratDate())+')':'');
+  list.innerHTML = rows.length? rows.map(function(r){ return suratItemHtml(r, smkState.set.has(r._id)); }).join('') : '<div class="empty-state"><div class="big">Tiada tahanan untuk penapis ini</div>Ubah Depot/Penjara atau tarikh di Cetak Reman 35.</div>';
   list.querySelectorAll('input[data-id]').forEach(function(cb){ cb.addEventListener('change',function(){ const id=+cb.dataset.id; if(cb.checked)smkState.set.add(id); else smkState.set.delete(id); }); });
-  list.querySelectorAll('[data-printone]').forEach(function(b){ b.addEventListener('click',function(ev){ ev.preventDefault(); const rec=roleScopedData().filter(function(x){return x._id==b.dataset.printone;})[0]; if(rec) suratPrintCommon('makluman', smkCfg, smkState, [rec], [rec]); }); });
+  list.querySelectorAll('[data-printone]').forEach(function(b){ b.addEventListener('click',function(ev){ ev.preventDefault(); const rec=roleScopedData().filter(function(x){return x._id==b.dataset.printone;})[0]; if(rec) suratPrintCommon('makluman', smkCfg, smkCfg.depot, smkCfg.penjara, [rec], [rec]); }); });
 }
 function renderSuratgambar(){
   const list=document.getElementById('sgmList'); if(!list) return;
-  const rows=suratFilterRows(sgmState, sgmCfg); sgmState.ids=rows.map(function(r){return r._id;});
+  const rows=suratRowsFor(smkCfg.depot, smkCfg.penjara, sgmState.q); sgmState.ids=rows.map(function(r){return r._id;});
   const valid=new Set(sgmState.ids); sgmState.set=new Set(Array.from(sgmState.set).filter(function(id){return valid.has(id);}));
-  document.getElementById('sgmCount').textContent=rows.length.toLocaleString('en-MY')+' tahanan'+(sgmState.date?' ('+dmy(sgmState.date)+')':' (semua tarikh)')+' \u00b7 dipilih: '+sgmState.set.size;
-  list.innerHTML = rows.length? rows.map(function(r){ return suratItemHtml(r, sgmState.set.has(r._id)); }).join('') : '<div class="empty-state"><div class="big">Tiada tahanan untuk penapis ini</div>Ubah tarikh/depot atau tekan "Tunjuk Semua Tarikh".</div>';
+  document.getElementById('sgmCount').textContent=rows.length.toLocaleString('en-MY')+' tahanan'+(suratDate()?' ('+dmy(suratDate())+')':'')+' \u00b7 dipilih: '+sgmState.set.size;
+  list.innerHTML = rows.length? rows.map(function(r){ return suratItemHtml(r, sgmState.set.has(r._id)); }).join('') : '<div class="empty-state"><div class="big">Tiada tahanan untuk penapis ini</div>Ikut tetapan Surat Kemasukan / tarikh Cetak Reman 35.</div>';
   list.querySelectorAll('input[data-id]').forEach(function(cb){ cb.addEventListener('change',function(){ const id=+cb.dataset.id; if(cb.checked)sgmState.set.add(id); else sgmState.set.delete(id); document.getElementById('sgmCount').textContent=rows.length.toLocaleString('en-MY')+' tahanan \u00b7 dipilih: '+sgmState.set.size; }); });
-  list.querySelectorAll('[data-printone]').forEach(function(b){ b.addEventListener('click',function(ev){ ev.preventDefault(); const rec=roleScopedData().filter(function(x){return x._id==b.dataset.printone;})[0]; if(rec) suratPrintCommon('gambar', sgmCfg, sgmState, [rec], rows); }); });
+  list.querySelectorAll('[data-printone]').forEach(function(b){ b.addEventListener('click',function(ev){ ev.preventDefault(); const rec=roleScopedData().filter(function(x){return x._id==b.dataset.printone;})[0]; if(rec) suratPrintCommon('gambar', sgmCfg, smkCfg.depot, smkCfg.penjara, [rec], rows); }); });
 }
-
 function suratLetterPage(cfg){
   let para2;
   if(cfg.kind==='makluman'){
@@ -4314,39 +4314,39 @@ function suratGroupByDepot(recs, depotFilter){
   if(other.length) groups.push({depot:'KOTA KINABALU', recs:other});
   return groups;
 }
-function suratPrintCommon(kind, cfg, state, selectedRecs, allRows){
+function suratPrintCommon(kind, refCfg, depot, penjara, selectedRecs, allRows){
   if(!(typeof can!=='undefined' && can('reman35'))){ toast('Akses tidak dibenarkan untuk peranan anda.','error'); return; }
   if(!selectedRecs.length){ toast('Sila pilih sekurang-kurangnya seorang tahanan.','error'); return; }
-  const dateIso = state.date || todayISO();
-  const groups = suratGroupByDepot(selectedRecs, cfg.depot);
-  let no = parseInt(cfg.no,10)||1;
+  const dateIso = suratDate();
+  const groups = suratGroupByDepot(selectedRecs, depot);
+  let ref = trimText(refCfg.ref) || 'IM.101/S-E/W704/1-2/1 Jld.2(1)';
   const pages=[];
   groups.forEach(function(g){
-    const ref = suratRef(cfg.jld, no);
     let totalN=g.recs.length;
     if(kind==='gambar'){ const tot=allRows.filter(function(r){return normText(r.depot)===g.depot;}).length; if(tot) totalN=tot; }
     const lcfg={ kind:kind, tajuk:(kind==='makluman'?'MAKLUMAN KEMASUKAN BANDUAN DAGANG':'PERMOHONAN SALINAN GAMBAR BAGI TUJUAN SIASATAN'),
-      addrKey:g.depot, ref:ref, dateIso:dateIso, totalN:totalN, selectedN:g.recs.length, penjara:cfg.penjara,
+      addrKey:g.depot, ref:ref, dateIso:dateIso, totalN:totalN, selectedN:g.recs.length, penjara:penjara,
       tarikhTeks:(dmyDot(dateIso)+' ('+hariMY(dateIso)+')') };
     pages.push(suratLetterPage(lcfg));
     pages.push(suratLampiranPage(g.recs, ref, dateIso));
-    no++;
+    ref = bumpRef(ref);
   });
   const area=document.getElementById('printArea');
   area.innerHTML=pages.join('');
   const cleanup=function(){ window.removeEventListener('afterprint',cleanup); area.innerHTML=''; };
   window.addEventListener('afterprint',cleanup);
   waitImages(area, function(){ setTimeout(function(){ window.print(); setTimeout(cleanup, 1500); }, 60); });
-  cfg.no=no;
-  const inp=document.getElementById(kind==='makluman'?'smkNo':'sgmNo'); if(inp) inp.value=no;
+  refCfg.ref=ref;
+  const inp=document.getElementById(kind==='makluman'?'smkRef':'sgmRef'); if(inp) inp.value=ref;
 }
 function printSmakluman(){
   const recs=smkState.ids.filter(function(id){return smkState.set.has(id);}).map(function(id){return roleScopedData().filter(function(r){return r._id===id;})[0];}).filter(Boolean);
-  suratPrintCommon('makluman', smkCfg, smkState, recs, recs);
+  suratPrintCommon('makluman', smkCfg, smkCfg.depot, smkCfg.penjara, recs, recs);
 }
 function printSuratgambar(){
   const recs=sgmState.ids.filter(function(id){return sgmState.set.has(id);}).map(function(id){return roleScopedData().filter(function(r){return r._id===id;})[0];}).filter(Boolean);
-  suratPrintCommon('gambar', sgmCfg, sgmState, recs, suratFilterRows(sgmState, sgmCfg));
+  const allRows=suratRowsFor(smkCfg.depot, smkCfg.penjara, sgmState.q);
+  suratPrintCommon('gambar', sgmCfg, smkCfg.depot, smkCfg.penjara, recs, allRows);
 }
 let cetakTabCurrent='reman35';
 function cetakTab(which){
@@ -4360,28 +4360,17 @@ function cetakTab(which){
 }
 function initSmakluman(){
   const on=function(id,ev,fn){ const e=document.getElementById(id); if(e) e.addEventListener(ev,fn); };
-  const bd=document.getElementById('smkDate'); if(bd){ smkState.date=yesterdayISO(); bd.value=smkState.date; }
-  on('smkDate','change',function(e){ smkState.date=e.target.value; renderSmakluman(); });
-  on('smkAllDates','click',function(){ smkState.date=''; const b=document.getElementById('smkDate'); if(b)b.value=''; renderSmakluman(); });
-  on('smkQ','input',function(e){ smkState.q=e.target.value; renderSmakluman(false); });
-  on('smkDepot','change',function(e){ smkCfg.depot=e.target.value; renderSmakluman(); });
-  on('smkPenjara','change',function(e){ smkCfg.penjara=e.target.value; renderSmakluman(); });
-  on('smkJld','change',function(e){ smkCfg.jld=e.target.value; });
-  on('smkNo','input',function(e){ const v=parseInt(e.target.value,10); if(v) smkCfg.no=v; });
+  on('smkDepot','change',function(e){ smkCfg.depot=e.target.value; renderSmakluman(); if(document.getElementById('sgmList')) renderSuratgambar(); });
+  on('smkPenjara','change',function(e){ smkCfg.penjara=e.target.value; renderSmakluman(); if(document.getElementById('sgmList')) renderSuratgambar(); });
+  on('smkRef','input',function(e){ smkCfg.ref=e.target.value; });
   on('smkTickAll','click',function(){ smkState.set=new Set(smkState.ids); renderSmakluman(false); });
   on('smkTickNone','click',function(){ smkState.set=new Set(); renderSmakluman(false); });
   on('smkPrint','click',printSmakluman);
 }
 function initSuratgambar(){
   const on=function(id,ev,fn){ const e=document.getElementById(id); if(e) e.addEventListener(ev,fn); };
-  const bd=document.getElementById('sgmDate'); if(bd){ sgmState.date=yesterdayISO(); bd.value=sgmState.date; }
-  on('sgmDate','change',function(e){ sgmState.date=e.target.value; renderSuratgambar(); });
-  on('sgmAllDates','click',function(){ sgmState.date=''; const b=document.getElementById('sgmDate'); if(b)b.value=''; renderSuratgambar(); });
   on('sgmQ','input',function(e){ sgmState.q=e.target.value; renderSuratgambar(); });
-  on('sgmDepot','change',function(e){ sgmCfg.depot=e.target.value; renderSuratgambar(); });
-  on('sgmPenjara','change',function(e){ sgmCfg.penjara=e.target.value; renderSuratgambar(); });
-  on('sgmJld','change',function(e){ sgmCfg.jld=e.target.value; });
-  on('sgmNo','input',function(e){ const v=parseInt(e.target.value,10); if(v) sgmCfg.no=v; });
+  on('sgmRef','input',function(e){ sgmCfg.ref=e.target.value; });
   on('sgmTickAll','click',function(){ sgmState.set=new Set(sgmState.ids); renderSuratgambar(); });
   on('sgmTickNone','click',function(){ sgmState.set=new Set(); renderSuratgambar(); });
   on('sgmPrint','click',printSuratgambar);
