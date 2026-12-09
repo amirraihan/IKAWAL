@@ -918,7 +918,7 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
               <div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#3d4d61;margin-bottom:4px">RUJ. KAMI</div>
               <div style="display:flex;gap:6px;align-items:center">
                 <span style="font-weight:600;color:#3d4d61;white-space:nowrap;font-size:13px">JIM(S)SBH / KKA / 700-3/2/4</span>
-                <select class="sel" id="smkJld" style="max-width:110px"><option>JLD 1</option><option selected>JLD 2</option><option>JLD 3</option></select>
+                <select class="sel" id="smkJld" style="max-width:110px"><option>JLD 1</option><option>JLD 2</option><option selected>JLD 3</option></select>
                 <input type="number" min="1" class="sel" id="smkNo" value="69" style="max-width:90px">
               </div>
             </div>
@@ -939,7 +939,7 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
               <div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#3d4d61;margin-bottom:4px">RUJ. KAMI</div>
               <div style="display:flex;gap:6px;align-items:center">
                 <span style="font-weight:600;color:#3d4d61;white-space:nowrap;font-size:13px">JIM(S)SBH / KKA / 700-3/2/4</span>
-                <select class="sel" id="sgmJld" style="max-width:110px"><option>JLD 1</option><option selected>JLD 2</option><option>JLD 3</option></select>
+                <select class="sel" id="sgmJld" style="max-width:110px"><option>JLD 1</option><option>JLD 2</option><option selected>JLD 3</option></select>
                 <input type="number" min="1" class="sel" id="sgmNo" value="70" style="max-width:90px">
               </div>
             </div>
@@ -4232,8 +4232,8 @@ function suratRef(jld,no){ const mm=String(jld).match(/(\d+)/); const n=mm? mm[1
 
 const smkState={date:'',q:'',set:new Set(),ids:[]};
 const sgmState={date:'',q:'',set:new Set(),ids:[]};
-const smkCfg={depot:'PAPAR',penjara:'Kompleks Penjara Wanita Kota Kinabalu',jld:'JLD 2',no:69};
-const sgmCfg={jld:'JLD 2',no:70};
+const smkCfg={depot:'PAPAR',penjara:'Kompleks Penjara Wanita Kota Kinabalu',jld:'JLD 3',no:69};
+const sgmCfg={jld:'JLD 3',no:70};
 
 function suratItemHtml(r, checked, withCheck){
   const box = withCheck? '<input type="checkbox" data-id="'+r._id+'" '+(checked?'checked':'')+'>' : '';
@@ -4320,7 +4320,7 @@ function suratLampiranPage(recs, ref, dateIso){
     +'<table class="ptu-tbl"><thead><tr><th style="width:8%">BIL.</th><th style="width:34%">NAMA BANDUAN BEBAS</th><th style="width:16%">JANTINA / UMUR</th><th style="width:28%">BANGSA / WARGANEGARA</th><th style="width:14%">NO. REMAN</th></tr></thead><tbody>'+rows+'</tbody></table>'
     +'<div class="ptu-tamat">TAMAT</div></div>';
 }
-function suratRefBuild(jld,no){ return 'JIM(S)SBH / KKA / 700-3/2/4 '+jld+' ('+String(parseInt(no,10)||0).padStart(2,'0')+')'; }
+function suratRefBuild(jld,no){ const mm=String(jld).match(/(\d+)/); const n=mm? mm[1] : '3'; return 'IM.101/S-E/W704/1-2/1 Jld.'+n+'('+String(parseInt(no,10)||0).padStart(2,'0')+')'; }
 function suratPrintCommon(kind, refCfg, depot, penjara, selectedRecs){
   if(!(typeof can!=='undefined' && can('reman35'))){ toast('Akses tidak dibenarkan untuk peranan anda.','error'); return; }
   if(!selectedRecs.length){ toast('Tiada tahanan untuk dicetak. Sila pilih tahanan di Cetak Reman 35.','error'); return; }
