@@ -913,10 +913,19 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
           <h3>Tetapan Surat Kemasukan</h3>
           <div class="toolbar" style="margin-top:14px;flex-wrap:wrap;align-items:flex-end">
             <label class="fld" style="max-width:180px">Depot<select class="sel" id="smkDepot"><option value="">Semua Depot</option><option value="PAPAR">Depot Papar</option><option value="KOTA KINABALU">Depot Kota Kinabalu</option></select></label>
-            <label class="fld" style="max-width:250px">Penjara<select class="sel" id="smkPenjara"><option>Kompleks Penjara Wanita Kota Kinabalu</option><option>Penjara Pusat Kota Kinabalu</option></select></label>
-            <label class="fld" style="flex:1;min-width:280px">Ruj. Kami<input type="text" class="sel" id="smkRef" value="IM.101/S-E/W704/1-2/1 Jld.2(69)"></label>
+            <label class="fld" style="max-width:250px">Penjara<select class="sel" id="smkPenjara"><option>Semua Penjara</option><option selected>Kompleks Penjara Wanita Kota Kinabalu</option><option>Penjara Pusat Kota Kinabalu</option></select></label>
+            <div style="min-width:360px">
+              <div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#3d4d61;margin-bottom:4px">RUJ. KAMI</div>
+              <div style="display:flex;gap:6px;align-items:center">
+                <span style="font-weight:600;color:#3d4d61;white-space:nowrap;font-size:13px">JIM(S)SBH / KKA / 700-3/2/4</span>
+                <select class="sel" id="smkJld" style="max-width:110px"><option>JLD 1</option><option selected>JLD 2</option><option>JLD 3</option></select>
+                <input type="number" min="1" class="sel" id="smkNo" value="69" style="max-width:90px">
+              </div>
+            </div>
           </div>
           <div class="count-note" id="smkInfo" style="margin-top:12px"></div>
+          <div class="count-note" id="smkWarn" style="margin-top:6px;color:#a63a3a"></div>
+          <div class="count-note" id="smkDebug" style="margin-top:6px;color:#8796aa;font-size:11px"></div>
           <div class="toolbar" style="margin-top:10px">
             <button class="btn btn-gold" id="smkPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak Surat Kemasukan + Lampiran A</button>
           </div>
@@ -927,10 +936,19 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
           <h3>Tetapan Surat Mohon Gambar</h3>
           <div class="toolbar" style="margin-top:14px;flex-wrap:wrap;align-items:flex-end">
             <label class="fld" style="max-width:180px">Depot<select class="sel" id="sgmDepot"><option value="">Semua Depot</option><option value="PAPAR">Depot Papar</option><option value="KOTA KINABALU">Depot Kota Kinabalu</option></select></label>
-            <label class="fld" style="max-width:250px">Penjara<select class="sel" id="sgmPenjara"><option>Kompleks Penjara Wanita Kota Kinabalu</option><option>Penjara Pusat Kota Kinabalu</option></select></label>
-            <label class="fld" style="flex:1;min-width:300px">Ruj. Kami<input type="text" class="sel" id="sgmRef" value="IM.101/S-E/W704/1-2/1 Jld.2(70)"></label>
+            <label class="fld" style="max-width:250px">Penjara<select class="sel" id="sgmPenjara"><option>Semua Penjara</option><option selected>Kompleks Penjara Wanita Kota Kinabalu</option><option>Penjara Pusat Kota Kinabalu</option></select></label>
+            <div style="min-width:360px">
+              <div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#3d4d61;margin-bottom:4px">RUJ. KAMI</div>
+              <div style="display:flex;gap:6px;align-items:center">
+                <span style="font-weight:600;color:#3d4d61;white-space:nowrap;font-size:13px">JIM(S)SBH / KKA / 700-3/2/4</span>
+                <select class="sel" id="sgmJld" style="max-width:110px"><option>JLD 1</option><option selected>JLD 2</option><option>JLD 3</option></select>
+                <input type="number" min="1" class="sel" id="sgmNo" value="70" style="max-width:90px">
+              </div>
+            </div>
           </div>
           <div class="count-note" id="sgmInfo" style="margin-top:12px"></div>
+          <div class="count-note" id="sgmWarn" style="margin-top:6px;color:#a63a3a"></div>
+          <div class="count-note" id="sgmDebug" style="margin-top:6px;color:#8796aa;font-size:11px"></div>
           <div class="toolbar" style="margin-top:10px">
             <span class="count-note" style="flex:1">Buang tanda untuk tahanan yang <b>TIDAK</b> dimohon gambar.</span>
             <button class="btn btn-ghost btn-sm" id="sgmTickAll">Pilih Semua</button>
@@ -4218,8 +4236,8 @@ function suratRef(jld,no){ const mm=String(jld).match(/(\d+)/); const n=mm? mm[1
 
 const smkState={date:'',q:'',set:new Set(),ids:[]};
 const sgmState={date:'',q:'',set:new Set(),ids:[]};
-const smkCfg={depot:'',penjara:'Kompleks Penjara Wanita Kota Kinabalu',ref:'IM.101/S-E/W704/1-2/1 Jld.2(69)'};
-const sgmCfg={ref:'IM.101/S-E/W704/1-2/1 Jld.2(70)'};
+const smkCfg={depot:'',penjara:'Kompleks Penjara Wanita Kota Kinabalu',jld:'JLD 2',no:69};
+const sgmCfg={jld:'JLD 2',no:70};
 
 function suratItemHtml(r, checked, withCheck){
   const box = withCheck? '<input type="checkbox" data-id="'+r._id+'" '+(checked?'checked':'')+'>' : '';
@@ -4241,6 +4259,15 @@ function suratDate(){ return bulkState.date || todayISO(); }
 function bumpRef(ref){ return String(ref||'').replace(/\((\d+)\)/, function(m,d){ return '('+String(parseInt(d,10)+1).padStart(d.length,'0')+')'; }); }
 let photoSelected = new Set();
 let photoInit = false;
+function collapseSpaces(s){ return String(s||'').split(' ').filter(function(x){return x;}).join(' '); }
+function normDepotKey(v){ let s=normText(v).toLowerCase().split('depot').join(' '); return collapseSpaces(s); }
+function normPenjaraKey(v){ let s=normText(v).toLowerCase().split('kompleks').join(' ').split('penjara').join(' '); return collapseSpaces(s); }
+function keyMatch(dataVal, filterVal, fn){
+  const d=fn(dataVal), f=fn(filterVal);
+  if(!d || !f) return true;
+  return d===f || d.indexOf(f)>=0 || f.indexOf(d)>=0;
+}
+function penjaraDataMissing(rows){ return !rows.some(function(r){ return normPenjaraKey(r.penjara); }); }
 function refreshSuratFromReman(){ photoInit=false; if(typeof renderSmakluman==='function') renderSmakluman(); if(typeof renderSuratgambar==='function') renderSuratgambar(true); }
 function selectedTahananRecs(){
   const byId={}; roleScopedData().forEach(function(r){ byId[r._id]=r; });
@@ -4249,12 +4276,15 @@ function selectedTahananRecs(){
 function sortByName(rows){ return rows.slice().sort(function(a,b){ return String(a.nama).localeCompare(String(b.nama)); }); }
 function kemasukanRecs(){
   let rows=selectedTahananRecs();
-  if(smkCfg.depot) rows=rows.filter(function(r){ return normText(r.depot)===smkCfg.depot; });
-  const j=PENJARA_JANTINA[smkCfg.penjara]; if(j) rows=rows.filter(function(r){ return normJantina(r.jantina)===j; });
+  if(smkCfg.depot) rows=rows.filter(function(r){ return keyMatch(r.depot, smkCfg.depot, normDepotKey); });
+  if(smkCfg.penjara && smkCfg.penjara!=='Semua Penjara') rows=rows.filter(function(r){ return keyMatch(r.penjara, smkCfg.penjara, normPenjaraKey); });
   return sortByName(rows);
 }
 function suratDate(){ return bulkState.date || todayISO(); }
-function bumpRef(ref){ return String(ref||'').replace(/\((\d+)\)/, function(m,d){ return '('+String(parseInt(d,10)+1).padStart(d.length,'0')+')'; }); }
+function dbgLine(sel){
+  const s3=sel.slice(0,3);
+  return 'Data Depot contoh: ['+s3.map(function(r){ return esc(normText(r.depot)||'(kosong)'); }).join(', ')+'] | Data Penjara contoh: ['+s3.map(function(r){ return esc(normText(r.penjara)||'(tiada)'); }).join(', ')+']';
+}
 function syncDepotPenjara(){
   const d1=document.getElementById('smkDepot'), d2=document.getElementById('sgmDepot');
   const p1=document.getElementById('smkPenjara'), p2=document.getElementById('sgmPenjara');
@@ -4265,16 +4295,18 @@ function renderSmakluman(){
   const info=document.getElementById('smkInfo'); if(!info) return;
   syncDepotPenjara();
   const sel=selectedTahananRecs();
-  const btn=document.getElementById('smkPrint');
-  if(!sel.length){ info.innerHTML='Tiada tahanan. Sila pilih tahanan di tab <b>Reman 35</b> dulu.'; if(btn) btn.disabled=true; return; }
+  const warn=document.getElementById('smkWarn'), dbg=document.getElementById('smkDebug'), btn=document.getElementById('smkPrint');
+  if(!sel.length){ info.innerHTML='Tiada tahanan. Sila pilih tahanan di tab <b>Reman 35</b> dulu.'; if(warn)warn.innerHTML=''; if(dbg)dbg.innerHTML=''; if(btn)btn.disabled=true; return; }
   const recs=kemasukanRecs();
   info.innerHTML='<b>'+sel.length.toLocaleString('en-MY')+'</b> tahanan dipilih dari <b>Cetak Reman 35</b> - auto. Tarikh: <b>'+dmy(suratDate())+'</b>'+(recs.length!==sel.length? (' &middot; selepas tapisan Depot/Penjara: <b>'+recs.length+'</b>'):'');
+  if(warn) warn.innerHTML=(smkCfg.penjara && smkCfg.penjara!=='Semua Penjara' && penjaraDataMissing(sel)) ? 'Data Penjara tiada dalam Excel - tapisan Penjara tidak digunakan.' : '';
+  if(dbg) dbg.innerHTML=dbgLine(sel);
   if(btn) btn.disabled=false;
 }
 function renderSuratgambar(reset){
   const list=document.getElementById('sgmList'); if(!list) return;
   syncDepotPenjara();
-  const info=document.getElementById('sgmInfo');
+  const info=document.getElementById('sgmInfo'), warn=document.getElementById('sgmWarn'), dbg=document.getElementById('sgmDebug');
   const rows=sortByName(selectedTahananRecs());
   const ids=rows.map(function(r){return r._id;}); sgmState.ids=ids;
   if(reset!==false || !photoInit){ photoSelected=new Set(ids); photoInit=true; } else { const valid=new Set(ids); photoSelected=new Set(Array.from(photoSelected).filter(function(id){return valid.has(id);})); }
@@ -4282,6 +4314,8 @@ function renderSuratgambar(reset){
   if(info){
     info.innerHTML = rows.length? ('<b>'+rows.length.toLocaleString('en-MY')+'</b> tahanan dari <b>Cetak Reman 35</b> - auto. Tarikh: <b>'+dmy(suratDate())+'</b> &middot; dipilih untuk gambar: <b>'+photoSelected.size+'</b>') : 'Tiada tahanan. Sila pilih tahanan di tab <b>Reman 35</b> dulu.';
   }
+  if(warn) warn.innerHTML='';
+  if(dbg) dbg.innerHTML=rows.length? dbgLine(rows):'';
   list.innerHTML = rows.length? rows.map(function(r){ return suratItemHtml(r, photoSelected.has(r._id), true); }).join('') : '<div class="empty-state"><div class="big">Tiada tahanan</div>Pilih tarikh &amp; tahanan pada <b>Cetak Reman 35</b>.</div>';
   list.querySelectorAll('input[data-id]').forEach(function(cb){ cb.addEventListener('change',function(){ const id=+cb.dataset.id; if(cb.checked)photoSelected.add(id); else photoSelected.delete(id); if(info) info.innerHTML='<b>'+rows.length.toLocaleString('en-MY')+'</b> tahanan dari <b>Cetak Reman 35</b> - auto. Tarikh: <b>'+dmy(suratDate())+'</b> &middot; dipilih untuk gambar: <b>'+photoSelected.size+'</b>'; }); });
 }
@@ -4325,35 +4359,38 @@ function suratLampiranPage(recs, ref, dateIso){
 function suratGroupByDepot(recs, depotFilter){
   if(depotFilter) return [{depot:depotFilter, recs:recs}];
   const keys=['PAPAR','KOTA KINABALU']; const groups=[];
-  keys.forEach(function(k){ const g=recs.filter(function(r){return normText(r.depot)===k;}); if(g.length) groups.push({depot:k, recs:g}); });
-  const other=recs.filter(function(r){ return keys.indexOf(normText(r.depot))===-1; });
+  keys.forEach(function(k){ const g=recs.filter(function(r){return normDepotKey(r.depot)===normDepotKey(k);}); if(g.length) groups.push({depot:k, recs:g}); });
+  const other=recs.filter(function(r){ return keys.indexOf(normText(r.depot))===-1 && !(normDepotKey(r.depot)==='papar') && !(normDepotKey(r.depot)==='kota kinabalu'); });
   if(other.length) groups.push({depot:'KOTA KINABALU', recs:other});
   return groups;
 }
+function suratRefBuild(jld,no){ return 'JIM(S)SBH / KKA / 700-3/2/4 '+jld+' ('+String(parseInt(no,10)||0).padStart(2,'0')+')'; }
 function suratPrintCommon(kind, refCfg, depot, penjara, selectedRecs, allRows){
   if(!(typeof can!=='undefined' && can('reman35'))){ toast('Akses tidak dibenarkan untuk peranan anda.','error'); return; }
   if(!selectedRecs.length){ toast('Tiada tahanan untuk dicetak. Sila pilih tahanan di Cetak Reman 35.','error'); return; }
   const dateIso = suratDate();
+  const penjaraTeks = (penjara && penjara!=='Semua Penjara') ? penjara : 'Kompleks Penjara Wanita Kota Kinabalu';
   const groups = suratGroupByDepot(selectedRecs, depot);
-  let ref = trimText(refCfg.ref) || 'IM.101/S-E/W704/1-2/1 Jld.2(1)';
+  let jld = refCfg.jld || 'JLD 2'; let no = parseInt(refCfg.no,10)||1;
   const pages=[];
   groups.forEach(function(g){
+    const ref = suratRefBuild(jld, no);
     let totalN=g.recs.length;
-    if(kind==='gambar'){ const tot=allRows.filter(function(r){return normText(r.depot)===g.depot;}).length; if(tot) totalN=tot; }
+    if(kind==='gambar'){ const tot=allRows.filter(function(r){return normDepotKey(r.depot)===normDepotKey(g.depot);}).length; if(tot) totalN=tot; }
     const lcfg={ kind:kind, tajuk:(kind==='makluman'?'MAKLUMAN KEMASUKAN BANDUAN DAGANG':'PERMOHONAN SALINAN GAMBAR BAGI TUJUAN SIASATAN'),
-      addrKey:g.depot, ref:ref, dateIso:dateIso, totalN:totalN, selectedN:g.recs.length, penjara:penjara,
+      addrKey:g.depot, ref:ref, dateIso:dateIso, totalN:totalN, selectedN:g.recs.length, penjara:penjaraTeks,
       tarikhTeks:(dmyDot(dateIso)+' ('+hariMY(dateIso)+')') };
     pages.push(suratLetterPage(lcfg));
     pages.push(suratLampiranPage(g.recs, ref, dateIso));
-    ref = bumpRef(ref);
+    no++;
   });
   const area=document.getElementById('printArea');
   area.innerHTML=pages.join('');
   const cleanup=function(){ window.removeEventListener('afterprint',cleanup); area.innerHTML=''; };
   window.addEventListener('afterprint',cleanup);
   waitImages(area, function(){ setTimeout(function(){ window.print(); setTimeout(cleanup, 1500); }, 60); });
-  refCfg.ref=ref;
-  const inp=document.getElementById(kind==='makluman'?'smkRef':'sgmRef'); if(inp) inp.value=ref;
+  refCfg.no=no;
+  const inp=document.getElementById(kind==='makluman'?'smkNo':'sgmNo'); if(inp) inp.value=no;
 }
 function printSmakluman(){
   const recs=kemasukanRecs();
@@ -4380,14 +4417,16 @@ function initSmakluman(){
   const on=function(id,ev,fn){ const e=document.getElementById(id); if(e) e.addEventListener(ev,fn); };
   on('smkDepot','change',function(e){ setDepot(e.target.value); });
   on('smkPenjara','change',function(e){ setPenjara(e.target.value); });
-  on('smkRef','input',function(e){ smkCfg.ref=e.target.value; });
+  on('smkJld','change',function(e){ smkCfg.jld=e.target.value; });
+  on('smkNo','input',function(e){ const v=parseInt(e.target.value,10); if(v) smkCfg.no=v; });
   on('smkPrint','click',printSmakluman);
 }
 function initSuratgambar(){
   const on=function(id,ev,fn){ const e=document.getElementById(id); if(e) e.addEventListener(ev,fn); };
   on('sgmDepot','change',function(e){ setDepot(e.target.value); });
   on('sgmPenjara','change',function(e){ setPenjara(e.target.value); });
-  on('sgmRef','input',function(e){ sgmCfg.ref=e.target.value; });
+  on('sgmJld','change',function(e){ sgmCfg.jld=e.target.value; });
+  on('sgmNo','input',function(e){ const v=parseInt(e.target.value,10); if(v) sgmCfg.no=v; });
   on('sgmTickAll','click',function(){ photoSelected=new Set(sgmState.ids); renderSuratgambar(false); });
   on('sgmTickNone','click',function(){ photoSelected=new Set(); renderSuratgambar(false); });
   on('sgmPrint','click',printSuratgambar);
