@@ -2445,19 +2445,32 @@ function tempohIssuesFromRows(rows){
   rows.forEach((r,i)=>{ const n = remandDaysInclusive(r.tarikhMasuk, r.tarikhTamat); if(n !== null && n !== REMAND_STD_DAYS) out.push({ no:i+1, nama:r.nama, noReman:r.noReman, hari:n }); });
   return out;
 }
-function tempohWarnBlock(rows){
-  const issues = tempohIssuesFromRows(rows);
-  if(!issues.length) return { html:'', count:0 };
-  const list = issues.slice(0,50).map(x=>'<tr><td style="padding:5px 8px;border-bottom:1px solid #f4e6c8">'+x.no+'</td><td style="padding:5px 8px;border-bottom:1px solid #f4e6c8;font-weight:600">'+esc(normText(x.nama)||'-')+'</td><td style="padding:5px 8px;border-bottom:1px solid #f4e6c8">'+esc(normText(x.noReman)||'-')+'</td><td style="padding:5px 8px;border-bottom:1px solid #f4e6c8;text-align:right">'+x.hari+' hari</td></tr>').join('');
-  const more = issues.length>50 ? '<div style="padding:6px 8px;font-size:11.5px;color:#8a6d1d">… dan '+(issues.length-50)+' lagi.</div>' : '';
-  const html = '<div style="margin-top:14px">'+
-      '<div style="font-size:13px;font-weight:700;color:#8a6d1d;margin-bottom:6px">Amaran: '+issues.length+' baris tempohnya BUKAN 14 hari</div>'+
-      '<div class="modal-scroll" style="max-height:170px;border:1px solid #f0e0b0;border-radius:9px;background:#fffdf6">'+
-        '<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#fff8e6"><th style="text-align:left;padding:6px 8px;color:#8a6d1d">#</th><th style="text-align:left;padding:6px 8px;color:#8a6d1d">Nama</th><th style="text-align:left;padding:6px 8px;color:#8a6d1d">No. Reman</th><th style="text-align:right;padding:6px 8px;color:#8a6d1d">Tempoh</th></tr></thead><tbody>'+list+'</tbody></table>'+more+
-      '</div>'+
-      '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12.5px;color:#8a6d1d"><input type="checkbox" id="tempohAck"> Saya faham &mdash; teruskan simpan (akan ditanda sebagai bukan 14 hari).</label>'+
-    '</div>';
-  return { html:html, count:issues.length };
+function tamatFixBlock(rows){
+  const need = [];
+  rows.forEach(function(r,i){
+    const after = addDaysStore(r.tarikhMasuk, REMAND_STD_DAYS-1);
+    const before = r.tarikhTamat;
+    if(after && before !== after){
+      const d = remandDaysInclusive(r.tarikhMasuk, before);
+      need.push({ no:i+1, nama:r.nama, before:before, after:after, hari:(d!==null? d : '-') });
+    }
+  });
+  const list = need.slice(0,3).map(function(x){
+    return '<tr>'
+      +'<td style="padding:5px 8px;border-bottom:1px solid #eef1f6">'+x.no+'</td>'
+      +'<td style="padding:5px 8px;border-bottom:1px solid #eef1f6;font-weight:600">'+esc(normText(x.nama)||'-')+'</td>'
+      +'<td style="padding:5px 8px;border-bottom:1px solid #eef1f6">'+esc(displayDate(x.before))+' ('+x.hari+' hari)</td>'
+      +'<td style="padding:5px 8px;border-bottom:1px solid #eef1f6;color:#2f6b52;font-weight:600">'+esc(displayDate(x.after))+' (14 hari)</td>'
+    +'</tr>';
+  }).join('');
+  const head = '<div style="font-size:13px;font-weight:700;color:#2f6b52;margin-bottom:6px">'+need.length+' baris akan dibetulkan kepada 14 hari (Tarikh Masuk + 13 hari)</div>';
+  const table = need.length
+    ? '<div class="modal-scroll" style="max-height:180px;border:1px solid #cfe0d6;border-radius:9px;background:#f6fbf8"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#eef7f1"><th style="text-align:left;padding:6px 8px;color:#2f6b52">#</th><th style="text-align:left;padding:6px 8px;color:#2f6b52">Nama</th><th style="text-align:left;padding:6px 8px;color:#2f6b52">SEBELUM (Tamat)</th><th style="text-align:left;padding:6px 8px;color:#2f6b52">SELEPAS (Tamat)</th></tr></thead><tbody>'+list+'</tbody></table>'+(need.length>3?'<div style="padding:6px 8px;font-size:11.5px;color:#2f6b52">\u2026 dan '+(need.length-3)+' lagi.</div>':'')+'</div>'
+    : '<div style="font-size:12.5px;color:#2f6b52">Semua Tarikh Tamat sudah betul (14 hari).</div>';
+  const ack = need.length
+    ? '<label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:12.5px;color:#2f6b52;line-height:1.4"><input type="checkbox" id="tamatAck" style="margin-top:2px"> Saya faham - sistem akan betulkan semua Tarikh Tamat kepada 14 hari (Tarikh Masuk + 13 hari) sebelum simpan.</label>'
+    : '';
+  return { html:'<div style="margin-top:14px">'+head+table+ack+'</div>', count:need.length };
 }
 const TARIKH_LOG_KEY = 'iringkawal_bpk_2026_tarikh_log_v1';
 function addTarikhLog(entry){ try{ const a = JSON.parse(localStorage.getItem(TARIKH_LOG_KEY)||'[]'); a.unshift(entry); localStorage.setItem(TARIKH_LOG_KEY, JSON.stringify(a.slice(0,500))); }catch(e){} }
@@ -2706,15 +2719,13 @@ function openUploadModeModal(){
 function openReplaceConfirm(){
   closeOverlay('uploadModeOverlay');
   const n = pendingUpload.rows.length;
-  const tb = tempohWarnBlock(pendingUpload.rows);
-  const tk = tarikhWarnBlock(pendingUpload.rows);
+  const tb = tamatFixBlock(pendingUpload.rows);
   document.getElementById('modalRoot').innerHTML = '<div class="overlay open" id="replaceOverlay"><div class="modal" style="max-width:580px">'+
       '<div class="modal-head"><h3 style="color:#a63a3a">Gantikan Semua Data</h3><button class="x" data-close="replaceOverlay">&times;</button></div>'+
       '<div class="modal-body">'+
         '<div style="background:#fdecec;border:1px solid #f0c9c9;border-radius:10px;padding:13px 15px;color:#8f2f2f;font-size:13px;line-height:1.6"><b>Amaran:</b> Semua data lama ('+DATA.length.toLocaleString('en-MY')+' rekod) akan dipadam dan digantikan dengan data baru ('+n.toLocaleString('en-MY')+' rekod). Tindakan ini <b>tidak boleh dibatalkan</b>.</div>'+
         '<p class="muted" style="font-size:12px;margin:14px 0 6px">Backup automatik data lama (CSV) akan dimuat turun sebelum data dipadam.</p>'+
         tb.html+
-        tk.html+
         '<label class="fld" style="display:block">Taip <b>PADAM</b> untuk sahkan'+
           '<input class="sel" id="replaceWord" placeholder="PADAM" autocomplete="off" style="margin-top:6px;text-transform:uppercase">'+
         '</label>'+
@@ -2731,8 +2742,7 @@ function openReplaceConfirm(){
   btn.addEventListener('click', ()=>{
     const typed = normText(input.value)==='PADAM';
     if(!typed){ clicks++; if(clicks<2){ hint.innerHTML='<b style="color:#a63a3a">Klik butang sekali lagi untuk sahkan</b>, atau taip "PADAM".'; return; } }
-    if(tb.count){ const ack = document.getElementById('tempohAck'); if(!ack || !ack.checked){ hint.innerHTML='<b style="color:#8a6d1d">Sila tandakan kotak "Saya faham" untuk baris bukan 14 hari.</b>'; return; } }
-    if(tk.count){ const a2 = document.getElementById('tarikhAck'); if(!a2 || !a2.checked){ hint.innerHTML='<b style="color:#a63a3a">Sila tandakan kotak "Saya faham" untuk tarikh bukan tahun semasa.</b>'; return; } }
+    if(tb.count){ const ack = document.getElementById('tamatAck'); if(!ack || !ack.checked){ hint.innerHTML='<b style="color:#2f6b52">Sila tandakan kotak "Saya faham" untuk membetulkan Tarikh Tamat kepada 14 hari.</b>'; return; } }
     doReplaceUpload();
   });
 }
@@ -2743,8 +2753,7 @@ function doReplaceUpload(){
   _idc = 0;
   DATA = rows.map(o=>{ const n={_id:++_idc}; COLS.forEach(c=>{ n[c.k]=(o[c.k]===undefined?'':o[c.k]); }); return n; });
   _idc = DATA.length;
-  DATA.forEach(o=>{ const d = remandDaysInclusive(o.tarikhMasuk, o.tarikhTamat); o.tempohBukan14 = (d!==null && d!==REMAND_STD_DAYS); if(o.tempohBukan14) addTempohLog({ tarikh:stamp(), nama:o.nama, noReman:o.noReman, hari:d, sumber:'UPLOAD-REPLACE' }); });
-  DATA.forEach(o=>{ const cur=new Date().getFullYear(); const ym=dateYearOf(o.tarikhMasuk), yt=dateYearOf(o.tarikhTamat); if((ym!==null&&ym!==cur)||(yt!==null&&yt!==cur)) addTarikhLog({ tarikh:stamp(), nama:o.nama, noReman:o.noReman, masuk:o.tarikhMasuk, tamat:o.tarikhTamat, sumber:'UPLOAD-REPLACE' }); });
+  DATA.forEach(o=>{ const t=addDaysStore(o.tarikhMasuk, REMAND_STD_DAYS-1); if(t) o.tarikhTamat=t; o.tempohBukan14=false; });
   saveData();
   closeOverlay('replaceOverlay');
   const pengguna = currentUser ? (currentUser.name||currentUser.username) : '-';
@@ -2760,8 +2769,7 @@ function doReplaceUpload(){
 function openAppendConfirm(){
   closeOverlay('uploadModeOverlay');
   const rows = pendingUpload.rows;
-  const tb = tempohWarnBlock(rows);
-  const tk = tarikhWarnBlock(rows);
+  const tb = tamatFixBlock(rows);
   const existing = new Set(DATA.map(r=>normText(r.noReman)).filter(Boolean));
   const seen = new Set();
   const dups = [], blanks = [];
@@ -2804,14 +2812,12 @@ function openAppendConfirm(){
         (blanks.length? '<div style="margin-top:12px;font-size:12.5px;color:#3d4d61"><b>'+blanks.length+'</b> baris tiada No. Reman &mdash; akan diisi automatik ikut turutan.</div>':'')+
         dupBlock+
         tb.html+
-        tk.html+
       '</div>'+
       '<div class="modal-foot"><button class="btn btn-ghost" data-close="appendOverlay">Batal</button><button class="btn btn-primary" id="doAppend">Tambah Sekarang</button></div>'+
     '</div></div>';
   bindOverlayClose(document.getElementById('appendOverlay'));
   document.getElementById('doAppend').addEventListener('click', ()=>{
-    if(tb.count){ const ack = document.getElementById('tempohAck'); if(!ack || !ack.checked){ toast('Sila tandakan kotak "Saya faham" untuk baris bukan 14 hari.','error'); return; } }
-    if(tk.count){ const a2 = document.getElementById('tarikhAck'); if(!a2 || !a2.checked){ toast('Sila tandakan kotak "Saya faham" untuk tarikh bukan tahun semasa.','error'); return; } }
+    if(tb.count){ const ack = document.getElementById('tamatAck'); if(!ack || !ack.checked){ toast('Sila tandakan kotak "Saya faham" untuk membetulkan Tarikh Tamat kepada 14 hari.','error'); return; } }
     const sel = document.querySelector('input[name="dupMode"]:checked');
     doAppendUpload(sel ? sel.value : 'skip');
   });
@@ -2839,7 +2845,7 @@ function doAppendUpload(dupMode){
     usedNow.add(normText(row.noReman));
     newRows.push(row);
   });
-  newRows.forEach(row=>{ const o={_id:++_idc}; COLS.forEach(c=>{ o[c.k]=row[c.k]; }); const d=remandDaysInclusive(o.tarikhMasuk,o.tarikhTamat); o.tempohBukan14=(d!==null&&d!==REMAND_STD_DAYS); if(o.tempohBukan14) addTempohLog({ tarikh:stamp(), nama:o.nama, noReman:o.noReman, hari:d, sumber:'UPLOAD-APPEND' }); const cur=new Date().getFullYear(); const ym=dateYearOf(o.tarikhMasuk), yt=dateYearOf(o.tarikhTamat); if((ym!==null&&ym!==cur)||(yt!==null&&yt!==cur)) addTarikhLog({ tarikh:stamp(), nama:o.nama, noReman:o.noReman, masuk:o.tarikhMasuk, tamat:o.tarikhTamat, sumber:'UPLOAD-APPEND' }); DATA.push(o); added++; });
+  newRows.forEach(row=>{ const o={_id:++_idc}; COLS.forEach(c=>{ o[c.k]=row[c.k]; }); const t=addDaysStore(o.tarikhMasuk, REMAND_STD_DAYS-1); if(t) o.tarikhTamat=t; o.tempohBukan14=false; DATA.push(o); added++; });
   saveData();
   closeOverlay('appendOverlay');
   const lastReman = maxSeqIn('noReman');
