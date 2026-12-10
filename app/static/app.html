@@ -1226,12 +1226,14 @@ function loadData(){
       if(Array.isArray(arr) && arr.length){
         DATA = arr.map(o=>{ const n={_id: o._id||++_idc}; COLS.forEach(c=>{ n[c.k] = normText(o[c.k]); }); n.tarikhMasuk=String(o.tarikhMasuk||''); n.tarikhTamat=String(o.tarikhTamat||''); if(o.tempohBukan14) n.tempohBukan14=true; return n; });
         _idc = DATA.reduce((m,o)=>Math.max(m,o._id||0),0);
+        normalizeTamatAll();
         return;
       }
     }catch(e){}
   }
   DATA = DEFAULT_DATA.map(rowFromArray);
   _idc = DATA.length;
+  normalizeTamatAll();
 }
 function setDataFromArrays(rows){
   _idc = 0;
@@ -2339,7 +2341,8 @@ function formFieldHTML(c, val){
       </select>
       <input type="text" id="${id}_other" class="sel" placeholder="Taip ${esc(c.label)}…" style="margin-top:6px;display:none">`;
   } else if(c.type==='date'){
-    control = `<input type="date" id="${id}" value="${esc(dateToInput(val))}">`;
+    const ro = (c.k==='tarikhTamat') ? ' readonly title="Auto: Tarikh Masuk + 13 hari" style="background:#f3f4f6;cursor:not-allowed"' : '';
+    control = `<input type="date" id="${id}" value="${esc(dateToInput(val))}"${ro}>`;
   } else if(c.type==='num'){
     control = `<input type="number" min="0" max="120" id="${id}" value="${esc(val)}">`;
   } else if(c.k==='catatan'){
@@ -2373,6 +2376,7 @@ function saveForm(existing){
   const excludeId = existing ? existing._id : null;
   if(obj.noReman && findDupNoReman(obj.noReman, excludeId)){ toast('No. Reman ini sudah wujud.','error'); return; }
   if(obj.nomborFail && findDupNomborFail(obj.nomborFail, excludeId)){ toast('Nombor Fail ini sudah wujud.','error'); return; }
+  const _tamat = addDaysStore(obj.tarikhMasuk, REMAND_STD_DAYS-1); if(_tamat) obj.tarikhTamat = _tamat;
   const tdays = remandDaysInclusive(obj.tarikhMasuk, obj.tarikhTamat);
   obj.tempohBukan14 = (tdays !== null && tdays !== REMAND_STD_DAYS);
   if(existing){
@@ -2412,6 +2416,17 @@ function addDaysInput(inputStr, n){
   if(isNaN(d)) return '';
   d.setDate(d.getDate() + n);
   return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+}
+function addDaysStore(store, n){ const d=toDate(store); if(!d) return ''; d.setDate(d.getDate()+n); return fmtStore(d); }
+function normalizeTamatAll(){
+  let changed=false;
+  DATA.forEach(function(r){
+    if(!r.tarikhMasuk) return;
+    const t = addDaysStore(r.tarikhMasuk, REMAND_STD_DAYS-1);
+    if(t && t!==r.tarikhTamat){ r.tarikhTamat=t; changed=true; }
+    r.tempohBukan14 = (remandDaysInclusive(r.tarikhMasuk, r.tarikhTamat) !== REMAND_STD_DAYS);
+  });
+  if(changed){ try{ saveData(); }catch(e){} }
 }
 function findDupNoReman(val, excludeId){
   const v = normText(val); if(!v) return false;
