@@ -978,7 +978,6 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
           <div class="count-note" id="pdWarn" style="margin-top:6px;color:#a63a3a"></div>
           <div class="count-note" id="pdWarn2" style="margin-top:6px;color:#b09563"></div>
           <div class="toolbar" style="margin-top:10px">
-            <button class="btn btn-ghost btn-sm" id="pdPreview">Pratonton</button>
             <button class="btn btn-gold" id="pdPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak / Simpan PDF</button>
           </div>
         </div>
@@ -4457,12 +4456,12 @@ function renderPindah(){
   const recs=pindahRecs();
   const penjara=smkCfg.penjara;
   const info=document.getElementById('pdInfo'), warn=document.getElementById('pdWarn'), warn2=document.getElementById('pdWarn2');
-  const btn=document.getElementById('pdPrint'), pv=document.getElementById('pdPreview');
+  const btn=document.getElementById('pdPrint');
   if(!recs.length){
     if(info) info.innerHTML='Tiada banduan pada tarikh ini.';
     if(warn) warn.innerHTML='Tiada Surat Makluman Kemasukan pada tarikh ini.';
     if(warn2) warn2.innerHTML='';
-    if(btn) btn.disabled=true; if(pv) pv.disabled=true;
+    if(btn) btn.disabled=true;
     return;
   }
   const tteks=dmyDot(tarikhMasukISO())+' ('+hariMY(tarikhMasukISO())+')';
@@ -4470,7 +4469,7 @@ function renderPindah(){
   if(warn) warn.innerHTML='';
   const hasMale=recs.some(function(r){ return normText(r.jantina).indexOf('LELAKI')>=0 || normText(r.jantina)==='MALE'; });
   if(warn2) warn2.innerHTML=(penjara==='Kompleks Penjara Wanita Kota Kinabalu' && hasMale) ? 'Amaran: senarai mengandungi banduan LELAKI tetapi penjara dipilih Kompleks Penjara Wanita Kota Kinabalu.' : '';
-  if(btn) btn.disabled=false; if(pv) pv.disabled=false;
+  if(btn) btn.disabled=false;
 }
 function pindahLetterPage(cfg){
   return '<div class="ptu-letter">'
@@ -4522,7 +4521,6 @@ function initPindah(){
   on('pdNo','input',function(e){ const v=parseInt(e.target.value,10); if(v) pdCfg.no=v; });
   bindOfficer('pd', pdOfficer);
   on('pdPrint','click',pindahPrint);
-  on('pdPreview','click',pindahPreview);
   renderPindah();
 }
 (async function init(){
