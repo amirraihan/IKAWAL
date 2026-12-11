@@ -942,22 +942,12 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
 <div class="card">
           <h3>Tetapan Surat Mohon Gambar</h3>
           <div class="toolbar" style="margin-top:14px;flex-wrap:wrap;align-items:flex-end">
-            <label class="fld" style="max-width:180px">Depot<select class="sel" id="sgmDepot"><option value="PAPAR" selected>Depot Papar</option><option value="KOTA KINABALU">Depot Kota Kinabalu</option></select></label>
-            <label class="fld" style="max-width:280px">Penjara<select class="sel" id="sgmPenjara"><option selected>Kompleks Penjara Wanita Kota Kinabalu</option><option>Penjara Pusat Kota Kinabalu</option><option>Kedua-duanya</option></select></label>
             <div style="min-width:360px">
               <div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#3d4d61;margin-bottom:4px">RUJ. KAMI</div>
               <div style="display:flex;gap:6px;align-items:center">
                 <span style="font-weight:600;color:#3d4d61;white-space:nowrap;font-size:13px">IM.101/S-E/IK/704/1-2/1</span>
                 <select class="sel" id="sgmJld" style="max-width:95px"><option value="1">Jld.1</option><option value="2">Jld.2</option><option value="3" selected>Jld.3</option></select>
                 <span style="font-weight:600;color:#3d4d61">(</span><input type="number" min="1" class="sel" id="sgmNo" value="70" style="max-width:80px"><span style="font-weight:600;color:#3d4d61">)</span>
-              </div>
-            </div>
-            <div style="min-width:300px">
-              <div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#3d4d61;margin-bottom:4px">PEGAWAI PENANDATANGAN</div>
-              <input class="sel" id="sgmPeg" placeholder="Taip nama pegawai..." style="width:100%">
-              <div style="display:flex;gap:6px;margin-top:6px">
-                <input class="sel" id="sgmPang" placeholder="Pangkat (cth TPPI)" style="flex:1">
-                <input class="sel" id="sgmJaw" placeholder="Jawatan" style="flex:1">
               </div>
             </div>
           </div>
@@ -975,15 +965,6 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
 <div class="card">
           <h3>Tetapan Surat Pemindahan Banduan Dagang</h3>
           <div class="toolbar" style="margin-top:14px;flex-wrap:wrap;align-items:flex-end">
-            <label class="fld" style="max-width:290px">Penjara<select class="sel" id="pdPenjara"><option>Penjara Pusat Kota Kinabalu</option><option>Kompleks Penjara Wanita Kota Kinabalu</option></select></label>
-            <div style="min-width:290px">
-              <div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#3d4d61;margin-bottom:4px">PEGAWAI PENANDATANGAN</div>
-              <input class="sel" id="pdPeg" placeholder="Taip nama pegawai..." style="width:100%">
-              <div style="display:flex;gap:6px;margin-top:6px">
-                <input class="sel" id="pdPang" placeholder="Pangkat (cth TPPI)" style="flex:1">
-                <input class="sel" id="pdJaw" placeholder="Jawatan" style="flex:1">
-              </div>
-            </div>
             <div style="min-width:360px">
               <div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#3d4d61;margin-bottom:4px">RUJ. KAMI</div>
               <div style="display:flex;gap:6px;align-items:center">
@@ -4358,9 +4339,9 @@ function renderSuratgambar(reset){
   const ids=rows.map(function(r){return r._id;}); sgmState.ids=ids;
   if(reset!==false || !photoInit){ photoSelected=new Set(ids); photoInit=true; } else { const valid=new Set(ids); photoSelected=new Set(Array.from(photoSelected).filter(function(id){return valid.has(id);})); }
   const btn=document.getElementById('sgmPrint'); if(btn) btn.disabled=!rows.length;
-  if(info){ info.innerHTML = rows.length? ('<b>'+rows.length.toLocaleString('en-MY')+'</b> tahanan akan dicetak &middot; dipilih untuk gambar: <b>'+photoSelected.size+'</b> &middot; Tarikh Masuk: <b>'+dmy(tarikhMasukISO())+'</b>') : 'Tiada tahanan. Sila pilih tahanan di tab <b>Reman 35</b> dulu.'; }
+  if(info){ info.innerHTML = rows.length? ('<b>'+rows.length.toLocaleString('en-MY')+'</b> tahanan akan dicetak - Depot: <b>'+esc(depotShort(smkCfg.depot))+'</b> - Penjara: <b>'+esc(smkCfg.penjara)+'</b> - Tarikh Masuk: <b>'+dmy(tarikhMasukISO())+'</b> - Penandatangan: <b>'+esc(smkOfficer.nama)+'</b> &middot; dipilih untuk gambar: <b>'+photoSelected.size+'</b>') : 'Tiada tahanan. Sila pilih tahanan di tab <b>Reman 35</b> dulu.'; }
   list.innerHTML = rows.length? rows.map(function(r){ return suratItemHtml(r, photoSelected.has(r._id), true); }).join('') : '<div class="empty-state"><div class="big">Tiada tahanan</div>Pilih tarikh &amp; tahanan pada <b>Cetak Reman 35</b>.</div>';
-  list.querySelectorAll('input[data-id]').forEach(function(cb){ cb.addEventListener('change',function(){ const id=+cb.dataset.id; if(cb.checked)photoSelected.add(id); else photoSelected.delete(id); if(info) info.innerHTML='<b>'+rows.length.toLocaleString('en-MY')+'</b> tahanan akan dicetak &middot; dipilih untuk gambar: <b>'+photoSelected.size+'</b> &middot; Tarikh Masuk: <b>'+dmy(tarikhMasukISO())+'</b>'; }); });
+  list.querySelectorAll('input[data-id]').forEach(function(cb){ cb.addEventListener('change',function(){ const id=+cb.dataset.id; if(cb.checked)photoSelected.add(id); else photoSelected.delete(id); if(info) info.innerHTML='<b>'+rows.length.toLocaleString('en-MY')+'</b> tahanan akan dicetak - Depot: <b>'+esc(depotShort(smkCfg.depot))+'</b> - Penjara: <b>'+esc(smkCfg.penjara)+'</b> - Tarikh Masuk: <b>'+dmy(tarikhMasukISO())+'</b> - Penandatangan: <b>'+esc(smkOfficer.nama)+'</b> &middot; dipilih untuk gambar: <b>'+photoSelected.size+'</b>'; }); });
 }
 function suratLetterPage(cfg){
   let para2;
@@ -4423,7 +4404,7 @@ function printSmakluman(){ suratPrintCommon('makluman', smkCfg, smkCfg.depot, sm
 function printSuratgambar(){
   const byId={}; selectedTahananRecs().forEach(function(r){ byId[r._id]=r; });
   const recs=Array.from(photoSelected).map(function(id){return byId[id];}).filter(Boolean);
-  suratPrintCommon('gambar', sgmCfg, smkCfg.depot, smkCfg.penjara, sgmOfficer, sortByName(recs));
+  suratPrintCommon('gambar', sgmCfg, smkCfg.depot, smkCfg.penjara, smkOfficer, sortByName(recs));
 }
 let cetakTabCurrent='reman35';
 function cetakTab(which){
@@ -4464,6 +4445,7 @@ const pdCfg={jld:'3',no:69};
 const pdOfficer={nama:'',pangkat:'TPPI',jawatan:'Ketua Unit Iringkawal'};
 let pdPenjaraTouched=false;
 function depotFullName(key){ return normText(key)==='PAPAR' ? 'Depot Imigresen Papar' : 'Depot Imigresen Kota Kinabalu'; }
+function depotShort(key){ return normText(key)==='PAPAR' ? 'Depot Papar' : 'Depot Kota Kinabalu'; }
 function pindahRecs(){ return sortByName(selectedTahananRecs()); }
 function pindahAutoPenjara(recs){
   if(pdPenjaraTouched) return;
@@ -4473,8 +4455,7 @@ function pindahAutoPenjara(recs){
 }
 function renderPindah(){
   const recs=pindahRecs();
-  pindahAutoPenjara(recs);
-  const sel=document.getElementById('pdPenjara'); if(sel) sel.value=pdState.penjara;
+  const penjara=smkCfg.penjara;
   const info=document.getElementById('pdInfo'), warn=document.getElementById('pdWarn'), warn2=document.getElementById('pdWarn2');
   const btn=document.getElementById('pdPrint'), pv=document.getElementById('pdPreview');
   if(!recs.length){
@@ -4485,10 +4466,10 @@ function renderPindah(){
     return;
   }
   const tteks=dmyDot(tarikhMasukISO())+' ('+hariMY(tarikhMasukISO())+')';
-  if(info) info.innerHTML='<b>'+recs.length.toLocaleString('en-MY')+'</b> banduan dagang &middot; Depot: <b>'+esc(depotFullName(smkCfg.depot))+'</b> &middot; Penjara: <b>'+esc(pdState.penjara)+'</b> &middot; '+esc(tteks)+' &middot; jam <b>'+esc(PD_MASA)+'</b>';
+  if(info) info.innerHTML='<b>'+recs.length.toLocaleString('en-MY')+'</b> banduan dagang - Depot: <b>'+esc(depotFullName(smkCfg.depot))+'</b> - Penjara: <b>'+esc(penjara)+'</b> - '+esc(tteks)+' - jam <b>'+esc(PD_MASA)+'</b> - Penandatangan: <b>'+esc(smkOfficer.nama)+'</b>';
   if(warn) warn.innerHTML='';
   const hasMale=recs.some(function(r){ return normText(r.jantina).indexOf('LELAKI')>=0 || normText(r.jantina)==='MALE'; });
-  if(warn2) warn2.innerHTML=(pdState.penjara==='Kompleks Penjara Wanita Kota Kinabalu' && hasMale) ? 'Amaran: senarai mengandungi banduan LELAKI tetapi penjara dipilih Kompleks Penjara Wanita Kota Kinabalu.' : '';
+  if(warn2) warn2.innerHTML=(penjara==='Kompleks Penjara Wanita Kota Kinabalu' && hasMale) ? 'Amaran: senarai mengandungi banduan LELAKI tetapi penjara dipilih Kompleks Penjara Wanita Kota Kinabalu.' : '';
   if(btn) btn.disabled=false; if(pv) pv.disabled=false;
 }
 function pindahLetterPage(cfg){
@@ -4515,7 +4496,7 @@ function pindahPages(){
   const recs=pindahRecs(); if(!recs.length) return null;
   const dateIso=todayISO();
   const ref=suratRefBuild(pdCfg.jld, pdCfg.no);
-  const lcfg={ ref:ref, dateIso:dateIso, penjara:pdState.penjara, depot:depotFullName(smkCfg.depot), tarikhTeks:(dmyDot(tarikhMasukISO())+' ('+hariMY(tarikhMasukISO())+')'), masa:PD_MASA, totalN:recs.length, officer:(pdOfficer.nama? pdOfficer : {nama:normText((typeof SETTINGS!=='undefined'&&SETTINGS.nama)?SETTINGS.nama:'')||'MOHD SHAH REZZA BIN ARDIANSHAH',pangkat:'TPPI',jawatan:'Ketua Unit Iringkawal'}) };
+  const lcfg={ ref:ref, dateIso:dateIso, penjara:smkCfg.penjara, depot:depotFullName(smkCfg.depot), tarikhTeks:(dmyDot(tarikhMasukISO())+' ('+hariMY(tarikhMasukISO())+')'), masa:PD_MASA, totalN:recs.length, officer:(smkOfficer.nama? smkOfficer : {nama:normText((typeof SETTINGS!=='undefined'&&SETTINGS.nama)?SETTINGS.nama:'')||'MOHD SHAH REZZA BIN ARDIANSHAH',pangkat:'TPPI',jawatan:'Ketua Unit Iringkawal'}) };
   return { html: pindahLetterPage(lcfg)+suratLampiranPage(recs, ref, dateIso), recs:recs };
 }
 function pindahPrint(){
