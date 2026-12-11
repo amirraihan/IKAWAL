@@ -975,9 +975,7 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
 <div class="card">
           <h3>Tetapan Surat Pemindahan Banduan Dagang</h3>
           <div class="toolbar" style="margin-top:14px;flex-wrap:wrap;align-items:flex-end">
-            <label class="fld" style="max-width:170px">Tarikh<input type="date" class="sel" id="pdTarikh"></label>
             <label class="fld" style="max-width:290px">Penjara<select class="sel" id="pdPenjara"><option>Penjara Pusat Kota Kinabalu</option><option>Kompleks Penjara Wanita Kota Kinabalu</option></select></label>
-            <label class="fld" style="max-width:140px">Masa<input type="text" class="sel" id="pdMasa" value="0900hrs"></label>
             <div style="min-width:290px">
               <div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#3d4d61;margin-bottom:4px">PEGAWAI PENANDATANGAN</div>
               <input class="sel" id="pdPeg" placeholder="Taip nama pegawai..." style="width:100%">
@@ -4324,7 +4322,7 @@ function bindOfficer(pfx, officer){
   on(pfx+'Pang','input',function(e){ officer.pangkat=trimText(e.target.value); });
   on(pfx+'Jaw','input',function(e){ officer.jawatan=trimText(e.target.value); });
 }
-function refreshSuratFromReman(){ photoInit=false; renderSmakluman(); renderSuratgambar(true); }
+function refreshSuratFromReman(){ photoInit=false; renderSmakluman(); renderSuratgambar(true); if(typeof renderPindah==='function') renderPindah(); }
 function selectedTahananRecs(){
   const byId={}; roleScopedData().forEach(function(r){ byId[r._id]=r; });
   return bulkState.ids.filter(function(id){ return bulkState.set.has(id); }).map(function(id){ return byId[id]; }).filter(Boolean);
@@ -4460,12 +4458,13 @@ function initSuratgambar(){
   on('sgmTickNone','click',function(){ photoSelected=new Set(); renderSuratgambar(false); });
   on('sgmPrint','click',printSuratgambar);
 }
-const pdState={date:'',penjara:'Penjara Pusat Kota Kinabalu',masa:'0900hrs'};
+const pdState={penjara:'Penjara Pusat Kota Kinabalu'};
+const PD_MASA='0900hrs';
 const pdCfg={jld:'3',no:69};
 const pdOfficer={nama:'',pangkat:'TPPI',jawatan:'Ketua Unit Iringkawal'};
 let pdPenjaraTouched=false;
 function depotFullName(key){ return normText(key)==='PAPAR' ? 'Depot Imigresen Papar' : 'Depot Imigresen Kota Kinabalu'; }
-function pindahRecs(){ return sortByName(filterByTarikhMasuk(roleScopedData(), pdState.date)); }
+function pindahRecs(){ return sortByName(selectedTahananRecs()); }
 function pindahAutoPenjara(recs){
   if(pdPenjaraTouched) return;
   const male=recs.some(function(r){ return normText(r.jantina).indexOf('LELAKI')>=0 || normText(r.jantina)==='MALE'; });
@@ -4473,9 +4472,6 @@ function pindahAutoPenjara(recs){
   pdState.penjara = (female && !male) ? 'Kompleks Penjara Wanita Kota Kinabalu' : 'Penjara Pusat Kota Kinabalu';
 }
 function renderPindah(){
-  const dt=document.getElementById('pdTarikh'); if(!dt) return;
-  if(!pdState.date) pdState.date=todayISO();
-  dt.value=pdState.date;
   const recs=pindahRecs();
   pindahAutoPenjara(recs);
   const sel=document.getElementById('pdPenjara'); if(sel) sel.value=pdState.penjara;
@@ -4488,8 +4484,8 @@ function renderPindah(){
     if(btn) btn.disabled=true; if(pv) pv.disabled=true;
     return;
   }
-  const tteks=dmyDot(pdState.date)+' ('+hariMY(pdState.date)+')';
-  if(info) info.innerHTML='<b>'+recs.length.toLocaleString('en-MY')+'</b> banduan dagang &middot; Depot: <b>'+esc(depotFullName(smkCfg.depot))+'</b> &middot; Penjara: <b>'+esc(pdState.penjara)+'</b> &middot; '+esc(tteks)+' &middot; jam <b>'+esc(pdState.masa)+'</b>';
+  const tteks=dmyDot(tarikhMasukISO())+' ('+hariMY(tarikhMasukISO())+')';
+  if(info) info.innerHTML='<b>'+recs.length.toLocaleString('en-MY')+'</b> banduan dagang &middot; Depot: <b>'+esc(depotFullName(smkCfg.depot))+'</b> &middot; Penjara: <b>'+esc(pdState.penjara)+'</b> &middot; '+esc(tteks)+' &middot; jam <b>'+esc(PD_MASA)+'</b>';
   if(warn) warn.innerHTML='';
   const hasMale=recs.some(function(r){ return normText(r.jantina).indexOf('LELAKI')>=0 || normText(r.jantina)==='MALE'; });
   if(warn2) warn2.innerHTML=(pdState.penjara==='Kompleks Penjara Wanita Kota Kinabalu' && hasMale) ? 'Amaran: senarai mengandungi banduan LELAKI tetapi penjara dipilih Kompleks Penjara Wanita Kota Kinabalu.' : '';
@@ -4519,7 +4515,7 @@ function pindahPages(){
   const recs=pindahRecs(); if(!recs.length) return null;
   const dateIso=todayISO();
   const ref=suratRefBuild(pdCfg.jld, pdCfg.no);
-  const lcfg={ ref:ref, dateIso:dateIso, penjara:pdState.penjara, depot:depotFullName(smkCfg.depot), tarikhTeks:(dmyDot(pdState.date)+' ('+hariMY(pdState.date)+')'), masa:pdState.masa, totalN:recs.length, officer:(pdOfficer.nama? pdOfficer : {nama:normText((typeof SETTINGS!=='undefined'&&SETTINGS.nama)?SETTINGS.nama:'')||'MOHD SHAH REZZA BIN ARDIANSHAH',pangkat:'TPPI',jawatan:'Ketua Unit Iringkawal'}) };
+  const lcfg={ ref:ref, dateIso:dateIso, penjara:pdState.penjara, depot:depotFullName(smkCfg.depot), tarikhTeks:(dmyDot(tarikhMasukISO())+' ('+hariMY(tarikhMasukISO())+')'), masa:PD_MASA, totalN:recs.length, officer:(pdOfficer.nama? pdOfficer : {nama:normText((typeof SETTINGS!=='undefined'&&SETTINGS.nama)?SETTINGS.nama:'')||'MOHD SHAH REZZA BIN ARDIANSHAH',pangkat:'TPPI',jawatan:'Ketua Unit Iringkawal'}) };
   return { html: pindahLetterPage(lcfg)+suratLampiranPage(recs, ref, dateIso), recs:recs };
 }
 function pindahPrint(){
@@ -4539,11 +4535,8 @@ function pindahPreview(){
   document.getElementById('pvPindahPrint').addEventListener('click',function(){ closeOverlay('pvPindah'); pindahPrint(); });
 }
 function initPindah(){
-  if(!pdState.date) pdState.date=todayISO();
   const on=function(id,ev,fn){ const e=document.getElementById(id); if(e) e.addEventListener(ev,fn); };
-  on('pdTarikh','change',function(e){ pdState.date=e.target.value; pdPenjaraTouched=false; renderPindah(); });
   on('pdPenjara','change',function(e){ pdState.penjara=e.target.value; pdPenjaraTouched=true; renderPindah(); });
-  on('pdMasa','input',function(e){ pdState.masa=trimText(e.target.value)||'0900hrs'; });
   on('pdJld','change',function(e){ pdCfg.jld=e.target.value; });
   on('pdNo','input',function(e){ const v=parseInt(e.target.value,10); if(v) pdCfg.no=v; });
   bindOfficer('pd', pdOfficer);
