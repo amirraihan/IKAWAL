@@ -452,15 +452,26 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
 #remanChips .count-note{font-size:10px}
 /* Kotak penapis Analitik Reman: semua medan dalam SATU kad, grid 3 lajur, chip di kanan */
 .reman-filter-card{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 18px}
-.reman-filter-card .f-head{flex:1 1 100%;display:flex;align-items:baseline;gap:8px}
-.reman-filter-card .f-head b{font-size:9px;letter-spacing:.9px;text-transform:uppercase;color:#6b7a90}
-.reman-filter-card .f-head .count-note{font-size:9.5px;color:#98a2b3;font-weight:600}
 .reman-filter-card .f-grid{flex:1 1 520px;max-width:700px}
 .reman-filter-card .rm-chips{flex:1 1 230px;align-items:flex-start;margin-top:0;padding-left:16px;border-left:1px solid var(--line)}
 .reman-filter-card .rm-chips .count-note{padding-top:2px}
 @media(max-width:1180px){
   .reman-filter-card .rm-chips{flex:1 1 100%;padding-left:0;border-left:0}
 }
+/* Kad boleh lipat (Penapis Analitik Reman / Penapis Senarai Tahanan) */
+.f-collapse{padding:0;overflow:hidden;background:#fff;box-shadow:var(--shadow-sm);border:1px solid #e3e9f1;margin-bottom:12px}
+.f-collapse:hover{transform:none;box-shadow:var(--shadow-sm);border-color:var(--line-2)}
+.f-collapse>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:7px 11px;font-size:10.5px;font-weight:700;color:var(--navy);letter-spacing:.3px;border-radius:9px}
+.f-collapse>summary:hover{background:#f7f9fc}
+.f-collapse>summary::-webkit-details-marker{display:none}
+.f-collapse>summary::before{content:"\25B8";color:var(--gold-d);font-size:9px}
+.f-collapse[open]>summary::before{content:"\25BE"}
+.f-collapse>summary .f-hint{font-size:9.5px;font-weight:600;color:#98a2b3;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f-collapse>summary .f-active{display:none;margin-left:auto;font-size:9.5px;font-weight:600;color:#4c5f78;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.f-collapse:not([open])>summary .f-hint{display:none}
+.f-collapse:not([open])>summary .f-active{display:block}
+.f-collapse .f-body{padding:1px 11px 9px}
+.f-collapse .muted{font-size:10.5px;line-height:1.35}
 .head-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .pdf-opt-card{padding:0;overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:12px;border:1px solid #e3e9f1}
 .pdf-opt-card:hover{transform:none;box-shadow:var(--shadow-sm);border-color:var(--line-2)}
@@ -799,14 +810,20 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
         </div>
         <span class="count-note" id="senaraiCount"></span>
       </div>
-      <div class="card f-card" style="margin-top:12px">
-        <div class="subhead">Penapis Senarai Tahanan</div>
-        <div class="muted" style="margin:3px 0 8px">Pilih satu atau lebih penapis (boleh digabung). Pilihan dijana dari data sedia ada; pilih "Lain-lain…" untuk taip nilai sendiri.</div>
-        <div class="f-grid" id="senFilterGrid"></div>
-        <div style="margin-top:10px;display:flex;justify-content:flex-end">
-          <button class="btn btn-ghost btn-sm" id="senFilterReset">Set Semula Penapis</button>
+      <details class="card f-collapse" id="senFilterBox" open>
+        <summary>
+          <span class="f-title">Penapis Senarai Tahanan</span>
+          <span class="f-hint">&mdash; Klik untuk tapis senarai</span>
+          <span class="f-active" id="senActiveNote">Tiada penapis &mdash; semua data</span>
+        </summary>
+        <div class="f-body">
+          <div class="muted" style="margin:0 0 7px">Pilih satu atau lebih penapis (boleh digabung). Pilihan dijana dari data sedia ada; pilih "Lain-lain…" untuk taip nilai sendiri.</div>
+          <div class="f-grid" id="senFilterGrid"></div>
+          <div style="margin-top:8px;display:flex;justify-content:flex-end">
+            <button class="btn btn-ghost btn-sm" id="senFilterReset">Set Semula Penapis</button>
+          </div>
         </div>
-      </div>
+      </details>
       <div class="table-wrap">
         <table class="grid" id="senaraiTable"></table>
       </div>
@@ -836,14 +853,19 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
           </button>
         </div>
       </div>
-      <div class="card f-card reman-filter-card">
-        <div class="f-head">
-          <b>Penapis</b>
-          <span class="count-note">Klik untuk tapis KPI, carta &amp; PDF</span>
+      <details class="card f-collapse" id="remanFilterBox" open>
+        <summary>
+          <span class="f-title">Penapis</span>
+          <span class="f-hint">&mdash; Klik untuk tapis KPI, carta &amp; PDF</span>
+          <span class="f-active" id="remanActiveNote">Tiada penapis &mdash; semua data</span>
+        </summary>
+        <div class="f-body">
+          <div class="reman-filter-card">
+            <div class="f-grid" id="remanFilters"></div>
+            <div class="rm-chips" id="remanChips"></div>
+          </div>
         </div>
-        <div class="f-grid" id="remanFilters"></div>
-        <div class="rm-chips" id="remanChips"></div>
-      </div>
+      </details>
       <details class="card pdf-opt-card" id="pdfOptions">
         <summary>
           <span>Pilihan Kandungan PDF</span>
@@ -1675,6 +1697,8 @@ function renderRemanView(){
   fl.innerHTML = mk('warganegara','Warganegara',uniqSorted('warganegara'))+mk('depot','Depot',uniqSorted('depot'))+mk('jantina','Jantina',['LELAKI','PEREMPUAN'])+mk('akta','Akta',RM_AKTA)+mk('keseriusan','Keseriusan',RM_SEV)+(isPegawai()?'':mk('pegawai','Pegawai',uniqSorted('pegawai')))+mk('tindakan','Tindakan',uniqSorted('tindakan'));
   const active=Object.entries(remanF).filter(([,v])=>v);
   document.getElementById('remanChips').innerHTML = active.length ? ('<span class="count-note">Penapis aktif:</span>'+active.map(([k,v])=>'<button class="rm-chip" onclick="remanSet(\''+k+'\',\''+rmA(v)+'\')">'+k+': '+esc(v)+' ✕</button>').join('')) : '<span class="rm-chip grey">Tiada penapis — menunjukkan semua data</span>';
+  const remNote=document.getElementById('remanActiveNote');
+  if(remNote) remNote.textContent = active.length ? 'Penapis aktif: '+active.map(([k,v])=>REMAN_LABELS[k]+': '+v).join(' · ') : 'Tiada penapis — semua data';
   const total=rows.length, usir=rows.filter(r=>normText(r.tindakan)==='USIR').length;
   const usirRate= total? (usir/total*100).toFixed(1):'0.0';
   const over14=rows.filter(r=>{const d=remanDur(r);return d!==null&&d>14;}).length;
@@ -2219,6 +2243,11 @@ function renderSenarai(){
     rows = rows.filter(r=>rowMatchesAi(r, aiState.filters));
   }
   aiState.count = rows.length;
+  const senNote=document.getElementById('senActiveNote');
+  if(senNote){
+    const parts=SEN_FILTERS.filter(f=>senFilters[f.k]).map(f=>f.label+': '+senFilters[f.k]);
+    senNote.textContent = parts.length ? 'Penapis aktif: '+parts.join(' · ') : 'Tiada penapis — semua data';
+  }
   if(senState.sortKey){
     const k = senState.sortKey;
     const col = COLS.find(c=>c.k===k);
