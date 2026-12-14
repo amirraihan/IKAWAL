@@ -439,17 +439,28 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
 .rm-heat-c{border-radius:6px;text-align:center;padding:9px 4px;font-weight:700;cursor:pointer}
 .jim-star{color:#C5A880;font-size:22px;text-shadow:0 0 3px #000}
 /* --- Gaya penapis padat (Analitik Reman / Senarai Tahanan / Laporan PDF) --- */
-.f-card{padding:12px 14px 10px;margin-bottom:12px;box-shadow:var(--shadow-sm)}
+.f-card{padding:9px 12px 9px;margin-bottom:12px;box-shadow:var(--shadow-sm);border:1px solid #e3e9f1}
 .f-card:hover{transform:none;box-shadow:var(--shadow-sm);border-color:var(--line-2)}
 .f-card .subhead{font-size:10px;letter-spacing:.7px;margin-bottom:7px}
 .f-card .muted{font-size:10.5px;line-height:1.35}
-.f-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 10px}
-.f-grid label.fld{gap:2px;font-size:9.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#7a8798}
-.f-grid label.fld .sel{width:100%;height:27px;padding:2px 22px 2px 8px;font-size:11px;line-height:1.2;border-radius:7px;color:#2c3d55}
+.f-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 8px}
+.f-grid label.fld{gap:1px;font-size:8.5px;font-weight:700;letter-spacing:.45px;text-transform:uppercase;color:#8a97a8}
+.f-grid label.fld .sel{width:100%;height:24px;padding:1px 18px 1px 6px;font-size:10.5px;line-height:1.15;border-radius:6px;color:#2c3d55}
 .f-grid label.fld .sel:focus{box-shadow:0 0 0 2px rgba(197,168,128,.16)}
-#remanChips{margin-top:8px;gap:5px}
-#remanChips .rm-chip{padding:2px 8px;font-size:10.5px;border-radius:12px}
-#remanChips .count-note{font-size:10.5px}
+#remanChips{gap:4px}
+#remanChips .rm-chip{padding:1px 7px;font-size:10px;border-radius:11px}
+#remanChips .count-note{font-size:10px}
+/* Kotak penapis Analitik Reman: semua medan dalam SATU kad, grid 3 lajur, chip di kanan */
+.reman-filter-card{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 18px}
+.reman-filter-card .f-head{flex:1 1 100%;display:flex;align-items:baseline;gap:8px}
+.reman-filter-card .f-head b{font-size:9px;letter-spacing:.9px;text-transform:uppercase;color:#6b7a90}
+.reman-filter-card .f-head .count-note{font-size:9.5px;color:#98a2b3;font-weight:600}
+.reman-filter-card .f-grid{flex:1 1 520px;max-width:700px}
+.reman-filter-card .rm-chips{flex:1 1 230px;align-items:flex-start;margin-top:0;padding-left:16px;border-left:1px solid var(--line)}
+.reman-filter-card .rm-chips .count-note{padding-top:2px}
+@media(max-width:1180px){
+  .reman-filter-card .rm-chips{flex:1 1 100%;padding-left:0;border-left:0}
+}
 .head-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .pdf-opt-card{padding:0;overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:14px}
 .pdf-opt-card:hover{transform:none;box-shadow:var(--shadow-sm);border-color:var(--line-2)}
@@ -807,7 +818,11 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
           </button>
         </div>
       </div>
-      <div class="card f-card">
+      <div class="card f-card reman-filter-card">
+        <div class="f-head">
+          <b>Penapis</b>
+          <span class="count-note">Klik untuk tapis KPI, carta &amp; PDF</span>
+        </div>
         <div class="f-grid" id="remanFilters"></div>
         <div class="rm-chips" id="remanChips"></div>
       </div>
