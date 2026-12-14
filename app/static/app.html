@@ -238,6 +238,8 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
   display:flex;align-items:center;gap:9px}
 .subhead::after{content:"";flex:1;height:1px;background:var(--line)}
 .chk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.chart-pick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.chart-pick-grid .chk{padding:10px 12px;font-size:12.5px}
 .chk{display:flex;align-items:center;gap:10px;padding:13px 14px;border:1px solid var(--line);border-radius:11px;cursor:pointer;
   font-weight:600;font-size:13px;color:#3d4d61;transition:.16s;background:#fff}
 .chk:hover{border-color:var(--gold);background:#fffdf8}
@@ -388,6 +390,7 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
   .chart-grid{grid-template-columns:1fr}
   .filter-grid{grid-template-columns:repeat(2,1fr)}
   .chk-grid{grid-template-columns:repeat(2,1fr)}
+  .chart-pick-grid{grid-template-columns:1fr}
 }
 @media(max-width:860px){
   #hamburger{display:block}
@@ -820,6 +823,13 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
                 <option value="correlation">Correlation Matrix Chart</option>
               </select>
             </label>
+          </div>
+          <div class="subhead" style="margin-top:14px">Pilih Carta Yang Nak Dicetak</div>
+          <div class="muted" style="margin-top:4px">Tanda carta/diagram yang hendak dimasukkan ke dalam laporan. Semua ditanda secara lalai.</div>
+          <div class="chart-pick-grid" id="chartPickGrid" style="margin-top:10px"></div>
+          <div class="toolbar" style="margin-top:10px">
+            <button class="btn btn-ghost btn-sm" type="button" id="chartPickAll">Pilih Semua</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="chartPickNone">Nyahpilih Semua</button>
           </div>
         </div>
 
@@ -3028,7 +3038,7 @@ function checked(id){ return document.getElementById(id).checked; }
 function currentOptions(){
   const styleEl = document.getElementById('optChartStyle');
   return { kpi:checked('optKpi'), carta:checked('optCarta'), senarai:checked('optSenarai'), aiSummary:aiSummaryEnabled,
-    chartStyle: (styleEl? styleEl.value : 'bar') };
+    chartStyle: (styleEl? styleEl.value : 'bar'), charts:selectedChartKeys() };
 }
 function filterSummary(){
   const parts = [];
@@ -3187,6 +3197,41 @@ const CHART_DEFS = [
 ];
 const CHART_PALETTE = ['#0F2340','#21486f','#C5A880','#0FB5A6','#7a5c3e','#356180','#8b93a1','#5d7690'];
 const CHART_STYLE_LABEL = {bar:'Bar Chart', column:'Column Chart', line:'Line Chart', area:'Area Chart', pie:'Pie Chart', donut:'Donut Chart', scatter:'Scatter Plot', bubble:'Bubble Chart', groupedBar:'Grouped Bar Chart', stackedBar:'Stacked Bar Chart', stackedColumn:'Stacked Column Chart', pctStackedBar:'100% Stacked Bar Chart', pctStackedColumn:'100% Stacked Column Chart', multiLine:'Multi-Series Line Chart', histogram:'Histogram', box:'Box Plot', violin:'Violin Plot', density:'Density Plot', heatmap:'Heatmap', correlation:'Correlation Matrix Chart'};
+const chartPickState = {};
+function chartPickerDefs(){
+  const el = document.getElementById('optChartStyle');
+  const style = el ? el.value : 'bar';
+  if(style==='heatmap') return [{k:'heatmap', label:'Heatmap'}];
+  if(style==='correlation') return [{k:'correlation', label:'Correlation Matrix Chart'}];
+  if(['histogram','box','violin','density'].indexOf(style)>=0) return [{k:'umur', label:'Taburan Umur Tahanan'}];
+  return CHART_DEFS;
+}
+function buildChartPicker(){
+  const grid = document.getElementById('chartPickGrid');
+  if(!grid) return;
+  grid.innerHTML = chartPickerDefs().map(d=>{
+    const on = chartPickState[d.k] !== false;
+    return `<label class="chk ${on?'on':''}"><input type="checkbox" data-chartpick="${d.k}" ${on?'checked':''}> ${esc(d.label)}</label>`;
+  }).join('');
+  grid.querySelectorAll('[data-chartpick]').forEach(b=>{
+    b.addEventListener('change', ()=>{
+      chartPickState[b.dataset.chartpick] = b.checked;
+      const label = b.closest('.chk'); if(label) label.classList.toggle('on', b.checked);
+    });
+  });
+}
+function selectedChartKeys(){
+  const boxes = Array.from(document.querySelectorAll('[data-chartpick]'));
+  if(!boxes.length) return chartPickerDefs().map(d=>d.k);
+  return boxes.filter(b=>b.checked).map(b=>b.dataset.chartpick);
+}
+function setAllChartPicks(on){
+  document.querySelectorAll('[data-chartpick]').forEach(b=>{
+    b.checked = on;
+    chartPickState[b.dataset.chartpick] = on;
+    const label = b.closest('.chk'); if(label) label.classList.toggle('on', on);
+  });
+}
 function remanBucket(r){
   const d = daysTo(r.tarikhTamat);
   if(d===null) return '(TIADA TARIKH)';
@@ -3209,20 +3254,25 @@ function gridLines(W,H,padL,padB,padT,padR,max){
 function chartSection(rows, opts){
   const total = rows.length;
   const style = (opts && opts.chartStyle) || 'bar';
+  const picked = (opts && Array.isArray(opts.charts)) ? opts.charts : CHART_DEFS.map(d=>d.k);
+  const noneNote = '<div style="color:#98a2b3;font-size:12px">Tiada carta/diagram dipilih untuk dicetak.</div>';
   let h = blockTitle('Carta & Diagram \u2014 ' + (CHART_STYLE_LABEL[style]||'Bar Chart'));
   if(!rows.length) return h + emptyNote();
-  if(style==='heatmap') return h + chartHeatmap(rows);
-  if(style==='correlation') return h + chartCorrelation(rows);
+  if(style==='heatmap') return picked.indexOf('heatmap')>=0 ? h + chartHeatmap(rows) : h + noneNote;
+  if(style==='correlation') return picked.indexOf('correlation')>=0 ? h + chartCorrelation(rows) : h + noneNote;
   if(style==='histogram' || style==='box' || style==='violin' || style==='density'){
+    if(picked.indexOf('umur')<0) return h + noneNote;
     return h + '<div style="margin-top:8px"><div style="font-size:12.5px;font-weight:700;color:#0F2340;margin-bottom:10px">Taburan Umur Tahanan (Tahun)</div>'+chartDistribution(rows, style)+'</div>';
   }
+  const defs = CHART_DEFS.filter(d=> picked.indexOf(d.k) >= 0);
+  if(!defs.length) return h + noneNote;
   if(['groupedBar','stackedBar','stackedColumn','pctStackedBar','pctStackedColumn','multiLine'].indexOf(style)>=0){
-    CHART_DEFS.forEach(d=>{
+    defs.forEach(d=>{
       h += '<div style="margin-top:22px"><div style="font-size:12.5px;font-weight:700;color:#0F2340;margin-bottom:10px">'+esc(d.label)+'</div>'+chartGrouped(rows, d, style)+'</div>';
     });
     return h;
   }
-  CHART_DEFS.forEach(d=>{
+  defs.forEach(d=>{
     const items = countBy(rows, d.get);
     h += '<div style="margin-top:20px"><div style="font-size:12.5px;font-weight:700;color:#0F2340;margin-bottom:10px">'+esc(d.label)+'</div>';
     if(style==='pie') h += chartPie(items, total, false);
@@ -4017,6 +4067,13 @@ function initLaporanControls(){
   const syncCarta = ()=>{ if(cartaOpts) cartaOpts.style.display = (optCarta && optCarta.checked) ? '' : 'none'; };
   if(optCarta) optCarta.addEventListener('change', syncCarta);
   syncCarta();
+  buildChartPicker();
+  const styleSel = document.getElementById('optChartStyle');
+  if(styleSel) styleSel.addEventListener('change', buildChartPicker);
+  const pickAll = document.getElementById('chartPickAll');
+  if(pickAll) pickAll.addEventListener('click', ()=>setAllChartPicks(true));
+  const pickNone = document.getElementById('chartPickNone');
+  if(pickNone) pickNone.addEventListener('click', ()=>setAllChartPicks(false));
   const ov=document.getElementById('previewOverlay');
   ov.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click', ()=>ov.classList.remove('open')));
   ov.addEventListener('click', e=>{ if(e.target===ov) ov.classList.remove('open'); });
