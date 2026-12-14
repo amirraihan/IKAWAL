@@ -472,6 +472,11 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
 .f-collapse:not([open])>summary .f-active{display:block}
 .f-collapse .f-body{padding:1px 11px 9px}
 .f-collapse .muted{font-size:10.5px;line-height:1.35}
+.ai-collapse .f-body{padding:4px 11px 9px}
+.ai-collapse .ai-search-row{gap:8px}
+.ai-collapse .ai-explain{margin-top:6px;font-size:10px;gap:5px}
+.ai-collapse .ai-explain .ai-hint{font-size:10px}
+.ai-collapse .tagchip{font-size:9.5px;padding:2px 8px}
 .head-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .pdf-opt-card{padding:0;overflow:hidden;box-shadow:var(--shadow-sm);margin-bottom:12px;border:1px solid #e3e9f1}
 .pdf-opt-card:hover{transform:none;box-shadow:var(--shadow-sm);border-color:var(--line-2)}
@@ -789,20 +794,23 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
         </div>
         <div id="addBtnWrap"></div>
       </div>
-      <div class="ai-panel">
-        <div class="ai-search-row">
-          <span class="ai-badge">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg>
-            AI CARIAN PINTAR
-          </span>
-          <div class="searchbox">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-            <input type="text" id="aiSearch" placeholder="Tanya AI / Cari Pintar — cth: Filipina perempuan reman tamat minggu ni">
+      <details class="card f-collapse ai-collapse" id="aiSearchBox">
+        <summary>
+          <span class="f-title">AI Carian Pintar</span>
+          <span class="f-hint">&mdash; Klik untuk cari dengan AI</span>
+          <span class="f-active" id="aiActiveNote"></span>
+        </summary>
+        <div class="f-body">
+          <div class="ai-search-row">
+            <div class="searchbox">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              <input type="text" id="aiSearch" placeholder="Tanya AI / Cari Pintar — cth: Filipina perempuan reman tamat minggu ni">
+            </div>
+            <button class="btn btn-ghost btn-sm" id="aiSearchClear">Set Semula</button>
           </div>
-          <button class="btn btn-ghost btn-sm" id="aiSearchClear">Set Semula</button>
+          <div class="ai-explain" id="aiExplain"></div>
         </div>
-        <div class="ai-explain" id="aiExplain"></div>
-      </div>
+      </details>
       <div class="toolbar">
         <div class="searchbox">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
@@ -3839,6 +3847,10 @@ function applyCtx(rows, ctx){ if(!ctx || !Object.keys(ctx).length) return rows; 
 function updateAiExplain(){
   const el = document.getElementById('aiExplain');
   if(!el) return;
+  const note = document.getElementById('aiActiveNote');
+  const inputEl = document.getElementById('aiSearch');
+  const q = inputEl && inputEl.value ? inputEl.value.trim() : '';
+  if(note) note.textContent = aiState.tags.length ? ('Carian aktif: ' + (q || aiState.tags.join(' · '))) : '';
   if(!aiState.tags.length){
     el.innerHTML = `<span class="ai-hint">Contoh: &ldquo;Filipina perempuan reman tamat minggu ni&rdquo;, &ldquo;USIR Papar umur bawah 30&rdquo;, &ldquo;Bebas dengan amaran&rdquo;.</span>`;
     return;
