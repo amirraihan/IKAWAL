@@ -1004,9 +1004,25 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
       </details>
       </div>
       <div id="cetakPanel-makluman" style="display:none">
-<div class="card">
-          <h3>Tetapan Surat Kemasukan</h3>
-          <div class="toolbar" style="margin-top:14px;flex-wrap:wrap;align-items:flex-end">
+      <details class="card f-collapse" id="maklumanPukalBox" open>
+        <summary>
+          <span class="f-title">Cetak Pukal</span>
+          <span class="f-hint">&mdash; Klik untuk cetak pukal</span>
+        </summary>
+        <div class="f-body">
+          <div class="count-note" id="smkInfo"></div>
+          <div class="toolbar" style="margin-top:10px">
+            <button class="btn btn-gold" id="smkPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak Surat Kemasukan + Lampiran A</button>
+          </div>
+        </div>
+      </details>
+      <details class="card f-collapse" id="maklumanSetBox">
+        <summary>
+          <span class="f-title">Tetapan Borang Surat Kemasukan</span>
+          <span class="f-hint">&mdash; Klik untuk tetapan</span>
+        </summary>
+        <div class="f-body">
+          <div class="toolbar" style="flex-wrap:wrap;align-items:flex-end">
             <label class="fld" style="max-width:180px">Depot<select class="sel" id="smkDepot"><option value="PAPAR" selected>Depot Papar</option><option value="KOTA KINABALU">Depot Kota Kinabalu</option></select></label>
             <label class="fld" style="max-width:280px">Penjara<select class="sel" id="smkPenjara"><option selected>Kompleks Penjara Wanita Kota Kinabalu</option><option>Penjara Pusat Kota Kinabalu</option><option>Kedua-duanya</option></select></label>
             <div style="min-width:360px">
@@ -1026,16 +1042,33 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
               </div>
             </div>
           </div>
-          <div class="count-note" id="smkInfo" style="margin-top:12px"></div>
-          <div class="toolbar" style="margin-top:10px">
-            <button class="btn btn-gold" id="smkPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak Surat Kemasukan + Lampiran A</button>
-          </div>
         </div>
+      </details>
       </div>
       <div id="cetakPanel-gambar" style="display:none">
-<div class="card">
-          <h3>Tetapan Surat Mohon Gambar</h3>
-          <div class="toolbar" style="margin-top:14px;flex-wrap:wrap;align-items:flex-end">
+      <details class="card f-collapse" id="gambarPukalBox" open>
+        <summary>
+          <span class="f-title">Cetak Pukal</span>
+          <span class="f-hint">&mdash; Klik untuk cetak pukal</span>
+        </summary>
+        <div class="f-body">
+          <div class="count-note" id="sgmInfo"></div>
+          <div class="toolbar" style="margin-top:10px">
+            <span class="count-note" style="flex:1">Buang tanda untuk tahanan yang <b>TIDAK</b> dimohon gambar.</span>
+            <button class="btn btn-ghost btn-sm" id="sgmTickAll">Pilih Semua</button>
+            <button class="btn btn-ghost btn-sm" id="sgmTickNone">Kosongkan</button>
+            <button class="btn btn-gold" id="sgmPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak Surat Mohon Gambar + Lampiran A</button>
+          </div>
+          <div class="bulk-list" id="sgmList"></div>
+        </div>
+      </details>
+      <details class="card f-collapse" id="gambarSetBox">
+        <summary>
+          <span class="f-title">Tetapan Borang Surat Mohon Gambar</span>
+          <span class="f-hint">&mdash; Klik untuk tetapan</span>
+        </summary>
+        <div class="f-body">
+          <div class="toolbar" style="flex-wrap:wrap;align-items:flex-end">
             <div style="min-width:360px">
               <div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#3d4d61;margin-bottom:4px">RUJ. KAMI</div>
               <div style="display:flex;gap:6px;align-items:center">
@@ -1045,20 +1078,31 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
               </div>
             </div>
           </div>
-          <div class="count-note" id="sgmInfo" style="margin-top:12px"></div>
-          <div class="toolbar" style="margin-top:10px">
-            <span class="count-note" style="flex:1">Buang tanda untuk tahanan yang <b>TIDAK</b> dimohon gambar.</span>
-            <button class="btn btn-ghost btn-sm" id="sgmTickAll">Pilih Semua</button>
-            <button class="btn btn-ghost btn-sm" id="sgmTickNone">Kosongkan</button>
-            <button class="btn btn-gold" id="sgmPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak Surat Mohon Gambar + Lampiran A</button>
-          </div>
-          <div class="bulk-list" id="sgmList"></div>
         </div>
+      </details>
       </div>
       <div id="cetakPanel-pindah" style="display:none">
-<div class="card">
-          <h3>Tetapan Surat Pemindahan Banduan Dagang</h3>
-          <div class="toolbar" style="margin-top:14px;flex-wrap:wrap;align-items:flex-end">
+      <details class="card f-collapse" id="pindahPukalBox" open>
+        <summary>
+          <span class="f-title">Cetak Pukal</span>
+          <span class="f-hint">&mdash; Klik untuk cetak pukal</span>
+        </summary>
+        <div class="f-body">
+          <div class="count-note" id="pdInfo"></div>
+          <div class="count-note" id="pdWarn" style="margin-top:6px;color:#a63a3a"></div>
+          <div class="count-note" id="pdWarn2" style="margin-top:6px;color:#b09563"></div>
+          <div class="toolbar" style="margin-top:10px">
+            <button class="btn btn-gold" id="pdPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak / Simpan PDF</button>
+          </div>
+        </div>
+      </details>
+      <details class="card f-collapse" id="pindahSetBox">
+        <summary>
+          <span class="f-title">Tetapan Borang Surat Pemindahan</span>
+          <span class="f-hint">&mdash; Klik untuk tetapan</span>
+        </summary>
+        <div class="f-body">
+          <div class="toolbar" style="flex-wrap:wrap;align-items:flex-end">
             <div style="min-width:360px">
               <div style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#3d4d61;margin-bottom:4px">RUJ. KAMI</div>
               <div style="display:flex;gap:6px;align-items:center">
@@ -1068,13 +1112,8 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
               </div>
             </div>
           </div>
-          <div class="count-note" id="pdInfo" style="margin-top:12px"></div>
-          <div class="count-note" id="pdWarn" style="margin-top:6px;color:#a63a3a"></div>
-          <div class="count-note" id="pdWarn2" style="margin-top:6px;color:#b09563"></div>
-          <div class="toolbar" style="margin-top:10px">
-            <button class="btn btn-gold" id="pdPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg> Cetak / Simpan PDF</button>
-          </div>
         </div>
+      </details>
       </div>
     </section>
 
