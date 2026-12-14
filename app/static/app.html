@@ -963,34 +963,45 @@ label.fld input:focus,label.fld select:focus{border-color:var(--gold);box-shadow
         <button class="btn btn-ghost btn-sm" data-cetak="pindah">Pemindahan Banduan Dagang</button>
       </div>
       <div id="cetakPanel-reman35">
-      <div class="card">
-        <h3>Cetak Pukal</h3>
-        <div class="muted" style="margin-top:4px">Pilih tarikh kemasukan (lalai: semalam). Tanda kotak, kemudian cetak.</div>
-        <div class="toolbar" style="margin-top:14px">
-          <label class="fld" style="max-width:220px">Tarikh Masuk<input type="date" class="sel" id="bulkDate"></label>
-          <button class="btn btn-ghost btn-sm" id="bulkAllDates">Tunjuk Semua Tarikh</button>
-          <div class="searchbox" style="max-width:240px"><input type="text" id="bulkQ" placeholder="Cari nama..."></div>
-          <span class="count-note" id="bulkCount"></span>
+      <details class="card f-collapse" id="cetakPukalBox" open>
+        <summary>
+          <span class="f-title">Cetak Pukal</span>
+          <span class="f-hint">&mdash; Klik untuk cetak pukal</span>
+        </summary>
+        <div class="f-body">
+          <div class="muted">Pilih tarikh kemasukan (lalai: semalam). Tanda kotak, kemudian cetak.</div>
+          <div class="toolbar" style="margin-top:10px">
+            <label class="fld" style="max-width:220px">Tarikh Masuk<input type="date" class="sel" id="bulkDate"></label>
+            <button class="btn btn-ghost btn-sm" id="bulkAllDates">Tunjuk Semua Tarikh</button>
+            <div class="searchbox" style="max-width:240px"><input type="text" id="bulkQ" placeholder="Cari nama..."></div>
+            <span class="count-note" id="bulkCount"></span>
+          </div>
+          <div class="toolbar">
+            <button class="btn btn-ghost btn-sm" id="bulkTickAll">Pilih Semua</button>
+            <button class="btn btn-ghost btn-sm" id="bulkTickNone">Kosongkan</button>
+            <button class="btn btn-gold" id="bulkPrint">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg>
+              Cetak Semua Yang Dipilih
+            </button>
+          </div>
+          <div class="bulk-list" id="bulkList"></div>
         </div>
-        <div class="toolbar">
-          <button class="btn btn-ghost btn-sm" id="bulkTickAll">Pilih Semua</button>
-          <button class="btn btn-ghost btn-sm" id="bulkTickNone">Kosongkan</button>
-          <button class="btn btn-gold" id="bulkPrint">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 01-2-2v-3a2 2 0 012-2h16a2 2 0 012 2v3a2 2 0 01-2 2h-2"/></svg>
-            Cetak Semua Yang Dipilih
-          </button>
+      </details>
+      <details class="card f-collapse" id="reman35SetBox">
+        <summary>
+          <span class="f-title">Tetapan Borang Reman 35</span>
+          <span class="f-hint">&mdash; Klik untuk tetapan</span>
+        </summary>
+        <div class="f-body">
+          <div class="muted">No. Rujukan dibentuk sebagai <b>Awalan + Nombor Fail</b> tahanan (cth: IM.101/S-E/IK/803/4(218)2026).</div>
+          <div class="form-grid" style="grid-template-columns:1fr;margin-top:10px">
+            <label class="fld">No. Rujukan Atas (awalan)<input type="text" id="setRef" placeholder="IM.101/S-E/IK/803/4"></label>
+            <label class="fld">Nama Ketua Unit<input type="text" id="setName" placeholder="MOHD SHAH REZZA BIN ARDIANSHAH"></label>
+            <label class="fld">Jawatan Ketua Unit<input type="text" id="setJawatan"></label>
+          </div>
+          <div style="margin-top:10px"><button class="btn btn-primary" id="btnSaveSettings">Simpan Tetapan</button></div>
         </div>
-        <div class="bulk-list" id="bulkList"></div>
-        <div class="section-sep"></div>
-        <div class="subhead">Tetapan Borang Reman 35</div>
-        <div class="muted">No. Rujukan dibentuk sebagai <b>Awalan + Nombor Fail</b> tahanan (cth: IM.101/S-E/IK/803/4(218)2026).</div>
-        <div class="form-grid" style="grid-template-columns:1fr;margin-top:16px">
-          <label class="fld">No. Rujukan Atas (awalan)<input type="text" id="setRef" placeholder="IM.101/S-E/IK/803/4"></label>
-          <label class="fld">Nama Ketua Unit<input type="text" id="setName" placeholder="MOHD SHAH REZZA BIN ARDIANSHAH"></label>
-          <label class="fld">Jawatan Ketua Unit<input type="text" id="setJawatan"></label>
-        </div>
-        <div style="margin-top:16px"><button class="btn btn-primary" id="btnSaveSettings">Simpan Tetapan</button></div>
-      </div>
+      </details>
       </div>
       <div id="cetakPanel-makluman" style="display:none">
 <div class="card">
