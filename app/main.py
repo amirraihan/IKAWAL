@@ -1268,6 +1268,139 @@ def api_clear_records():
     return jsonify({"ok": True})
 
 
+def _norm_match(v: object) -> str:
+    return re.sub(r"\s+", " ", str("" if v is None else v)).strip().upper()
+
+
+def _append_ptu_note(catatan: str, line: str) -> tuple[str, bool]:
+    clean = str(catatan or "").replace("\r\n", "\n").replace("\r", "\n")
+    lines = [ln.strip() for ln in clean.split("\n") if ln.strip()]
+    if line in lines:
+        return "\n".join(lines), False
+    lines.append(line)
+    return "\n".join(lines), True
+
+
+@app.route("/api/records/ptu-note", methods=["POST"])
+@login_required
+def api_record_ptu_note():
+    """Append the automatic PTU print line to CATATAN in SQLite."""
+    if session.get("role") not in ("staff", "boss"):
+        return jsonify({"error": "Tiada akses cetak PTU."}), 403
+    data = request.get_json(silent=True) or {}
+    nama = str(data.get("nama") or "").strip()
+    reman = str(data.get("noReman") or data.get("nombor_reman") or "").strip()
+    nombor_fail = str(data.get("nomborFail") or data.get("nombor_fail") or "").strip()
+    tarikh_iso = to_iso_date(data.get("tarikhMasuk") or data.get("tarikh_masuk") or "")
+    line = str(data.get("line") or "").strip()
+    if not re.match(r"^PTU telah dicetak pada \d{2}/\d{2}/\d{4}$", line):
+        line = "PTU telah dicetak pada " + dt.date.today().strftime("%d/%m/%Y")
+    if not nama or not (reman or nombor_fail):
+        return jsonify({"error": "Nama dan No. Reman diperlukan."}), 400
+
+    db = get_db()
+    rows = db.execute(
+        "SELECT id, nama, nombor_reman, nombor_fail, tarikh_masuk, catatan FROM records"
+    ).fetchall()
+    target_nama = _norm_match(nama)
+    target_reman = _norm_match(reman)
+    target_fail = _norm_match(nombor_fail)
+    matches = []
+    if target_reman:
+        matches = [
+            r for r in rows
+            if _norm_match(r["nama"]) == target_nama
+            and _norm_match(r["nombor_reman"]) == target_reman
+        ]
+    if not matches and target_fail:
+        matches = [
+            r for r in rows
+            if _norm_match(r["nama"]) == target_nama
+            and _norm_match(r["nombor_fail"]) == target_fail
+        ]
+    if len(matches) > 1 and tarikh_iso:
+        dated = [r for r in matches if (r["tarikh_masuk"] or "") == tarikh_iso]
+        if dated:
+            matches = dated
+    if not matches:
+        return jsonify({"ok": False, "error": "Rekod tidak dijumpai dalam pangkalan data."}), 404
+    if len(matches) > 1:
+        return jsonify({"ok": False, "error": "Lebih daripada satu rekod sepadan."}), 409
+
+    row = matches[0]
+    new_catatan, changed = _append_ptu_note(row["catatan"], line)
+    if changed:
+        db.execute(
+            "UPDATE records SET catatan=?, updated_at=? WHERE id=?",
+            (new_catatan, now_ts(), row["id"]),
+        )
+        audit("Cetak PTU", f"{row['nama']} · {line}")
+        db.commit()
+        _invalidate_derived_caches()
+    return jsonify({"ok": True, "changed": changed, "id": row["id"], "line": line})
+
+
+@app.route("/api/records/surat-rayuan", methods=["POST"])
+@login_required
+def api_record_surat_rayuan():
+    """Save the Surat Rayuan free text (edited through Kemaskini) in SQLite."""
+    if not can("edit"):
+        return jsonify({"error": "Tiada akses edit."}), 403
+    data = request.get_json(silent=True) or {}
+    nama = str(data.get("nama") or "").strip()
+    reman = str(data.get("noReman") or data.get("nombor_reman") or "").strip()
+    nombor_fail = str(data.get("nomborFail") or data.get("nombor_fail") or "").strip()
+    tarikh_iso = to_iso_date(data.get("tarikhMasuk") or data.get("tarikh_masuk") or "")
+    surat = data.get("suratRayuan")
+    if surat is None:
+        surat = data.get("surat_rayuan") or ""
+    surat = str(surat).replace("\r\n", "\n").replace("\r", "\n").strip()
+    if not nama or not (reman or nombor_fail):
+        return jsonify({"error": "Nama dan No. Reman diperlukan."}), 400
+
+    db = get_db()
+    rows = db.execute(
+        "SELECT id, nama, nombor_reman, nombor_fail, tarikh_masuk, surat_rayuan FROM records"
+    ).fetchall()
+    target_nama = _norm_match(nama)
+    target_reman = _norm_match(reman)
+    target_fail = _norm_match(nombor_fail)
+    matches = []
+    if target_reman:
+        matches = [
+            r for r in rows
+            if _norm_match(r["nama"]) == target_nama
+            and _norm_match(r["nombor_reman"]) == target_reman
+        ]
+    if not matches and target_fail:
+        matches = [
+            r for r in rows
+            if _norm_match(r["nama"]) == target_nama
+            and _norm_match(r["nombor_fail"]) == target_fail
+        ]
+    if len(matches) > 1 and tarikh_iso:
+        dated = [r for r in matches if (r["tarikh_masuk"] or "") == tarikh_iso]
+        if dated:
+            matches = dated
+    if not matches:
+        return jsonify({"ok": False, "error": "Rekod tidak dijumpai dalam pangkalan data."}), 404
+    if len(matches) > 1:
+        return jsonify({"ok": False, "error": "Lebih daripada satu rekod sepadan."}), 409
+
+    row = matches[0]
+    old_value = str(row["surat_rayuan"] or "").replace("\r\n", "\n").replace("\r", "\n").strip()
+    changed = old_value != surat
+    if changed:
+        db.execute(
+            "UPDATE records SET surat_rayuan=?, updated_at=? WHERE id=?",
+            (surat, now_ts(), row["id"]),
+        )
+        audit("Edit rekod", f"{row['nama']} · Surat Rayuan")
+        db.commit()
+        _invalidate_derived_caches()
+    return jsonify({"ok": True, "changed": changed, "id": row["id"]})
+
+
 def normalize_payload(data: dict) -> dict:
     def s(key):
         v = data.get(key)
@@ -1295,7 +1428,7 @@ def normalize_payload(data: dict) -> dict:
         "pegawai": s("pegawai"),
         "tarikh_tamat_reman": to_iso_date(s("tarikh_tamat_reman")),
         "tindakan": norm_tindakan(s("tindakan")) or "Sambung Reman",
-        "surat_rayuan": s("surat_rayuan") or "Tiada",
+        "surat_rayuan": s("surat_rayuan"),
         "tarikh_dibebaskan": "",
         "cara_bebas": "",
         "tarikh_masuk": to_iso_date(s("tarikh_masuk")),
