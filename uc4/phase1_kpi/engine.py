@@ -19,15 +19,6 @@ BLN_MS = [
     "Julai", "Ogos", "September", "Oktober", "November", "Disember",
 ]
 
-ACT_GROUPS = (
-    "Akta Imigresen 1959/63",
-    "Akta Dadah Berbahaya 1952",
-    "Kanun Keseksaan",
-    "Akta Kastam 1967",
-    "Lain-lain / Tidak Jelas",
-)
-
-
 def parse_iso_date(value: Any) -> dt.date | None:
     """Parse an ISO YYYY-MM-DD date string safely."""
     if not value:
@@ -69,19 +60,22 @@ def record_month(rec: dict[str, Any]) -> str:
 
 
 def classify_act(raw_offence: Any) -> str:
-    """Map raw KESALAHAN text into standard Malaysian statute groups."""
-    txt = str(raw_offence or "").upper().strip()
-    if not txt or txt in ("-", "NIL", "TIADA"):
+    """Map raw KESALAHAN text into statute groups using the shared data rules."""
+    from ikawal.constants import AKTA_OTHER, AKTA_UNCLEAR
+    from ikawal.ingest.cleaning import classify_akta
+
+    grp = classify_akta(raw_offence)
+    if grp in (AKTA_OTHER, AKTA_UNCLEAR):
         return "Lain-lain / Tidak Jelas"
-    if any(tok in txt for tok in ("ADB", "DADAH", "15(1)(A)", "39A", "39B", "12(2)", "12(3)")):
-        return "Akta Dadah Berbahaya 1952"
-    if any(tok in txt for tok in ("IMMG", "IMIGRESEN", "IMM", "6(1)", "5(2)", "15(1)©", "15(1)(C)", "55B", "56(")):
-        return "Akta Imigresen 1959/63"
-    if any(tok in txt for tok in ("KK", "KANUN", "PENAL", "411", "414", "506", "323", "379", "380", "420")):
-        return "Kanun Keseksaan"
-    if "KASTAM" in txt or "CUSTOM" in txt:
+    if grp == "Akta Kastam":
         return "Akta Kastam 1967"
-    return "Lain-lain / Tidak Jelas"
+    return grp
+
+
+def _tindakan_info(rec: dict[str, Any]) -> dict[str, Any]:
+    from ikawal.dataset_rules import classify_tindakan
+
+    return classify_tindakan(rec.get("tindakan"))
 
 
 def normalize_section(raw_offence: Any) -> str:
@@ -115,11 +109,18 @@ def age_band(umur: Any) -> str:
 
 
 def is_bebas(rec: dict[str, Any]) -> bool:
-    return bool((rec.get("tarikh_dibebaskan") or "").strip()) or (rec.get("tindakan") or "").strip().lower() == "bebas"
+    """Bebas = nilai Tindakan tepat 'Bebas' (atau BEBAS DENGAN AMARAN jika wujud),
+    atau tarikh_dibebaskan diisi. Tiada andaian Bebas = BEBAS DENGAN AMARAN."""
+    info = _tindakan_info(rec)
+    if info["status"] == "Perlu Semakan Data":
+        return False
+    return info["kod"] in ("BEBAS", "BEBAS DENGAN AMARAN") or bool((rec.get("tarikh_dibebaskan") or "").strip())
 
 
 def is_urgent(rec: dict[str, Any], ref_date: dt.date) -> bool:
-    if is_bebas(rec):
+    """Hanya kes belum muktamad yang tamat <= 3 hari / tertunggak."""
+    info = _tindakan_info(rec)
+    if info["status"] != "Belum Muktamad":
         return False
     end = parse_iso_date(rec.get("tarikh_tamat_reman"))
     if end is None:
@@ -173,7 +174,10 @@ def _top_counts(counter: Counter[str], total: int, limit: int = 10) -> list[dict
 def _aggregate_subset(subset: list[dict[str, Any]], ref_date: dt.date) -> dict[str, Any]:
     total = len(subset)
     bebas_count = sum(1 for r in subset if is_bebas(r))
-    aktif_count = total - bebas_count
+    muktamad_count = sum(1 for r in subset if _tindakan_info(r)["status"] == "Muktamad")
+    belum_count = sum(1 for r in subset if _tindakan_info(r)["status"] == "Belum Muktamad")
+    semak_count = sum(1 for r in subset if _tindakan_info(r)["status"] == "Perlu Semakan Data")
+    aktif_count = belum_count
     urgent_count = sum(1 for r in subset if is_urgent(r, ref_date))
     extended_count = sum(
         1 for r in subset
@@ -190,18 +194,22 @@ def _aggregate_subset(subset: list[dict[str, Any]], ref_date: dt.date) -> dict[s
     pegawai_c: Counter[str] = Counter()
     umur_c: Counter[str] = Counter()
 
+    status_c: Counter[str] = Counter()
     blank_reman = 0
     end_before_start = 0
     anomalous_year = 0
+    tempoh_lebih_365 = 0
 
     for r in subset:
+        info = _tindakan_info(r)
+        status_c[info["status"]] += 1
+        tindakan_c[info["value"] or "Tiada"] += 1
         jantina_c[(r.get("jantina") or "Tidak dinyatakan").strip() or "Tidak dinyatakan"] += 1
         depot_c[(r.get("depot") or "Tidak dinyatakan").strip() or "Tidak dinyatakan"] += 1
         warga_c[(r.get("warganegara") or "Tidak dinyatakan").strip() or "Tidak dinyatakan"] += 1
         bangsa_c[(r.get("bangsa") or "Tidak dinyatakan").strip() or "Tidak dinyatakan"] += 1
         akta_c[classify_act(r.get("jenis_kesalahan"))] += 1
         seksyen_c[normalize_section(r.get("jenis_kesalahan"))] += 1
-        tindakan_c[(r.get("tindakan") or "Tiada").strip() or "Tiada"] += 1
         pegawai_c[(r.get("pegawai") or "(Tiada Pegawai)").strip() or "(Tiada Pegawai)"] += 1
         umur_c[age_band(r.get("umur"))] += 1
 
@@ -211,8 +219,10 @@ def _aggregate_subset(subset: list[dict[str, Any]], ref_date: dt.date) -> dict[s
         end = parse_iso_date(r.get("tarikh_tamat_reman"))
         if start and end and end < start:
             end_before_start += 1
-        if end and end.year > ref_date.year + 2:
+        if end and end.year > ref_date.year + 1:
             anomalous_year += 1
+        if start and end and ((end - start).days + 1) > 365:
+            tempoh_lebih_365 += 1
 
     officer_count = len([k for k in pegawai_c if k != "(Tiada Pegawai)"])
     avg_officer = round(total / officer_count, 1) if officer_count else 0.0
@@ -222,6 +232,10 @@ def _aggregate_subset(subset: list[dict[str, Any]], ref_date: dt.date) -> dict[s
         "total_reman": total,
         "aktif": aktif_count,
         "bebas": bebas_count,
+        "muktamad": muktamad_count,
+        "belum_muktamad": belum_count,
+        "perlu_semakan": semak_count,
+        "status_tindakan": _top_counts(status_c, total, limit=10),
         "urgent_atau_tertunggak": urgent_count,
         "tempoh_lebih_14_hari": extended_count,
         "jantina": _top_counts(jantina_c, total, limit=10),
@@ -242,6 +256,8 @@ def _aggregate_subset(subset: list[dict[str, Any]], ref_date: dt.date) -> dict[s
             "nombor_reman_kosong": blank_reman,
             "tarikh_tamat_sebelum_masuk": end_before_start,
             "tahun_tamat_janggal": anomalous_year,
+            "tempoh_lebih_365_hari": tempoh_lebih_365,
+            "tindakan_perlu_semakan": semak_count,
         },
     }
 
@@ -323,37 +339,35 @@ def _build_infographics(subset: list[dict[str, Any]]) -> dict[str, Any]:
         matrix_nats = top_nats
         cross_with_others = {nat: cross[nat] for nat in top_nats}
 
+    act_groups = sorted({classify_act(r.get("jenis_kesalahan")) for r in subset}) or ["Lain-lain / Tidak Jelas"]
+
     rows = []
     for nat in matrix_nats:
         cnts = cross_with_others[nat]
-        by_act = {act: cnts.get(act, 0) for act in ACT_GROUPS}
+        by_act = {act: cnts.get(act, 0) for act in act_groups}
         rows.append({
             "warganegara": nat,
             "jumlah": sum(by_act.values()),
             "mengikut_akta": by_act,
         })
 
-    sebab_list = Counter(
-        (r.get("sebab_lebih_14_hari") or "").strip()
-        for r in subset
-        if (r.get("sebab_lebih_14_hari") or "").strip()
-    )
     return {
         "pecahan_warganegara": _top_counts(warga_counts, len(subset), limit=10),
         "kesalahan_setiap_warganegara": {
-            "akta_groups": list(ACT_GROUPS),
+            "akta_groups": act_groups,
             "rows": rows,
         },
         "sebab_lebih_14_hari": {
-            "field_available": bool(sebab_list),
-            "nota": (
-                "Data sebab lebih 14 hari tersedia."
-                if sebab_list
-                else "Menunggu medan baharu SEBAB LEBIH 14 HARI (Wave 4); paparan semasa guna kiraan tempoh > 14 hari."
-            ),
-            "pecahan": _top_counts(sebab_list, sum(sebab_list.values()), limit=10),
+            "field_available": False,
+            "nota": "Kolum sebab_lebih_14_hari tiada dalam dataset semasa; tiada nilai direka.",
+            "pecahan": [],
         },
     }
+
+
+def _dna_rayuan(catatan: Any, surat_rayuan: Any) -> bool:
+    from ikawal.dataset_rules import is_catatan_dna_rayuan
+    return is_catatan_dna_rayuan(catatan, surat_rayuan)
 
 
 def _build_uc2_adapter(
@@ -371,7 +385,8 @@ def _build_uc2_adapter(
         "kes_mendesak_atau_tertunggak": kpis["urgent_atau_tertunggak"],
         "kes_reman_lebih_14_hari": kpis["tempoh_lebih_14_hari"],
         "kes_rayuan_aktif": sum(
-            1 for r in subset if r.get("surat_rayuan") in ("Diterima", "Dalam Semakan")
+            1 for r in subset
+            if _dna_rayuan(r.get("catatan"), r.get("surat_rayuan"))
         ),
     }
 
@@ -388,11 +403,12 @@ def _build_uc3_adapter(
     m1 = prev_month_ym(target_ym)
     m2 = prev_month_ym(m1)
     window_months = [m2, m1, target_ym]
+    depots = sorted({(r.get("depot") or "Tidak dinyatakan").strip() or "Tidak dinyatakan" for r in all_records})
     depot_monthly: dict[str, list[int]] = {}
     for ym in window_months:
         sub = [r for r in all_records if record_month(r) == ym]
         counts = Counter((r.get("depot") or "Tidak dinyatakan").strip() or "Tidak dinyatakan" for r in sub)
-        for dep in ("Kota Kinabalu", "Papar"):
+        for dep in depots:
             depot_monthly.setdefault(dep, []).append(counts.get(dep, 0))
 
     baseline = {
@@ -496,7 +512,7 @@ def generate_rule_insights(
             "code": "URGENT_EXPOSURE",
             "severity": "kritikal" if urgent_pct >= 25.0 else "tinggi",
             "title": "Kes tamat reman <= 3 hari / tertunggak",
-            "detail": f"{urgent} kes aktif ({urgent_pct}% daripada kohort bulan) memerlukan tindakan segera.",
+            "detail": f"{urgent} kes belum muktamad ({urgent_pct}% daripada kohort bulan) memerlukan tindakan segera.",
             "metric_value": urgent,
         })
 
@@ -522,6 +538,8 @@ def generate_rule_insights(
         dq["nombor_reman_kosong"]
         + dq["tarikh_tamat_sebelum_masuk"]
         + dq["tahun_tamat_janggal"]
+        + dq.get("tempoh_lebih_365_hari", 0)
+        + dq.get("tindakan_perlu_semakan", 0)
     )
     if dq_issues > 0:
         insights.append({
@@ -531,7 +549,9 @@ def generate_rule_insights(
             "detail": (
                 f"No. Reman kosong: {dq['nombor_reman_kosong']}, "
                 f"tamat sebelum masuk: {dq['tarikh_tamat_sebelum_masuk']}, "
-                f"tahun tamat janggal: {dq['tahun_tamat_janggal']}."
+                f"tahun tamat janggal: {dq['tahun_tamat_janggal']}, "
+                f"tempoh > 365 hari: {dq.get('tempoh_lebih_365_hari', 0)}, "
+                f"Tindakan perlu semakan: {dq.get('tindakan_perlu_semakan', 0)}."
             ),
             "metric_value": dq_issues,
         })

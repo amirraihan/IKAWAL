@@ -60,50 +60,11 @@ SECTION_RE = re.compile(
 DATE_INPUT_FORMATS = ("%d.%m.%Y", "%d-%m-%Y", "%d/%m/%Y", "%Y-%m-%d", "%d.%m.%y")
 
 # ---------------------------------------------------------------------------
-# Dropdown code lists (E1). The entry form uses these; the importer maps
-# free-text spellings onto them.
+# Dropdown code lists (E1). Nilai kanun warganegara/bangsa dibaca daripada data
+# semasa oleh lapisan ingest; tiada senarai dummy / padanan etnik->kewarganegaraan.
 # ---------------------------------------------------------------------------
-NATIONALITY_MAP: dict[str, str] = {
-    "filipina": "Filipina", "filipinas": "Filipina", "philippines": "Filipina",
-    "phl": "Filipina", "ph": "Filipina", "pilipina": "Filipina",
-    "indonesia": "Indonesia", "indon": "Indonesia", "idn": "Indonesia", "ri": "Indonesia",
-    "india": "India", "indian": "India", "ind": "India",
-    "thailand": "Thailand", "thai": "Thailand", "tha": "Thailand", "siam": "Thailand",
-    "myanmar": "Myanmar", "burma": "Myanmar", "mmr": "Myanmar",
-    "vietnam": "Vietnam", "viet nam": "Vietnam", "vnm": "Vietnam",
-    "bangladesh": "Bangladesh", "bangla": "Bangladesh", "bgd": "Bangladesh",
-    "pakistan": "Pakistan", "pak": "Pakistan", "pakistani": "Pakistan",
-    "china": "China", "china p.r.": "China", "china pr": "China", "chn": "China",
-    "nepal": "Nepal", "npl": "Nepal",
-    "sri lanka": "Sri Lanka", "lka": "Sri Lanka",
-    "kemboja": "Kemboja", "cambodia": "Kemboja",
-    "laos": "Laos", "nigeria": "Nigeria", "somalia": "Somalia",
-    "stateless": "Tanpa Kerakyatan", "tiada kerakyatan": "Tanpa Kerakyatan",
-    "timor": "Timor-Leste", "timor leste": "Timor-Leste", "timor-leste": "Timor-Leste",
-    "buton": "Indonesia",
-}
-# Ethnic labels seen in WARGANEGARA resolve to the dominant nationality.
-NATIONALITY_ETHNIC_MAP: dict[str, str] = {
-    "bajau": "Filipina", "suluk": "Filipina", "bugis": "Indonesia",
-    "bisaya": "Filipina", "visaya": "Filipina",
-}
 NATIONALITY_UNKNOWN = "Tidak Dinyatakan"
-KNOWN_NATIONALITIES = sorted(set(NATIONALITY_MAP.values()) | {"Lain-lain"})
-
-BANGSA_MAP: dict[str, str] = {
-    "bajau": "Bajau", "badjau": "Bajau",
-    "suluk": "Suluk", "sulu": "Suluk", "tausug": "Suluk",
-    "bugis": "Bugis",
-    "bisaya": "Bisaya", "visaya": "Bisaya",
-    "jawa": "Jawa", "javanese": "Jawa",
-    "sunda": "Sunda", "melayu": "Melayu", "malay": "Melayu",
-    "banjar": "Banjar", "minang": "Minang", "minangkabau": "Minang",
-    "tagalog": "Tagalog", "kagayan": "Kagayan", "tausug ": "Suluk",
-    "timor": "Timor", "buton": "Buton", "tator": "Tator",
-    "iban": "Iban", "kadazan": "Kadazan", "dusun": "Dusun", "bajau laut": "Bajau",
-}
 BANGSA_UNKNOWN = "-"
-KNOWN_BANGSA = sorted(set(BANGSA_MAP.values()) | {BANGSA_UNKNOWN, "Lain-lain"})
 
 GENDER_MAP: dict[str, str] = {
     "lelaki": "LELAKI", "l": "LELAKI", "male": "LELAKI", "m": "LELAKI",
@@ -128,10 +89,11 @@ KNOWN_AKTA = sorted(set(AKTA_GROUPS) | {AKTA_OTHER, AKTA_UNCLEAR})
 # TINDAKAN -> outcome code (section 2.2).
 TINDAKAN_CODES = [
     "USIR", "USIR + BLI", "USIR + RAI", "BATAL PAS",
-    "BEBAS DENGAN AMARAN", "BELUM MUKTAMAD",
+    "BEBAS", "BEBAS DENGAN AMARAN", "BELUM MUKTAMAD", "PERLU SEMAKAN DATA",
 ]
-TINDAKAN_FINAL = {"USIR", "USIR + BLI", "USIR + RAI", "BATAL PAS", "BEBAS DENGAN AMARAN"}
+TINDAKAN_FINAL = {"USIR", "USIR + BLI", "USIR + RAI", "BATAL PAS", "BEBAS", "BEBAS DENGAN AMARAN"}
 TINDAKAN_PENDING = "BELUM MUKTAMAD"
+TINDAKAN_REVIEW = "PERLU SEMAKAN DATA"
 
 # Age bands (section 2.2).
 AGE_BAND_EDGES = [(18, 29, "18-29"), (30, 44, "30-44"), (45, 59, "45-59"), (60, 200, "60+")]
@@ -144,8 +106,11 @@ REPEAT_KEYWORDS = ("TANGKAP SEMULA", "TAHAN SEMULA", "ULANG", "BERULANG")
 DEPOTS = ["DIKK", "DIP"]
 DEPOT_UNKNOWN = "TIDAK DINYATAKAN"
 DEPOT_DISPLAY = {"DIKK": "Kota Kinabalu", "DIP": "Papar"}
-
-OFFICER_RANKS = ["KP", "SJN", "SGT", "INSP", "ASP", "SI", "KS", "PW", "KPL"]
+# Kod kanun + nama paparan -> kod; nilai depot baharu dikekalkan oleh pemanggil.
+DEPOT_FROM_DISPLAY = {
+    **{code.upper(): code for code in DEPOTS},
+    **{str(name).upper(): code for code, name in DEPOT_DISPLAY.items()},
+}
 
 # ---------------------------------------------------------------------------
 # Risk scoring (E6) — table 5.2 illustrative weights.
@@ -154,10 +119,10 @@ RISK_WEIGHTS: dict[str, int] = {
     "ends_today_or_overdue": 40,
     "ends_in_1_3_days": 25,
     "tindakan_pending": 15,
+    "dna_rayuan": 10,
     "extended_over_14": 10,
     "repeat_case": 10,
     "age_60_plus": 10,
-    "admin_gap": 10,
     "depot_near_capacity": 5,
 }
 RISK_SCORE_CAP = 100
@@ -172,10 +137,11 @@ RISK_LABEL_CUTOFFS = [
 
 # Recommended next action per label (E7 / table 5.3).
 ACTION_BY_LABEL: dict[str, str] = {
-    "Kritikal": "Act today: record TINDAKAN (usir / bebas) or apply for extension; escalate to depot head.",
-    "Tinggi": "Within 48 h: prepare extension draft or close the DNA / rayuan step.",
-    "Sederhana": "This week: fix admin gaps; confirm the deportation arrangement.",
-    "Rendah": "Monitor.",
+    "Kritikal": "Bertindak hari ini: rakam TINDAKAN (usir / bebas) atau mohon lanjutan; naikkan kepada Ketua Depot.",
+    "Tinggi": "Dalam 48 jam: siapkan draf lanjutan atau selesaikan langkah ujian DNA / rayuan.",
+    "Sederhana": "Minggu ini: semak semula kes atau lengkapkan dokumen sokongan.",
+    "Rendah": "Pantau.",
+    "Perlu Semakan Data": "Perlu Semakan Data — sahkan nilai TINDAKAN sebelum tindakan seterusnya.",
 }
 
 # ---------------------------------------------------------------------------

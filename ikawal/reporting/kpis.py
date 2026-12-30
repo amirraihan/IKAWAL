@@ -26,23 +26,31 @@ def overview_kpis(df: pd.DataFrame, as_of: date | None = None) -> dict[str, floa
     if df.empty:
         return {k: 0 for k in (
             "jumlah_reman", "reman_aktif", "tamat_3_hari", "tertunggak",
-            "pct_usir", "pct_bebas", "kes_belum_muktamad")}
+            "pct_usir", "pct_bebas", "kes_belum_muktamad", "kes_perlu_semakan")}
     mula, tamat = _to_dt(df, "tarikh_reman_mula"), _to_dt(df, "tarikh_reman_tamat")
-    active = ((mula <= ref) & (tamat >= ref)).sum()
+    valid = pd.Series(True, index=df.index)
+    if "flag_tarikh_janggal" in df.columns:
+        valid = ~df["flag_tarikh_janggal"].fillna(False).astype(bool)
+    active = ((mula <= ref) & (tamat >= ref) & valid).sum()
     terc = df["status_reman"].eq("Tertunggak").sum() if "status_reman" in df else 0
     soon = df["status_reman"].eq("Tamat <= 3 hari").sum() if "status_reman" in df else 0
     total = len(df)
     usir = df["tindakan_kod"].astype(str).str.startswith("USIR").sum() if "tindakan_kod" in df else 0
-    bebas = df["tindakan_kod"].eq("BEBAS DENGAN AMARAN").sum() if "tindakan_kod" in df else 0
+    bebas = (
+        df["tindakan_kod"].isin(["BEBAS", "BEBAS DENGAN AMARAN"]).sum()
+        if "tindakan_kod" in df else 0
+    )
     pending = df["tindakan_kod"].eq(TINDAKAN_PENDING).sum() if "tindakan_kod" in df else 0
+    semak = df["tindakan_kod"].eq("PERLU SEMAKAN DATA").sum() if "tindakan_kod" in df else 0
     return {
         "jumlah_reman": int(total),
         "reman_aktif": int(active),
         "tamat_3_hari": int(soon),
         "tertunggak": int(terc),
-        "pct_usir": round(100 * usir / total, 1) if total else 0.0,
-        "pct_bebas": round(100 * bebas / total, 1) if total else 0.0,
+        "pct_usir": float(round(100 * usir / total, 1)) if total else 0.0,
+        "pct_bebas": float(round(100 * bebas / total, 1)) if total else 0.0,
         "kes_belum_muktamad": int(pending),
+        "kes_perlu_semakan": int(semak),
     }
 
 

@@ -20,9 +20,12 @@ def recommend_action(record: dict[str, Any]) -> str:
         action = ACTION_BY_LABEL[label]
     else:
         action = "Monitor."
+    status = record.get("tindakan_status")
+    if status == "Perlu Semakan Data" or label == "Perlu Semakan Data":
+        return "Perlu Semakan Data — sahkan nilai TINDAKAN sebelum tindakan seterusnya."
     # Small, explainable refinements on top of the label mapping.
-    if record.get("tindakan_kod") in TINDAKAN_FINAL:
-        return "Kes selesai — sahkan dokumen dan tutup fail."
+    if status == "Muktamad" or record.get("tindakan_kod") in TINDAKAN_FINAL:
+        return "Selesai, Tutup Fail — sahkan dokumen dan tutup fail."
     if record.get("alert_tier") == "overdue" and record.get("tindakan_kod") == TINDAKAN_PENDING:
         return ("Segera: tetapkan TINDAKAN atau mohon lanjutan reman; maklum Ketua Depot.")
     return action

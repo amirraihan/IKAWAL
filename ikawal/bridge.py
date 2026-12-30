@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import today as _today
-from .constants import DEPOTS, DEPOT_DISPLAY, DEPOT_UNKNOWN
+from .constants import DEPOT_DISPLAY, DEPOT_FROM_DISPLAY, DEPOT_UNKNOWN
 from .engines import decision_support, reman_engine, risk_scoring
 from .features.derive import compute_features
 from .forecast import forecaster
@@ -38,13 +38,6 @@ FLASK_TO_ENGINE = {
     "tarikh_tamat_reman": "tarikh_tamat_reman_raw",
 }
 
-# The Flask app maps DIP -> Papar, DIKK -> Kota Kinabalu for display.
-DEPOT_FROM_DISPLAY = {
-    "DIP": "DIP", "DIKK": "DIKK",
-    "PAPAR": "DIP", "KOTA KINABALU": "DIKK", "KK": "DIKK",
-}
-
-
 def default_db_path() -> Path:
     env = os.environ.get("IKAWAL_DB")
     return Path(env) if env else REPO_ROOT / "ikawal.db"
@@ -59,8 +52,12 @@ def _int_or_none(value: Any) -> int | None:
 
 def _depot(value: Any) -> str:
     key = str(value or "").strip().upper()
+    if not key:
+        return DEPOT_UNKNOWN
+    # Nama paparan yang dikenali dipetakan kepada kod konfigurasi kapasiti;
+    # nilai depot baharu dikekalkan supaya senarai/unjuran tidak memerlukan ubah kod.
     mapped = DEPOT_FROM_DISPLAY.get(key, key)
-    return mapped if mapped in DEPOTS else DEPOT_UNKNOWN
+    return mapped
 
 
 def read_flask_records(db_path: str | Path | None = None) -> list[dict[str, Any]]:
@@ -95,6 +92,9 @@ def to_engine_record(row: dict[str, Any]) -> dict[str, Any]:
         "kesalahan": row.get("jenis_kesalahan"),
         "tarikh_masuk": row.get("tarikh_masuk"),
         "tarikh_tamat_reman_raw": row.get("tarikh_tamat_reman"),
+        "surat_rayuan": row.get("surat_rayuan"),
+        "tarikh_dibebaskan": row.get("tarikh_dibebaskan"),
+        "cara_bebas": row.get("cara_bebas"),
     }
     return mapped
 
@@ -114,6 +114,9 @@ def enrich(rows: list[dict[str, Any]], as_of: date | None = None) -> list[dict[s
             "nama_pegawai": raw["nama_pegawai"], "fail": raw["fail"],
             "depot": raw["depot"], "catatan": raw["catatan"],
             "tindakan": raw["tindakan"], "kesalahan": raw["kesalahan"],
+            "surat_rayuan": raw.get("surat_rayuan"),
+            "tarikh_dibebaskan": raw.get("tarikh_dibebaskan"),
+            "cara_bebas": raw.get("cara_bebas"),
         })
         cleaned["_issues"] = issues
         cleaned["id"] = row.get("id")
@@ -129,16 +132,58 @@ def enrich(rows: list[dict[str, Any]], as_of: date | None = None) -> list[dict[s
     return records
 
 
-def _occupancy(records: list[dict[str, Any]], ref: date) -> dict[str, float]:
-    from .config import get_settings
+def _headcount(records: list[dict[str, Any]], ref: date) -> dict[str, int]:
+    """Jumlah tahanan semasa sebenar: pertindihan tarikh, tarikh janggal dikecualikan."""
+    from .dataset_rules import is_date_anomalous, parse_date
 
-    caps = get_settings().depot_capacity
     counts: dict[str, int] = {}
     for rec in records:
-        rec2 = compute_features(dict(rec), as_of=ref)
-        if rec2.get("status_reman") in {"Aktif", "Tamat <= 3 hari", "Tamat hari ini", "Tertunggak"}:
-            counts[rec2.get("depot", "")] = counts.get(rec2.get("depot", ""), 0) + 1
-    return {d: counts.get(d, 0) / c for d, c in caps.items() if c}
+        start = rec.get("tarikh_reman_mula")
+        end = rec.get("tarikh_reman_tamat")
+        if is_date_anomalous(start, end, ref):
+            continue
+        s, e = parse_date(start), parse_date(end)
+        if s and e and s <= ref <= e:
+            key = rec.get("depot", "")
+            counts[key] = counts.get(key, 0) + 1
+    return counts
+
+
+def capacity_rows(records: list[dict[str, Any]], ref: date) -> list[dict[str, Any]]:
+    """Kapasiti per depot dengan sumber angka dan tanda perlu disahkan."""
+    from .config import get_settings
+    from .dataset_rules import enriched_capacity_source
+
+    meta = enriched_capacity_source()
+    head = _headcount(records, ref)
+    cfg = get_settings().depot_capacity
+    keys = list(cfg.keys())
+    for depot in head:
+        if depot and depot != DEPOT_UNKNOWN and depot not in cfg:
+            keys.append(depot)
+    rows = []
+    for depot in keys:
+        cap = cfg.get(depot)
+        hc = head.get(depot, 0)
+        rows.append({
+            "depot": depot,
+            "display": DEPOT_DISPLAY.get(depot, depot),
+            "headcount": hc,
+            "capacity": cap,
+            "pct": round(hc / cap, 3) if cap else None,
+            "source": meta["source"] if cap else meta["source"] + " (tiada nilai kapasiti untuk depot ini)",
+            "status": meta["status"],
+        })
+    return rows
+
+
+def _occupancy(records: list[dict[str, Any]], ref: date) -> dict[str, float]:
+    head = _headcount(records, ref)
+    out: dict[str, float] = {}
+    for row in capacity_rows(records, ref):
+        if row["capacity"]:
+            out[row["depot"]] = head.get(row["depot"], 0) / row["capacity"]
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -159,10 +204,37 @@ def alerts(db_path: str | Path | None = None, as_of: date | None = None) -> list
 
 def worklist(db_path: str | Path | None = None, as_of: date | None = None,
              limit: int = 50) -> list[dict[str, Any]]:
+    """Senarai keutamaan kerja: hanya kes belum muktamad (bukan 'Selesai, Tutup Fail'
+    dan bukan 'Perlu Semakan Data')."""
+    from .dataset_rules import WORKLIST_PRIORITY_STR
+
     rows = enrich(read_flask_records(db_path), as_of=as_of)
-    ranked = sorted(rows, key=lambda r: (-int(r.get("risk_score") or 0),
-                                         r.get("hari_berbaki") if r.get("hari_berbaki") is not None else 999))
+    priority = [
+        r for r in rows
+        if r.get("worklist_group") == WORKLIST_PRIORITY_STR
+        and not r.get("scoring_excluded")
+    ]
+    ranked = sorted(priority, key=lambda r: (-int(r.get("risk_score") or 0),
+                                             r.get("hari_berbaki") if r.get("hari_berbaki") is not None else 999))
     return ranked[:limit]
+
+
+def closed_worklist(db_path: str | Path | None = None, as_of: date | None = None,
+                    limit: int = 100) -> list[dict[str, Any]]:
+    """Kes muktamad dipaparkan berasingan sebagai 'Selesai, Tutup Fail' (Rendah)."""
+    from .dataset_rules import WORKLIST_SELESAI
+
+    rows = enrich(read_flask_records(db_path), as_of=as_of)
+    closed = [r for r in rows if r.get("worklist_group") == WORKLIST_SELESAI]
+    return closed[:limit]
+
+
+def dataset_rules(db_path: str | Path | None = None, as_of: date | None = None) -> dict[str, Any]:
+    """Senarai nilai unik + isu data yang dijana daripada rekod semasa."""
+    from .dataset_rules import build_dataset_rules
+
+    rows = read_flask_records(db_path)
+    return build_dataset_rules(rows, as_of=as_of)
 
 
 def forecast(db_path: str | Path | None = None, as_of: date | None = None) -> list[dict[str, Any]]:
@@ -268,19 +340,15 @@ def forecast_dashboard(db_path: str | Path | None = None, as_of: date | None = N
             "monthly": _monthly_actuals(df, None if res.depot == "SEMUA" else res.depot, _year),
         })
 
-    head = forecaster.current_headcount(df, as_of=as_of)
-    capacity = []
-    for depot, cap in get_settings().depot_capacity.items():
-        hc = head.get(depot, 0)
-        capacity.append({
-            "depot": depot, "display": DEPOT_DISPLAY.get(depot, depot),
-            "headcount": hc, "capacity": cap,
-            "pct": round(hc / cap, 3) if cap else 0,
-        })
+    capacity = capacity_rows(rows, as_of or _today())
+    head = {c["depot"]: c["headcount"] for c in capacity}
+    cap_meta = capacity[0] if capacity else {"source": "", "status": "perlu disahkan"}
 
     payload = {
         "depots": depots,
         "capacity": capacity,
+        "capacity_source": cap_meta.get("source"),
+        "capacity_status": cap_meta.get("status", "perlu disahkan"),
         "warnings": forecaster.capacity_warnings(df, as_of=as_of),
         "total_headcount": int(sum(head.values())),
         "as_of": as_of.isoformat() if as_of else None,
@@ -327,6 +395,8 @@ def _counts(rows: list[dict[str, Any]], key: str) -> dict[str, int]:
 _ENGINE_FIELDS = (
     "risk_score", "risk_label", "risk_reasons", "alert_tier", "recommended_action",
     "hari_berbaki", "status_reman", "tempoh_reman", "akta", "seksyen", "tindakan_kod",
+    "tindakan", "tindakan_status", "worklist_group", "scoring_excluded",
+    "is_dna_rayuan", "perlu_semakan_data", "data_semakan",
 )
 
 

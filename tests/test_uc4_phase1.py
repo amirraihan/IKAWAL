@@ -50,7 +50,7 @@ def _sample_records() -> list[dict]:
             "pegawai": "Sgt. Siti",
             "tarikh_masuk": "2026-10-01",
             "tarikh_tamat_reman": "2026-10-14",
-            "tindakan": "Usir",
+            "tindakan": "Sambung Reman",
             "surat_rayuan": "Diterima",
             "tarikh_dibebaskan": "",
             "catatan": "TANGKAP SEMULA",
@@ -94,6 +94,9 @@ class TestUC4Phase1(unittest.TestCase):
         self.assertEqual(payload["kpis"]["total_reman"], 2)
         self.assertEqual(payload["kpis"]["bebas"], 1)
         self.assertEqual(payload["kpis"]["aktif"], 1)
+        self.assertEqual(payload["kpis"]["muktamad"], 1)
+        self.assertEqual(payload["kpis"]["belum_muktamad"], 1)
+        self.assertEqual(payload["kpis"]["perlu_semakan"], 0)
         self.assertEqual(payload["kpis"]["urgent_atau_tertunggak"], 1)
         self.assertEqual(payload["kpis"]["kualiti_data"]["nombor_reman_kosong"], 1)
         self.assertEqual(payload["kpis"]["kualiti_data"]["tarikh_tamat_sebelum_masuk"], 1)

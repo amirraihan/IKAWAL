@@ -155,20 +155,20 @@
 
     <h2>Kadar risiko hari ini</h2>
     <div class="kpis">
-      <div class="kpi"><b>Jumlah kes</b><span class="v">2,115</span></div>
-      <div class="kpi"><b>Kes terbuka</b><span class="v" style="color:var(--brand)">4</span></div>
-      <div class="kpi"><b>Tertunggak</b><span class="v" style="color:var(--high)">4</span></div>
-      <div class="kpi"><b>Rekod tidak sah</b><span class="v" style="color:var(--muted)">42</span></div>
+      <div class="kpi"><b>Jumlah kes</b><span class="v">2,114</span></div>
+      <div class="kpi"><b>Belum muktamad</b><span class="v" style="color:var(--brand)">3</span></div>
+      <div class="kpi"><b>Tertunggak</b><span class="v" style="color:var(--high)">3</span></div>
+      <div class="kpi"><b>Perlu semakan data</b><span class="v" style="color:var(--muted)">1</span></div>
     </div>
 
     <h2>Taburan keutamaan</h2>
-    <p class="lead">Majoriti kes sudah selesai (tindakan muktamad); hanya 30 kes kekal dalam jalur yang perlu perhatian.</p>
+    <p class="lead">Majoriti kes sudah selesai (tindakan muktamad) dan ditutup sebagai <b>Selesai, Tutup Fail</b>; hanya kes belum muktamad kekal dalam senarai keutamaan kerja, manakala nilai Tindakan tidak dikenali ditanda <b>Perlu Semakan Data</b>.</p>
     <div class="bars">
-      <div class="bar"><span class="lab" style="color:var(--crit)">Kritikal</span><div class="track"><div class="fill c-crit" style="width:0.1%"></div></div><span class="cnt">0</span></div>
-      <div class="bar"><span class="lab" style="color:var(--high)">Tinggi</span><div class="track"><div class="fill c-high" style="width:2%"></div></div><span class="cnt">4</span></div>
-      <div class="bar"><span class="lab" style="color:var(--med)">Sederhana</span><div class="track"><div class="fill c-med" style="width:12%"></div></div><span class="cnt">26</span></div>
-      <div class="bar"><span class="lab" style="color:#5f6b80">Rendah</span><div class="track"><div class="fill c-low" style="width:100%"></div></div><span class="cnt">2,043</span></div>
-      <div class="bar"><span class="lab" style="color:#8a93a3">Tidak sah</span><div class="track"><div class="fill c-bad" style="width:6%"></div></div><span class="cnt">42</span></div>
+      <div class="bar"><span class="lab" style="color:var(--crit)">Kritikal</span><div class="track"><div class="fill c-crit" style="width:0.2%"></div></div><span class="cnt">3</span></div>
+      <div class="bar"><span class="lab" style="color:var(--high)">Tinggi</span><div class="track"><div class="fill c-high" style="width:0%"></div></div><span class="cnt">0</span></div>
+      <div class="bar"><span class="lab" style="color:var(--med)">Sederhana</span><div class="track"><div class="fill c-med" style="width:0%"></div></div><span class="cnt">0</span></div>
+      <div class="bar"><span class="lab" style="color:#5f6b80">Rendah</span><div class="track"><div class="fill c-low" style="width:100%"></div></div><span class="cnt">2,110</span></div>
+      <div class="bar"><span class="lab" style="color:#8a93a3">Perlu Semakan Data</span><div class="track"><div class="fill c-bad" style="width:0.05%"></div></div><span class="cnt">1</span></div>
     </div>
 
     <h2>Rantaian tiga langkah</h2>
@@ -186,39 +186,41 @@
         <h3>Jalur keutamaan (skor)</h3>
         <div class="rule"><span class="tag" style="background:var(--crit)">Kritikal</span><span class="sc">&ge;&nbsp;60</span><span class="ac">Bertindak hari ini: rakam tindakan atau mohon lanjutan; naikkan kepada ketua depot.</span></div>
         <div class="rule"><span class="tag" style="background:var(--high)">Tinggi</span><span class="sc">35–59</span><span class="ac">Dalam 48 jam: siapkan draf lanjutan atau selesaikan ujian DNA / rayuan.</span></div>
-        <div class="rule"><span class="tag" style="background:var(--med)">Sederhana</span><span class="sc">15–34</span><span class="ac">Minggu ini: betulkan jurang pentadbiran; sahkan urusan usir.</span></div>
+        <div class="rule"><span class="tag" style="background:var(--med)">Sederhana</span><span class="sc">15–34</span><span class="ac">Minggu ini: semak semula kes atau lengkapkan dokumen sokongan.</span></div>
         <div class="rule"><span class="tag" style="background:var(--low)">Rendah</span><span class="sc">&lt;&nbsp;15</span><span class="ac">Pantau.</span></div>
       </div>
       <div class="case">
         <div class="id">Contoh: 26(703)BD</div>
-        <div class="meta">DIKK · tarikh tamat 2026-05-03 · hari berbaki −208 · <b>Tinggi · 55</b></div>
+        <div class="meta">DIKK (Kota Kinabalu) · tarikh tamat 2026-05-03 · hari berbaki −239 · <b>Kritikal · 65</b></div>
         <div style="font-size:12.5px"><b>Sebab skor:</b></div>
         <ul>
           <li>Reman tamat/tertunggak &amp; tindakan belum muktamad (+40)</li>
-          <li>Tindakan belum muktamad (kosong/DNA/rayuan) (+15)</li>
+          <li>TINDAKAN belum muktamad (+15)</li>
+          <li>Terdapat DNA/rayuan dalam CATATAN atau SURAT RAYUAN (+10)</li>
         </ul>
-        <div style="font-size:12.5px;margin-top:8px"><b>Tindakan disyorkan:</b> dalam 48 jam, siapkan draf lanjutan reman atau selesaikan langkah ujian DNA / rayuan.</div>
+        <div style="font-size:12.5px;margin-top:8px"><b>Tindakan disyorkan:</b> Segera: tetapkan TINDAKAN atau mohon lanjutan reman; maklum Ketua Depot.</div>
       </div>
     </div>
 
-    <h2>Pemberat skor risiko (v1)</h2>
+    <h2>Pemberat skor risiko (v2 — data-derived)</h2>
     <table>
       <thead><tr><th>Faktor risiko</th><th style="text-align:right">Mata</th></tr></thead>
       <tbody>
         <tr><td>Reman tamat hari ini / tertunggak, tindakan belum muktamad</td><td class="pts">+40</td></tr>
         <tr><td>Reman tamat dalam 1–3 hari, tindakan belum muktamad</td><td class="pts">+25</td></tr>
-        <tr><td>Tindakan belum muktamad (ujian DNA, rayuan, kosong)</td><td class="pts">+15</td></tr>
+        <tr><td>TINDAKAN belum muktamad</td><td class="pts">+15</td></tr>
+        <tr><td>DNA/rayuan dalam CATATAN atau SURAT RAYUAN</td><td class="pts">+10</td></tr>
         <tr><td>Tempoh reman melebihi 14 hari (lanjutan)</td><td class="pts">+10</td></tr>
         <tr><td>Kes ulangan (TANGKAP / TAHAN SEMULA)</td><td class="pts">+10</td></tr>
         <tr><td>Umur 60 tahun ke atas</td><td class="pts">+10</td></tr>
-        <tr><td>Jurang pentadbiran: NO.REMAN atau FAIL kosong</td><td class="pts">+10</td></tr>
-        <tr><td>Depot melebihi 90% kapasiti (perlu jadual kapasiti)</td><td class="pts">+5</td></tr>
+
+        <tr><td>Depot &ge; 90% kapasiti (sumber lalai: perlu disahkan)</td><td class="pts">+5</td></tr>
       </tbody>
     </table>
-    <p class="lead" style="margin-top:8px">Skor dihadkan pada 100. Jantina, bangsa dan warganegara <b>tidak</b> menjadi faktor.</p>
+    <p class="lead" style="margin-top:8px">Skor dihadkan pada 100; kes belum muktamad yang tertunggak dinaikkan ke minimum 60 (Kritikal). Kes muktamad = skor 0 / Rendah / Selesai, Tutup Fail. Nilai Tindakan tidak dikenali = Perlu Semakan Data (dikecualikan daripada skor). Jantina, bangsa dan warganegara <b>tidak</b> menjadi faktor.</p>
 
     <div class="foot">
-      <span>Data setakat 2026-11-27</span>
+      <span>Data setakat 2026-12-28 (2,114 rekod)</span>
     </div>
   </div>
 </div>

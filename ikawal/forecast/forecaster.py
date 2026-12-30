@@ -201,15 +201,39 @@ def has_exit_dates(df: pd.DataFrame) -> bool:
 
 
 def current_headcount(df: pd.DataFrame, as_of: date | None = None) -> dict[str, int]:
-    """Active caseload per depot as of a date."""
-    ref = pd.Timestamp(as_of or _today())
+    """Active caseload per depot as of a date.
+
+    Jumlah tahanan semasa sebenar = pertindihan tarikh
+    (tarikh_masuk <= tarikh_rujukan <= tarikh_tamat_reman). Rekod dengan tarikh
+    janggal (tahun tamat jauh / tempoh > 365 hari / tamat sebelum masuk)
+    dikecualikan dan dilaporkan sebagai Perlu Semakan Data.
+    """
+    from ..dataset_rules import is_date_anomalous
+
+    ref_date = as_of or _today()
+    ref = pd.Timestamp(ref_date)
     if df.empty:
         return {}
     work = df.copy()
-    work["mula"] = pd.to_datetime(work["tarikh_reman_mula"], errors="coerce")
-    work["tamat"] = pd.to_datetime(work["tarikh_reman_tamat"], errors="coerce")
-    active = work[(work["mula"] <= ref) & (work["tamat"] >= ref)]
-    return active.groupby("depot").size().to_dict()
+    start_col = "tarikh_reman_mula" if "tarikh_reman_mula" in work.columns else "tarikh_masuk"
+    end_col = "tarikh_reman_tamat" if "tarikh_reman_tamat" in work.columns else "tarikh_tamat_reman"
+    work["_mula"] = pd.to_datetime(work[start_col], errors="coerce")
+    work["_tamat"] = pd.to_datetime(work[end_col], errors="coerce")
+    active = work[(work["_mula"] <= ref) & (work["_tamat"] >= ref)]
+    if active.empty:
+        return {}
+    valid = []
+    for _, row in active.iterrows():
+        s = row.get(start_col)
+        e = row.get(end_col)
+        if is_date_anomalous(s, e, ref_date):
+            continue
+        valid.append(row.get("depot"))
+    out: dict[str, int] = {}
+    for d in valid:
+        if d:
+            out[d] = out.get(d, 0) + 1
+    return out
 
 
 def capacity_warnings(df: pd.DataFrame, as_of: date | None = None) -> list[dict[str, Any]]:

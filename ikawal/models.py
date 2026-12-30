@@ -6,9 +6,7 @@ from datetime import date
 
 from pydantic import BaseModel, Field, field_validator
 
-from .constants import (
-    DEPOTS, GENDER_MAP, KNOWN_AKTA, KNOWN_BANGSA, KNOWN_NATIONALITIES, TINDAKAN_CODES,
-)
+from .constants import DEPOTS, GENDER_MAP, TINDAKAN_CODES
 
 
 class RemanForm(BaseModel):
@@ -58,12 +56,13 @@ class RemanForm(BaseModel):
     @field_validator("warganegara")
     @classmethod
     def _check_warga(cls, v: str) -> str:
-        return v if v in KNOWN_NATIONALITIES else "Lain-lain"
+        # Nilai asal dikekalkan; senarai pilihan datang daripada dataset semasa.
+        return str(v or "").strip()
 
     @field_validator("bangsa")
     @classmethod
     def _check_bangsa(cls, v: str) -> str:
-        return v if v in KNOWN_BANGSA else "Lain-lain"
+        return str(v or "").strip()
 
     def to_record(self) -> dict:
         """Flatten to the canonical record shape used by the feature layer."""

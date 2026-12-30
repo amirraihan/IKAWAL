@@ -13,8 +13,12 @@ import pandas as pd
 
 from ..config import today as _today
 from ..constants import STD_REMAN_DAYS, TINDAKAN_FINAL
+from ..dataset_rules import (
+    STATUS_MUKTAMAD, STATUS_SEMAK, classify_tindakan, date_anomaly_reasons,
+    is_catatan_dna_rayuan,
+)
 from ..ingest.cleaning import (
-    age_band, classify_akta, classify_tindakan, extract_seksyen, is_repeat,
+    age_band, classify_akta, extract_seksyen, is_repeat,
 )
 
 _STATUS_SELESAI = "Selesai"
@@ -22,7 +26,8 @@ _STATUS_TERTUNGGAK = "Tertunggak"
 _STATUS_DUE_TODAY = "Tamat hari ini"
 _STATUS_DUE_SOON = "Tamat <= 3 hari"
 _STATUS_AKTIF = "Aktif"
-STATUS_ORDER = [_STATUS_TERTUNGGAK, _STATUS_DUE_TODAY, _STATUS_DUE_SOON, _STATUS_AKTIF, _STATUS_SELESAI]
+_STATUS_SEMAK = "Perlu Semakan Data"
+STATUS_ORDER = [_STATUS_TERTUNGGAK, _STATUS_DUE_TODAY, _STATUS_DUE_SOON, _STATUS_AKTIF, _STATUS_SELESAI, _STATUS_SEMAK]
 
 
 def _as_date(value: Any) -> date | None:
@@ -50,9 +55,26 @@ def compute_features(record: dict[str, Any], as_of: date | None = None) -> dict[
     hari = (end - ref).days if end else None
     record["hari_berbaki"] = hari
 
-    tindakan_kod = classify_tindakan(record.get("tindakan"))
+    tindakan_info = classify_tindakan(record.get("tindakan"))
+    tindakan_kod = tindakan_info["kod"]
     record["tindakan_kod"] = tindakan_kod
-    record["status_reman"] = _status(hari, tindakan_kod)
+    record["tindakan_status"] = tindakan_info["status"]
+    record["status_reman"] = _status(hari, tindakan_kod, tindakan_info["status"])
+    record["is_dna_rayuan"] = is_catatan_dna_rayuan(
+        record.get("catatan"), record.get("surat_rayuan")
+    )
+
+    # Isu data (tarikh janggal) — dilaporkan sebagai Perlu Semakan Data
+    issues = list(record.get("data_semakan") or [])
+    for reason in date_anomaly_reasons(start, end, ref):
+        if reason not in issues:
+            issues.append(reason)
+    record["data_semakan"] = issues
+    record["perlu_semakan_data"] = bool(issues) or tindakan_info["perlu_semakan"]
+    record["flag_tarikh_janggal"] = any(r in issues for r in (
+        "tamat_sebelum_masuk", "tempoh_lebih_365_hari", "tahun_tamat_janggal",
+        "tarikh_tamat_tidak_sah",
+    ))
 
     record["akta"] = classify_akta(record.get("kesalahan"))
     record["seksyen"] = extract_seksyen(record.get("kesalahan"))
@@ -61,8 +83,10 @@ def compute_features(record: dict[str, Any], as_of: date | None = None) -> dict[
     return record
 
 
-def _status(hari: int | None, tindakan_kod: str) -> str:
-    if tindakan_kod in TINDAKAN_FINAL:
+def _status(hari: int | None, tindakan_kod: str, tindakan_status: str | None = None) -> str:
+    if tindakan_status == STATUS_SEMAK or tindakan_kod == "PERLU SEMAKAN DATA":
+        return _STATUS_SEMAK
+    if tindakan_status == STATUS_MUKTAMAD or tindakan_kod in TINDAKAN_FINAL:
         return _STATUS_SELESAI
     if hari is None:
         return _STATUS_AKTIF

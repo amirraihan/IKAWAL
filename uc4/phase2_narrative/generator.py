@@ -79,6 +79,9 @@ def _compact_kpi_for_prompt(kpi_payload: dict[str, Any]) -> dict[str, Any]:
             "total_reman": k["total_reman"],
             "aktif": k["aktif"],
             "bebas": k["bebas"],
+            "muktamad": k.get("muktamad", 0),
+            "belum_muktamad": k.get("belum_muktamad", k["aktif"]),
+            "perlu_semakan": k.get("perlu_semakan", 0),
             "urgent_atau_tertunggak": k["urgent_atau_tertunggak"],
             "tempoh_lebih_14_hari": k["tempoh_lebih_14_hari"],
             "depot": k["depot"],
@@ -194,8 +197,9 @@ def _build_deterministic_narrative(kpi_payload: dict[str, Any]) -> str:
 
     p1 = (
         f"Bagi tempoh {month_label}, sebanyak {total} rekod tahanan reman direkodkan, "
-        f"{trend_txt}. Daripada jumlah tersebut, {k['aktif']} kes masih berstatus aktif manakala "
-        f"{k['bebas']} kes telah dibebaskan."
+        f"{trend_txt}. Daripada jumlah tersebut, {k['muktamad'] if 'muktamad' in k else total - k['aktif'] - k.get('perlu_semakan', 0)} kes telah muktamad, "
+        f"{k['aktif']} kes masih belum muktamad, {k['bebas']} kes berstatus Bebas, "
+        f"dan {k.get('perlu_semakan', 0)} kes perlu semakan data."
     )
 
     # Paragraph 2: Depot, Nationality, Offence
@@ -235,7 +239,7 @@ def _build_deterministic_narrative(kpi_payload: dict[str, Any]) -> str:
     )
 
     p3 = (
-        f"Dari sudut pemantauan kes (UC-2), terdapat {k['urgent_atau_tertunggak']} kes aktif yang tamat tempoh "
+        f"Dari sudut pemantauan kes (UC-2), terdapat {k['urgent_atau_tertunggak']} kes belum muktamad yang tamat tempoh "
         f"dalam 3 hari atau sudah tertunggak, serta {k['tempoh_lebih_14_hari']} kes melebihi tempoh 14 hari. "
         f"Seramai {peg['jumlah_pegawai_aktif']} pegawai aktif mengendalikan purata {peg['purata_kes_per_pegawai']} kes seorang, "
         f"dengan beban tertinggi oleh {top_off['name']} ({top_off['count']} kes).{uc3_txt}"
@@ -250,6 +254,10 @@ def _build_deterministic_narrative(kpi_payload: dict[str, Any]) -> str:
         dq_notes.append(f"{dq['tarikh_tamat_sebelum_masuk']} rekod tarikh tamat sebelum tarikh masuk")
     if dq["tahun_tamat_janggal"] > 0:
         dq_notes.append(f"{dq['tahun_tamat_janggal']} rekod tahun tamat janggal")
+    if dq.get("tempoh_lebih_365_hari", 0) > 0:
+        dq_notes.append(f"{dq['tempoh_lebih_365_hari']} rekod tempoh reman melebihi 365 hari")
+    if dq.get("tindakan_perlu_semakan", 0) > 0:
+        dq_notes.append(f"{dq['tindakan_perlu_semakan']} rekod dengan nilai Tindakan perlu semakan data")
 
     dq_txt = (
         "Semakan kualiti data mengesan " + ", ".join(dq_notes) + " yang perlu disahkan oleh pegawai data. "

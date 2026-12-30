@@ -64,7 +64,8 @@ def _template_narrative(snapshot: dict[str, Any]) -> str:
         f"Tindakan teratas: {top('tindakan')}.",
         f"Depot: {top('depot')}.",
         "",
-        f"Kadar usir: {ov['pct_usir']}%; bebas dengan amaran: {ov['pct_bebas']}%.",
+        f"Kadar usir: {ov['pct_usir']}%; bebas: {ov['pct_bebas']}%.",
+        f"Kes perlu semakan data (Tindakan tidak dikenali): {ov.get('kes_perlu_semakan', 0)} kes.",
         "",
         "Nota: Semua angka dijana terus daripada jadual reman yang telah dibersihkan. "
         "Nama dan catatan peribadi tidak digunakan dalam laporan ini.",

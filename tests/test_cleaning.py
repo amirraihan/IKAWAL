@@ -26,14 +26,18 @@ class TestPeriodParsing(unittest.TestCase):
 
 class TestNormalisers(unittest.TestCase):
     def test_nationality_variants(self):
-        for raw in ("FILIPINA", " phl", "Filipinas", "BAJAU", "SULUK"):
-            self.assertEqual(C.normalize_nationality(raw), "Filipina")
-        self.assertEqual(C.normalize_nationality("."), "Tidak Dinyatakan")
+        # Nilai sebenar dikekalkan (tiada padanan etnik->kewarganegaraan dummy).
+        self.assertEqual(C.normalize_nationality("FILIPINA"), "Filipina")
         self.assertEqual(C.normalize_nationality("INDONESIA"), "Indonesia")
+        self.assertEqual(C.normalize_nationality("BAJAU"), "Bajau")
+        self.assertEqual(C.normalize_nationality("SULUK"), "Suluk")
+        self.assertEqual(C.normalize_nationality("Stateless"), "Stateless")
+        self.assertEqual(C.normalize_nationality("."), "Tidak Dinyatakan")
 
     def test_bangsa_variants(self):
-        self.assertEqual(C.normalize_bangsa("VISAYA"), "Bisaya")
+        self.assertEqual(C.normalize_bangsa("VISAYA"), "Visaya")
         self.assertEqual(C.normalize_bangsa("BISAYA"), "Bisaya")
+        self.assertEqual(C.normalize_bangsa("BAJAU"), "Bajau")
         self.assertEqual(C.normalize_bangsa("-"), "-")
 
     def test_gender_flags_numbers(self):
@@ -70,7 +74,7 @@ class TestCleanRow(unittest.TestCase):
         raw = {
             "tarikh_tamat_reman_raw": "01.02.2026-14.02.2026", "nama": "ali bin abu",
             "jantina": "LELAKI", "umur_thn": "40", "bangsa": "VISAYA",
-            "warganegara": " phl", "no_reman": " 26(0001)bd ", "dokumen": "NIL",
+            "warganegara": " FILIPINA", "no_reman": " 26(0001)bd ", "dokumen": "NIL",
             "nama_pegawai": "KP RAMLI", "fail": "(01)2026", "depot": "dikk",
             "catatan": "tahan semula", "tindakan": "USIR / RAI",
             "kesalahan": "6(1)( C ) Immg",
@@ -78,7 +82,7 @@ class TestCleanRow(unittest.TestCase):
         record, issues = C.clean_row(raw)
         self.assertEqual(record["no_reman"], "26(0001)BD")
         self.assertEqual(record["warganegara"], "Filipina")
-        self.assertEqual(record["bangsa"], "Bisaya")
+        self.assertEqual(record["bangsa"], "Visaya")
         self.assertEqual(record["depot"], "DIKK")
         self.assertEqual(record["jantina"], "LELAKI")
 

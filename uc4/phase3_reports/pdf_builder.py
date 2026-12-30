@@ -161,7 +161,7 @@ def build_monthly_pdf(
     # 1. KPI Summary Strip
     kpi_items = [
         _kpi_box(str(k["total_reman"]), "Jumlah Reman", mom_sub),
-        _kpi_box(str(k["aktif"]), "Aktif", f"Bebas: {k['bebas']}"),
+        _kpi_box(str(k["aktif"]), "Belum Muktamad", f"Bebas: {k['bebas']}"),
         _kpi_box(str(k["urgent_atau_tertunggak"]), "Mendesak <=3h", "Perlu tindakan"),
         _kpi_box(str(k["tempoh_lebih_14_hari"]), "Lebih 14 Hari", "Lanjutan"),
         _kpi_box(str(k["pegawai"]["jumlah_pegawai_aktif"]), "Pegawai Aktif", f"Purata: {k['pegawai']['purata_kes_per_pegawai']}"),

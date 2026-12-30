@@ -32,10 +32,10 @@ class TestRemanEngine(unittest.TestCase):
 class TestRiskScoring(unittest.TestCase):
     def test_overdue_pending(self):
         result = score_record(_FEATURED)
-        # overdue & not final (+40) + pending (+15) = 55 -> Tinggi
-        self.assertEqual(result["risk_score"], 55)
-        self.assertEqual(result["risk_label"], "Tinggi")
-        self.assertTrue(result["risk_reasons"])
+        # overdue & not final (+40) + pending (+15) = 55, override tertunggak -> 60 Kritikal
+        self.assertEqual(result["risk_score"], 60)
+        self.assertEqual(result["risk_label"], "Kritikal")
+        self.assertTrue(any("Override tertunggak" in r for r in result["risk_reasons"]))
 
     def test_cutoffs(self):
         self.assertEqual(label_for(60), "Kritikal")
@@ -44,12 +44,37 @@ class TestRiskScoring(unittest.TestCase):
         self.assertEqual(label_for(0), "Rendah")
 
     def test_extended_repeat_elder(self):
-        rec = dict(_FEATURED, tindakan_kod="USIR", hari_berbaki=10,
+        rec = dict(_FEATURED, tindakan_kod="BELUM MUKTAMAD", hari_berbaki=10,
                    tempoh_reman=45, flag_ulang=True, umur_thn=70)
         result = score_record(rec)
-        # extended(10) + repeat(10) + age(10) = 30 -> Sederhana
-        self.assertEqual(result["risk_score"], 30)
-        self.assertEqual(result["risk_label"], "Sederhana")
+        # pending(15) + extended(10) + repeat(10) + age(10) = 45 -> Tinggi
+        self.assertEqual(result["risk_score"], 45)
+        self.assertEqual(result["risk_label"], "Tinggi")
+
+    def test_final_case_no_priority_score(self):
+        rec = dict(_FEATURED, tindakan_kod="USIR", tindakan_status="Muktamad",
+                   tindakan="Usir", tempoh_reman=45, flag_ulang=True, umur_thn=70)
+        result = score_record(rec)
+        self.assertEqual(result["risk_score"], 0)
+        self.assertEqual(result["risk_label"], "Rendah")
+        self.assertEqual(result["worklist_group"], "Selesai, Tutup Fail")
+        self.assertFalse(result["scoring_excluded"])
+
+    def test_review_case_excluded_from_scoring(self):
+        rec = dict(_FEATURED, tindakan_kod="PERLU SEMAKAN DATA",
+                   tindakan_status="Perlu Semakan Data", tindakan="Chen")
+        result = score_record(rec)
+        self.assertIsNone(result["risk_score"])
+        self.assertEqual(result["risk_label"], "Perlu Semakan Data")
+        self.assertTrue(result["scoring_excluded"])
+
+    def test_dna_rayuan_factor(self):
+        rec = dict(_FEATURED, tindakan_kod="BELUM MUKTAMAD", hari_berbaki=10,
+                   catatan="UJIAN DNA")
+        result = score_record(rec)
+        # pending(15) + dna_rayuan(10) = 25 -> Sederhana
+        self.assertEqual(result["risk_score"], 25)
+        self.assertTrue(any("DNA/rayuan" in r for r in result["risk_reasons"]))
 
     def test_fairness_ignores_nationality_and_race(self):
         a = score_record(dict(_FEATURED, warganegara="Filipina", bangsa="Bajau"))

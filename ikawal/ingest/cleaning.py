@@ -11,12 +11,12 @@ from datetime import date, datetime
 from typing import Any
 
 from ..constants import (
-    AGE_BAND_EDGES, AKTA_COMPILED, AKTA_OTHER, AKTA_UNCLEAR, BANGSA_MAP,
-    BANGSA_UNKNOWN, DATE_INPUT_FORMATS, DEPOTS, DEPOT_UNKNOWN, GENDER_MAP,
-    GENDER_UNKNOWN, NATIONALITY_ETHNIC_MAP, NATIONALITY_MAP, NATIONALITY_UNKNOWN,
-    REMAN_PERIOD_RE, REPEAT_KEYWORDS, SECTION_RE, SOURCE_TO_CANONICAL,
-    TINDAKAN_PENDING,
+    AGE_BAND_EDGES, AKTA_COMPILED, AKTA_OTHER, AKTA_UNCLEAR, BANGSA_UNKNOWN,
+    DATE_INPUT_FORMATS, DEPOTS, DEPOT_DISPLAY, DEPOT_UNKNOWN, GENDER_MAP,
+    GENDER_UNKNOWN, NATIONALITY_UNKNOWN, REMAN_PERIOD_RE, REPEAT_KEYWORDS,
+    SECTION_RE, SOURCE_TO_CANONICAL, TINDAKAN_PENDING,
 )
+from ..dataset_rules import classify_tindakan as _classify_tindakan_data
 
 # Issue severities: "hard" blocks the row, "soft" warns but keeps it.
 HARD = "hard"
@@ -115,33 +115,30 @@ def _mkdate(day: Any, month: Any, year: Any) -> date | None:
         return None
 
 
+def _canon_label(value: Any) -> str:
+    """Kekalkan nilai asal (Title Case) tanpa padanan dummy / rekaan.
+
+    Semua senarai pilihan dijana daripada nilai unik dataset semasa; oleh itu
+    lapisan ingest tidak boleh memetakan etnik (cth Bajau) kepada kewarganegaraan
+    atau menukar nilai yang tiada dalam data. Ejaan huruf besar/kecil sahaja
+    diseragamkan.
+    """
+    raw = _txt(value)
+    if not raw or raw.lower() in {"-", "nil", "tiada", "tidak dinyatakan", "unknown"}:
+        return ""
+    if not re.search(r"[a-z0-9]", raw.lower()):
+        return ""
+    return raw.title()
+
+
 def normalize_nationality(value: Any) -> str:
-    raw = _txt(value).lower().replace(".", "")
-    if not raw or raw in {"-", "nil", "tiada", "tidak dinyatakan", "unknown"}:
-        return NATIONALITY_UNKNOWN
-    # combined values like "filipina / indonesia" -> take the first.
-    raw = re.split(r"[/,;+]", raw)[0].strip()
-    if raw in NATIONALITY_MAP:
-        return NATIONALITY_MAP[raw]
-    if raw in NATIONALITY_ETHNIC_MAP:
-        return NATIONALITY_ETHNIC_MAP[raw]
-    for key, canon in NATIONALITY_MAP.items():
-        if key and key in raw:
-            return canon
-    return "Lain-lain"
+    canon = _canon_label(value)
+    return canon or NATIONALITY_UNKNOWN
 
 
 def normalize_bangsa(value: Any) -> str:
-    raw = _txt(value).lower().strip()
-    if not raw or raw in {"-", "nil", "tiada", "tidak dinyatakan"}:
-        return BANGSA_UNKNOWN
-    raw = re.split(r"[/,;+]", raw)[0].strip()
-    if raw in BANGSA_MAP:
-        return BANGSA_MAP[raw]
-    for key, canon in BANGSA_MAP.items():
-        if key and key in raw:
-            return canon
-    return "Lain-lain"
+    canon = _canon_label(value)
+    return canon or BANGSA_UNKNOWN
 
 
 def normalize_gender(value: Any) -> tuple[str, bool]:
@@ -177,22 +174,12 @@ def extract_seksyen(kesalahan: Any) -> str:
 
 
 def classify_tindakan(value: Any) -> str:
-    raw = _txt(value).upper()
-    if not raw:
-        return TINDAKAN_PENDING
-    if "BATAL" in raw:
-        return "BATAL PAS"
-    if "BEBAS" in raw:
-        return "BEBAS DENGAN AMARAN"
-    if any(k in raw for k in ("USIR", "USR", "RAI", "BLI", "DEPORT")):
-        if "BLI" in raw:
-            return "USIR + BLI"
-        if "RAI" in raw:
-            return "USIR + RAI"
-        return "USIR"
-    if any(k in raw for k in ("DNA", "RAYUAN", "TANGGAH", "PENDING", "BELUM")):
-        return TINDAKAN_PENDING
-    return TINDAKAN_PENDING
+    """Klasifikasi Tindakan daripada nilai sebenar (tiada andaian Bebas=AMARAN).
+
+    Nilai tidak dikenali (cth ``Chen``) -> ``PERLU SEMAKAN DATA`` dan
+    dikecualikan daripada skor sehingga disahkan.
+    """
+    return _classify_tindakan_data(value)["kod"]
 
 
 def age_band(umur: Any) -> str:
@@ -213,7 +200,15 @@ def is_repeat(catatan: Any) -> bool:
 
 def normalize_depot(value: Any) -> str:
     raw = _txt(value).upper()
-    return raw if raw in DEPOTS else DEPOT_UNKNOWN
+    if not raw:
+        return DEPOT_UNKNOWN
+    if raw in DEPOTS:
+        return raw
+    for code, display in DEPOT_DISPLAY.items():
+        if raw == _txt(display).upper():
+            return code
+    # Depot baharu dikekalkan (Title Case) supaya tidak memerlukan ubah kod.
+    return raw.title()
 
 
 def clean_no_reman(value: Any) -> str:
@@ -245,6 +240,11 @@ def clean_row(raw: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, str]]
     if end is not None and start is None:
         issues.append(issue("blank_tarikh_masuk", SOFT,
                             "TARIKH MASUK is blank; reman length unknown"))
+    if start is not None and end is not None:
+        _dur = (end - start).days + 1
+        if end.year > start.year + 2 or _dur > 365:
+            issues.append(issue("tarikh_janggal", SOFT,
+                                "Tarikh tamat reman janggal (tahun jauh / tempoh > 365 hari)"))
 
     gender, gender_ok = normalize_gender(raw.get("jantina"))
     if not gender_ok:
@@ -278,7 +278,10 @@ def clean_row(raw: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, str]]
         "fail": fail,
         "depot": depot,
         "catatan": _txt(raw.get("catatan")),
-        "tindakan": _txt(raw.get("tindakan")).upper(),
+        "tindakan": _txt(raw.get("tindakan")),
+        "surat_rayuan": _txt(raw.get("surat_rayuan")),
+        "tarikh_dibebaskan": _txt(raw.get("tarikh_dibebaskan")),
+        "cara_bebas": _txt(raw.get("cara_bebas")),
         "kesalahan": _txt(raw.get("kesalahan")),
         "tarikh_tamat_reman_raw": _txt(raw.get("tarikh_tamat_reman_raw")),
         "tarikh_reman_mula": start,
